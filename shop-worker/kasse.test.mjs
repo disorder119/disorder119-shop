@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import shopWorker, { checkoutKontaktAus, lieferadresseAus } from "./worker.js";
+import shopWorker, { VERKAUFT_VORRANG_MS, checkoutKontaktAus, ensureInventory, lieferadresseAus } from "./worker.js";
 import { rabattVerteilen } from "./coupon-checkout.js";
 import { formatSaleMessage } from "./notifications.js";
 import { adresseCacheLeeren, handleAdresse, strassennameAus } from "./adresse.js";
@@ -929,4 +929,44 @@ test("rental quote: with QUOTE_LIMITER bound, the general RATE_LIMITER does not 
     netz.restore();
     angebotKatalogLeeren();
   }
+});
+
+// Befund 28.11.2026: ensureInventory setzte catalog_status aus jedem
+// Katalogstand - auch aus einem, der VOR einem Verkauf gelesen wurde.
+test("ensureInventory: SOLD in D1 yields only to a catalogue read VERKAUFT_VORRANG_MS after the marking", async () => {
+  const DB = sqliteD1(allMigrations()), env = { DB };
+  const zeile = () => ({ ...DB.raw.prepare("SELECT status,catalog_status,catalog_sold_at,sale_price_cents FROM inventory WHERE item_id=4711").get() });
+  const frei = { id: 4711, article: "4711", price: 50, public_status: "AVAILABLE" };
+  const verkauft = { ...frei, public_status: "SOLD" };
+  assert.equal(VERKAUFT_VORRANG_MS, 15 * 60 * 1000);
+  await ensureInventory(env, frei, Date.now());
+  assert.deepEqual(zeile(), { status: "AVAILABLE", catalog_status: "AVAILABLE", catalog_sold_at: null, sale_price_cents: 5000 });
+  const vorher = Date.now();
+  await ensureInventory(env, verkauft, Date.now());
+  const seit = zeile().catalog_sold_at;
+  assert.equal(zeile().catalog_status, "SOLD");
+  assert.ok(Date.parse(seit) >= vorher - 1000, "Zeitpunkt der Markierung");
+  // Vor der Markierung gelesen, gerade eben gelesen, Lesezeit unbekannt: SOLD bleibt.
+  for (const gelesenAm of [vorher - 60_000, Date.now(), undefined]) {
+    await ensureInventory(env, { ...frei, price: 60 }, gelesenAm);
+    assert.deepEqual([zeile().catalog_status, zeile().catalog_sold_at], ["SOLD", seit], String(gelesenAm));
+  }
+  assert.equal(zeile().sale_price_cents, 6000, "Preis und Nummer gleichen sich trotzdem an");
+  // Ein weiterer SOLD-Stand verschiebt die Frist nicht.
+  await ensureInventory(env, verkauft, Date.now() + 5000);
+  assert.equal(zeile().catalog_sold_at, seit);
+  // Wieder freigegeben und mehr als die Frist nach dem Verkauf gelesen: AVAILABLE.
+  DB.raw.prepare("UPDATE inventory SET catalog_sold_at=? WHERE item_id=4711").run(new Date(Date.now() - VERKAUFT_VORRANG_MS - 1000).toISOString());
+  await ensureInventory(env, frei, Date.now());
+  assert.deepEqual([zeile().catalog_status, zeile().catalog_sold_at], ["AVAILABLE", null]);
+  // SOLD ohne Zeitpunkt (Stand vor Migration 0060): bleibt, die Frist beginnt jetzt.
+  DB.raw.prepare("UPDATE inventory SET catalog_status='SOLD',catalog_sold_at=NULL WHERE item_id=4711").run();
+  await ensureInventory(env, frei, Date.now());
+  assert.equal(zeile().catalog_status, "SOLD");
+  assert.ok(zeile().catalog_sold_at);
+  // Entwurf <-> verfuegbar ist kein Verkauf: folgt dem Katalog sofort.
+  const anderes = { id: 4712, article: "4712", price: 40, public_status: "DRAFT" };
+  await ensureInventory(env, anderes, Date.now());
+  await ensureInventory(env, { ...anderes, public_status: "AVAILABLE" }, undefined);
+  assert.equal(DB.raw.prepare("SELECT catalog_status FROM inventory WHERE item_id=4712").get().catalog_status, "AVAILABLE");
 });

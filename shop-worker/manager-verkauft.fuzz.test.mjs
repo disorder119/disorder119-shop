@@ -19,15 +19,24 @@
 //  - eine fertige 200 mit derselben request_id kommt bytegleich wieder
 //  - der Halt (Reservierung "manager-verkauft:") ist nach jeder Antwort frei
 //  - keine Tokens, Stacktraces, SQL-Fehler, Pfade oder Kundendaten in Antworten
+//  - Rennen (28.11.2026): Kasse, Miete, Mietpaket und Verkaufsmeldung - alle
+//    ueber den echten Worker - greifen an jedem Zwischenschritt der anderen
+//    zu, auch zwischen Katalog-Lesen und Reservieren (veralteter Stand):
+//    genau einer gewinnt, nie reserviert/vermietet UND verkauft, nur die
+//    Meldung mit dem Commit sagt bereits:false und meldet per Telegram
+//  - ein haengendes Telegram haelt die Meldung hoechstens TELEGRAM_FRIST_MS auf
 //
 // Umfang: D119_VERKAUFT_RUNDEN (Standard 260), Seed D119_FUZZ_SEED (Standard 458).
-import test from "node:test";
+import test, { mock } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import worker from "./worker-entry.js";
+import { handleAdminRequest } from "./admin-api.js";
 import { sqliteD1, allMigrations } from "./test-d1.mjs";
 import { HALT_PREFIX } from "./manager-verkauft.js";
+import { TELEGRAM_FRIST_MS } from "./notifications.js";
 import { sandboxKatalogCacheLeeren } from "./sandbox.js";
+import { VERKAUFT_VORRANG_MS } from "./worker.js";
 
 const SEED = Number(process.env.D119_FUZZ_SEED || 458);
 const RUNDEN = Number(process.env.D119_VERKAUFT_RUNDEN || 260);
@@ -39,6 +48,7 @@ const REDIRECT = "http://127.0.0.1:54321/callback";
 // Kein echtes Token-Format (scripts/security_scan.py), aber unverwechselbar fuer die Leck-Pruefung.
 const GH = "fuzz-github-geheim-7f3a9c";
 const TG = "fuzz-telegram-geheim-4b2d1e";
+const PP = "fuzz-paypal-geheim-2e8f5a";
 const KUNDE = ["kundin.fuzz@example.com", "Erika Fuzzfrau", "Geheimweg 7"];
 const INTERNA = [/\bat [\w.$<>]+ \(?[\w:/\\.-]+\.m?js:\d+/, /SQLITE_|D1_ERROR|no such (table|column)|constraint failed/i,
   /TypeError|ReferenceError|SyntaxError|RangeError/, /[A-Z]:\\/, /node_modules|shop-worker\//, /\bstack\b/i];
@@ -230,7 +240,8 @@ function gitNachbau(kat, takt) {
   baeume.set(wurzelBaum, new Map([["data/items.json", blob(text(kat.items))], ["config/catalog-number-links.json", blob(text(kat.links))],
     ["sitemap.xml", blob("<urlset/>\n")]]));
   commits.set(wurzel, { tree: wurzelBaum, parents: [], message: "Start" });
-  const s = { head: wurzel, main: [wurzel], ghNr: 0, stoerung: null, telegramArt: "ok", telegram: [], fremd: [], unerwartet: [] };
+  const s = { head: wurzel, main: [wurzel], ghNr: 0, stoerung: null, telegramArt: "ok", telegram: [], fremd: [], unerwartet: [],
+    paypal: new Map(), ppNr: 0 };
   const dateiAm = (sha, pfad) => { const b = baeume.get(commits.get(sha)?.tree)?.get(pfad); return b === undefined ? undefined : blobs.get(b); };
   const fremderCommit = () => {
     const baum = new Map(baeume.get(commits.get(s.head).tree));
@@ -240,8 +251,41 @@ function gitNachbau(kat, takt) {
     commits.set(c, { tree: t, parents: [s.head], message: "Automatischer Rebuild nach Shop- und SEO-Validierung" });
     s.head = c; s.main.push(c);
   };
+  // Ein gemergter Pull Request "wieder verfuegbar" (artikelWiederVerfuegbar, admin-katalog.js).
+  const wiederFrei = id => {
+    const items = JSON.parse(dateiAm(s.head, "data/items.json"));
+    const it = items.find(x => x.id === id);
+    it.public_status = "AVAILABLE"; it.status = "Verfügbar";
+    const baum = new Map(baeume.get(commits.get(s.head).tree));
+    baum.set("data/items.json", blob(text(items)));
+    const t = neueSha("c"), c = neueSha("a");
+    baeume.set(t, baum);
+    commits.set(c, { tree: t, parents: [s.head], message: `Admin: Artikel ${id} wieder verfügbar` });
+    s.head = c; s.main.push(c);
+  };
   const fehlt = () => new Response("nicht gefunden", { status: 404 });
   const ungueltig = () => Response.json({ message: "Invalid request" }, { status: 422 });
+  // PayPal-Sandbox fuer die Kasse (/create-order, /capture-order): Bestellung anlegen und reservieren.
+  function paypal(method, pfad, init) {
+    let m;
+    if (method === "POST" && pfad === "/v1/oauth2/token") return Response.json({ access_token: "fuzz-paypal" });
+    if (method === "POST" && pfad === "/v2/checkout/orders") {
+      const id = `PAYPAL-FUZZ-${++s.ppNr}`;
+      s.paypal.set(id, JSON.parse(init.body).purchase_units[0]);
+      return Response.json({ id, status: "CREATED" }, { status: 201 });
+    }
+    if (method === "POST" && (m = /^\/v2\/checkout\/orders\/([\w-]+)\/authorize$/.exec(pfad)) && s.paypal.has(m[1])) {
+      const unit = s.paypal.get(m[1]), jetzt = Date.now();
+      return Response.json({ id: m[1], status: "COMPLETED", purchase_units: [{ custom_id: unit.custom_id, payments: { authorizations: [{
+        id: `AUTH-${m[1]}`, status: "CREATED", amount: { currency_code: unit.amount.currency_code, value: unit.amount.value },
+        create_time: new Date(jetzt).toISOString(), expiration_time: new Date(jetzt + 29 * 86400000).toISOString() }] } }] }, { status: 201 });
+    }
+    if (method === "GET" && (m = /^\/v2\/checkout\/orders\/([\w-]+)$/.exec(pfad)) && s.paypal.has(m[1])) {
+      return Response.json({ id: m[1], status: "COMPLETED", payer: {}, purchase_units: [{ shipping: {} }] });
+    }
+    s.unerwartet.push(`PayPal ${method} ${pfad}`);
+    return fehlt();
+  }
   function api(method, pfad, u, body) {
     let m;
     if (method === "GET" && pfad === "/git/ref/heads/main") return Response.json({ ref: "refs/heads/main", object: { sha: s.head, type: "commit" } });
@@ -297,10 +341,16 @@ function gitNachbau(kat, takt) {
     await takt("netz");
     if (u.hostname === "api.telegram.org") {
       s.telegram.push(JSON.parse(init.body));
+      // Haengt, bis der Aufrufer abbricht - oder ("taub") ueberhoert sogar den Abbruch.
+      if (s.telegramArt === "haengt") {
+        return new Promise((_, reject) => init.signal?.addEventListener("abort", () => reject(new DOMException("The operation was aborted.", "AbortError"))));
+      }
+      if (s.telegramArt === "taub") return new Promise(() => {});
       if (s.telegramArt === "netz") throw new TypeError("fetch failed");
       if (s.telegramArt === "500") return Response.json({ ok: false, description: "kaputt" }, { status: 500 });
       return Response.json({ ok: true, result: { message_id: s.telegram.length } });
     }
+    if (u.hostname === "api-m.sandbox.paypal.com") return paypal(method, u.pathname, init);
     const roh = u.hostname === "raw.githubusercontent.com";
     if (!roh && u.hostname !== "api.github.com") { s.fremd.push(u.href); throw new TypeError(`Testnetz: ${u.hostname} gesperrt`); }
     const nr = ++s.ghNr, st = s.stoerung?.nr === nr ? s.stoerung.art : null;
@@ -325,6 +375,7 @@ function gitNachbau(kat, takt) {
     item: id => JSON.parse(dateiAm(s.head, "data/items.json")).find(it => it.id === id),
     commit: sha => commits.get(sha), baum: sha => baeume.get(sha), blob: sha => blobs.get(sha),
     verkaufCommits: id => s.main.slice(1).filter(sha => commits.get(sha).message.trim() === `Verkauft: Artikel ${id}`).length,
+    wiederFrei,
     zurueck() { globalThis.fetch = original; },
   });
 }
@@ -390,12 +441,13 @@ function welt(kat, { github = true, telegram = true, waechter = false, sandbox =
     .run(createHash("sha256").update(COOKIE).digest("hex"), stamp, stamp);
   for (const eintrag of kat.d1) d1Saat(roh.raw, eintrag);
   const uhr = { n: 0, beim: null, warten: null };
-  const takt = async (art, sql = "") => { uhr.n++; if (uhr.beim) uhr.beim(uhr.n, art, sql); if (uhr.warten) await uhr.warten(); };
+  const takt = async (art, sql = "") => { uhr.n++; if (uhr.beim) uhr.beim(uhr.n, art, sql); if (uhr.warten) await uhr.warten(uhr.n, art, sql); };
   const grenze = { nein: false };
   const env = {
     DB: mitTakt(roh, takt), RATE_LIMITER: { limit: async () => ({ success: !grenze.nein }) },
     ...(github ? { GITHUB_TOKEN: GH } : {}), ...(telegram ? { TELEGRAM_BOT_TOKEN: TG, TELEGRAM_CHAT_ID: "42" } : {}),
     ...(sandbox ? { SANDBOX: "1" } : {}), ...(waechter ? {} : { WAECHTER: "aus" }),
+    PAYPAL_CLIENT_ID: "fuzz-paypal-id", PAYPAL_CLIENT_SECRET: PP, // Kasse gegen den PayPal-Nachbau (Sandbox-Adresse)
   };
   const netz = gitNachbau(kat, takt);
   const halteSaat = new Set(kat.d1.filter(e => e.art === "halt").map(e => `halt_${e.it.id}`));
@@ -483,11 +535,93 @@ function mieteVersuch(w, it) {
   return true;
 }
 
+// ------------------------------------------- Kasse, Miete, Mietpaket ueber den echten Worker
+
+const SHOP = "https://disorder119.com";
+const ANSCHRIFT = { name: "Mia Rennkundin", strasse: "Rennweg", hausnummer: "3", plz: "63739", ort: "Aschaffenburg", land: "DE" };
+let laufNr = 0;
+// Je Anfrage ein eigener Anschluss und (Kasse) eine eigene Adresse: die
+// Grenzen offener Halte (offene-halte.js) sollen hier nicht greifen.
+function shopAnfrage(w, pfad, body) {
+  const n = ++laufNr;
+  const kopf = { ...JSON_KOPF, Origin: SHOP, "Idempotency-Key": `rennen-${n}-${randomUUID()}`, "CF-Connecting-IP": `198.18.${(n >> 8) & 255}.${n & 255}` };
+  return senden(w, { pfad, kopf, body: JSON.stringify(body) });
+}
+const AKTIONEN = {
+  kasse: (w, it) => shopAnfrage(w, "/create-order", { itemIds: [it.id], email: `rennen.${randomUUID().slice(0, 8)}@example.com`, adresse: ANSCHRIFT }),
+  miete: (w, it) => shopAnfrage(w, "/rental-request", { itemId: it.id, start: tag(30), end: tag(31) }),
+  paket: (w, it) => shopAnfrage(w, "/rental-bundle", { itemIds: [it.id], start: tag(30), end: tag(31), termsVersion: "2026-09",
+    termsAcceptedAt: new Date().toISOString() }),
+  verkauft: (w, it, r) => senden(w, { kopf: kopfGut(r.token), body: JSON.stringify(meldung(r.z, it.article)) }),
+};
+const GEWONNEN = {
+  kasse: a => a.status === 200 && Boolean(a.data?.orderId),
+  miete: a => a.status === 201 && Boolean(a.data?.rentalReservationId),
+  paket: a => a.status === 201 && Boolean(a.data?.rentalGroupId),
+  verkauft: a => a.status === 200 && a.data?.status === "SOLD" && a.data.bereits === false,
+};
+const mietAbsage = a => a.status === 409 && ["ITEM_UNAVAILABLE", "RENTAL_DATES_UNAVAILABLE"].includes(a.data?.error);
+const VERLOREN = {
+  kasse: a => a.status === 409 && a.data?.error === "ITEM_UNAVAILABLE",
+  miete: mietAbsage,
+  paket: mietAbsage,
+  verkauft: a => (a.status === 200 && a.data?.status === "SOLD" && a.data.bereits === true)
+    || (a.status === 409 && ["in_bestellung", "in_arbeit"].includes(a.data?.error)),
+};
+const ERSTES_LAGER_SQL = /^\s*INSERT OR IGNORE INTO inventory\b/; // erster Schritt von ensureInventory
+const lagerzeile = (w, it) => w.raw.prepare(`INSERT OR IGNORE INTO inventory (id,item_id,article_no,status,sale_price_cents,currency,catalog_status,version,updated_at)
+  VALUES (?,?,?,'AVAILABLE',?,'EUR','AVAILABLE',1,?)`).run(`inv_${it.id}`, it.id, it.article, it.price * 100, new Date().toISOString());
+const telegramFuer = (w, it) => w.netz.telegram.filter(t => String(t.text).startsWith(`Manager: Artikel ${it.article} auf `)).length;
+
+// Wer haelt das Stueck nach dem Rennen?
+function lage(w, it) {
+  const inv = `inv_${it.id}`;
+  return {
+    kauf: zahl(w, "SELECT COUNT(*) AS n FROM reservations WHERE inventory_id=? AND status='RESERVED' AND idempotency_key NOT LIKE 'manager-verkauft:%'", inv),
+    miete: zahl(w, `SELECT COUNT(*) AS n FROM rental_reservations WHERE inventory_id=? AND status IN (${MIETE_AKTIV.map(s => `'${s}'`).join(",")})`, inv),
+    commits: w.netz.verkaufCommits(it.id),
+    telegram: telegramFuer(w, it),
+    d1: w.raw.prepare("SELECT catalog_status FROM inventory WHERE item_id=?").get(it.id)?.catalog_status ?? null,
+  };
+}
+
+// B laeuft komplett genau an Schritt k von A (D1-Zugriff oder Netzaufruf);
+// hat A weniger Schritte, laeuft B danach.
+async function rennen(w, a, b, it, k, r) {
+  const start = w.uhr.n;
+  let antwortB = null;
+  w.uhr.warten = async n => {
+    if (n !== start + k) return;
+    w.uhr.warten = null;
+    antwortB = await AKTIONEN[b](w, it, r);
+  };
+  let antwortA;
+  try { antwortA = await AKTIONEN[a](w, it, r); } finally { w.uhr.warten = null; }
+  if (!antwortB) antwortB = await AKTIONEN[b](w, it, r);
+  return [antwortA, antwortB];
+}
+
+function rennenBefunde(w, arten, antworten, it, wo) {
+  const befunde = [], kurz = x => `${x.status} ${x.text.slice(0, 90)}`;
+  const sieger = arten.filter((art, i) => GEWONNEN[art](antworten[i]));
+  if (sieger.length !== 1) befunde.push(`${wo}: ${sieger.length} Gewinner - ${arten.map((art, i) => `${art} ${kurz(antworten[i])}`).join(" | ")}`);
+  arten.forEach((art, i) => {
+    if (!GEWONNEN[art](antworten[i]) && !VERLOREN[art](antworten[i])) befunde.push(`${wo}: ${art} unerwartet ${kurz(antworten[i])}`);
+    if (art === "verkauft") befunde.push(...leck(w, antworten[i]).map(t => `${wo}: ${t}`));
+  });
+  const l = lage(w, it), s = sieger[0];
+  const soll = { kauf: s === "kasse" ? 1 : 0, miete: s === "miete" || s === "paket" ? 1 : 0, commits: s === "verkauft" ? 1 : 0, telegram: s === "verkauft" ? 1 : 0 };
+  for (const [feld, wert] of Object.entries(soll)) if (l[feld] !== wert) befunde.push(`${wo}: ${feld}=${l[feld]} statt ${wert} (Gewinner ${s})`);
+  if (l.commits && l.d1 !== "SOLD") befunde.push(`${wo}: verkauft, aber D1 ${l.d1}`);
+  befunde.push(...zustand(w).map(t => `${wo}: ${t}`));
+  return befunde;
+}
+
 // ------------------------------------------------------------ Invarianten
 
 function leck(w, antwort, erlaubteBestellung = null) {
   const befunde = [], t = antwort.text;
-  for (const geheim of [GH, TG, COOKIE, ...w.tokens]) if (t.includes(geheim)) befunde.push("Token in der Antwort");
+  for (const geheim of [GH, TG, PP, COOKIE, ...w.tokens]) if (t.includes(geheim)) befunde.push("Token in der Antwort");
   for (const muster of INTERNA) if (muster.test(t)) befunde.push(`Interna (${muster}): ${t.slice(0, 160)}`);
   for (const k of KUNDE) if (t.includes(k)) befunde.push(`Kundendaten in der Antwort: ${k}`);
   for (const n of t.match(/D119-FUZZ-\d+/g) || []) if (n !== erlaubteBestellung) befunde.push(`fremde Bestellnummer ${n}`);
@@ -822,6 +956,10 @@ test("gleichzeitig: dieselbe und andere request_ids fuer dasselbe Stueck, dazwis
       });
       const commits = w.netz.verkaufCommits(it.id);
       if (commits > 1) befunde.push(`${wo}: ${commits} Commits`);
+      // Nur die Meldung, deren Commit das Stueck verkauft hat, sagt bereits:false (Befund 28.11.2026).
+      const neuVerkauft = new Set(antworten.map((a, i) => a.status === 200 && a.data?.bereits === false ? koerper[i].request_id : null).filter(Boolean));
+      if (neuVerkauft.size > commits) befunde.push(`${wo}: ${neuVerkauft.size} Meldungen bereits:false bei ${commits} Commit(s)`);
+      if (telegramFuer(w, it) !== neuVerkauft.size) befunde.push(`${wo}: ${telegramFuer(w, it)} Telegram-Meldungen fuer ${neuVerkauft.size} Verkauf`);
       if (zugriff?.ok && commits) befunde.push(`${wo}: ${zugriff.art} hat reserviert UND es wurde verkauft`);
       if (antworten.some(a => a.status === 200) && String(w.netz.item(it.id).public_status) !== "SOLD") befunde.push(`${wo}: 200 ohne SOLD auf main`);
       befunde.push(...zustand(w).map(b => `${wo}: ${b}`));
@@ -831,6 +969,7 @@ test("gleichzeitig: dieselbe und andere request_ids fuer dasselbe Stueck, dazwis
         if (nochmal.text !== t) befunde.push(`${wo}: Wiederholung ${nochmal.status} nicht bytegleich`);
       }
       const nach = await senden(w, { kopf: kopfGut(g[1].access_token), body: JSON.stringify(meldung(z, it.article)) });
+      if (telegramFuer(w, it) > 1) befunde.push(`${wo}: ${telegramFuer(w, it)} Telegram-Meldungen`);
       if (zugriff?.ok) {
         if (nach.status !== 409 || nach.data?.art !== zugriff.art) befunde.push(`${wo}: danach ${nach.status} ${nach.text.slice(0, 100)}`);
       } else {
@@ -1003,5 +1142,231 @@ test("mit Waechter: dieselben Anfragen loesen nie 5xx, Lecks oder fremde Verkaeu
     befunde.push(...waechterBefunde(w.netz));
     for (const it of kat.items) if (w.netz.verkaufCommits(it.id) && !ziele.has(it.id)) befunde.push(`ohne Meldung verkauft: ${it.id}`);
   } finally { w.netz.zurueck(); }
+  assert.deepEqual(nurEinmal(befunde).slice(0, 30), []);
+});
+
+// ------------------------------------------------------------ Rennen (28.11.2026)
+// Befunde aus dem Fuzzing dieser Route in ANDEREN Teilen des Shops: veralteter
+// Katalogstand in der Kasse, Miete ohne Bedingung, Telegram ohne Frist, zwei
+// Meldungen mit bereits:false.
+
+// Befund 1: Kasse, Miete und Mietpaket lasen den Katalog vor dem Verkaufs-Commit
+// und reservierten erst, nachdem die Meldung ihren Halt geloest hatte - ihr
+// alter Stand setzte das Stueck in D1 zurueck auf AVAILABLE (ensureInventory).
+test("veralteter Katalog: vor der Verkaufsmeldung gelesen, danach reserviert -> 409; wieder frei erst mit einem Stand nach der Frist", { timeout: 120_000 }, async () => {
+  const z = zufallsquelle(SEED + 12), kat = katalogBauen(z, { frei: 12 }), w = welt(kat), befunde = [];
+  let naechstes = 0;
+  const frisch = () => stueck(kat, kat.frei[naechstes++]);
+  try {
+    const r = { token: (await koppeln(w, "katalog_verkauft")).access_token, z };
+    for (const art of ["kasse", "miete", "paket"]) {
+      for (const mitLager of [false, true]) {
+        const it = frisch(), wo = `${art} (${mitLager ? "mit" : "ohne"} Lagerzeile)`;
+        if (mitLager) lagerzeile(w, it);
+        let gemeldet = null;
+        // Genau zwischen Katalog-Lesen und Reservieren: die ganze Verkaufsmeldung.
+        w.uhr.warten = async (n, takt, sql) => {
+          if (!ERSTES_LAGER_SQL.test(sql)) return;
+          w.uhr.warten = null;
+          gemeldet = await AKTIONEN.verkauft(w, it, r);
+        };
+        const a = await AKTIONEN[art](w, it, r);
+        w.uhr.warten = null;
+        if (!gemeldet || !GEWONNEN.verkauft(gemeldet)) befunde.push(`${wo}: Meldung ${gemeldet?.status} ${gemeldet?.text}`);
+        if (!(a.status === 409 && a.data?.error === "ITEM_UNAVAILABLE")) befunde.push(`${wo}: alter Katalogstand reserviert - ${a.status} ${a.text.slice(0, 120)}`);
+        const l = lage(w, it);
+        if (l.kauf || l.miete || l.commits !== 1 || l.d1 !== "SOLD" || l.telegram !== 1) befunde.push(`${wo}: ${JSON.stringify(l)}`);
+        befunde.push(...zustand(w).map(t => `${wo}: ${t}`));
+        // Der Inhaber gibt es wieder frei (Pull Request gemergt). Ein frischer
+        // Stand innerhalb der Frist macht es noch nicht reservierbar ...
+        w.netz.wiederFrei(it.id);
+        const frueh = await AKTIONEN[art](w, it, r);
+        if (!(frueh.status === 409 && frueh.data?.error === "ITEM_UNAVAILABLE")) befunde.push(`${wo}: in der Frist ${frueh.status} ${frueh.text.slice(0, 120)}`);
+        // ... einer, der mehr als VERKAUFT_VORRANG_MS nach dem Verkauf gelesen wurde, schon.
+        w.raw.prepare("UPDATE inventory SET catalog_sold_at=? WHERE item_id=?").run(new Date(Date.now() - VERKAUFT_VORRANG_MS - 1000).toISOString(), it.id);
+        const spaet = await AKTIONEN[art](w, it, r);
+        if (!GEWONNEN[art](spaet)) befunde.push(`${wo}: nach der Frist ${spaet.status} ${spaet.text.slice(0, 120)}`);
+        const inv = w.raw.prepare("SELECT catalog_status,catalog_sold_at FROM inventory WHERE item_id=?").get(it.id);
+        if (inv.catalog_status !== "AVAILABLE" || inv.catalog_sold_at !== null) befunde.push(`${wo}: nach der Freigabe ${JSON.stringify({ ...inv })}`);
+      }
+    }
+  } finally { w.uhr.warten = null; w.netz.zurueck(); }
+  assert.deepEqual(nurEinmal(befunde), []);
+});
+
+// Befund 1, bezahlte Bestellung: D1 kennt den Verkauf ab dem Commit nach der
+// Zahlung. Storniert der Inhaber, ohne das Stueck wieder freizugeben, bleibt es
+// gesperrt - auch fuer eine Kasse, die den Katalog vor der Zahlung las.
+test("bezahlte Bestellung: D1 kennt den Verkauf sofort; Storno ohne Freigabe -> ein vorher gelesener Katalog reserviert nicht", { timeout: 120_000 }, async () => {
+  const z = zufallsquelle(SEED + 13), kat = katalogBauen(z, { frei: 4 }), w = welt(kat);
+  try {
+    const it = stueck(kat, kat.frei[0]);
+    const erste = await AKTIONEN.kasse(w, it);
+    assert.equal(erste.status, 200, erste.text);
+    let bezahlt = null, nachZahlung = null, storno = null;
+    w.uhr.warten = async (n, takt, sql) => {
+      if (!ERSTES_LAGER_SQL.test(sql)) return;
+      w.uhr.warten = null;
+      bezahlt = await shopAnfrage(w, "/capture-order", { orderId: erste.data.id });
+      nachZahlung = { ...w.raw.prepare("SELECT status,catalog_status,catalog_sold_at FROM inventory WHERE item_id=?").get(it.id) };
+      // PayPal-Reservierung aufgehoben, dann "Stornieren" in der Admin-App ohne "wieder in den Shop".
+      w.raw.prepare("UPDATE payments SET status='CANCELLED',voided_at=?,updated_at=? WHERE order_id=?")
+        .run(new Date().toISOString(), new Date().toISOString(), erste.data.orderId);
+      const url = new URL(`${BASIS}/admin/orders/${erste.data.orderId}/stornieren`);
+      const res = await handleAdminRequest(new Request(url, { method: "POST", headers: { ...JSON_KOPF, Authorization: "Bearer fuzz-admin" },
+        body: JSON.stringify({ wiederVerfuegbar: false }) }), { ...w.env, ADMIN_TOKEN: "fuzz-admin" }, url, "fuzz-storno", null);
+      storno = { status: res.status, text: await res.text() };
+    };
+    const zweite = await AKTIONEN.kasse(w, it);
+    w.uhr.warten = null;
+    assert.equal(bezahlt?.status, 200, bezahlt?.text);
+    assert.equal(w.netz.verkaufCommits(it.id), 1, "Verkauft-Commit nach der Zahlung");
+    assert.equal(nachZahlung.status, "PAID");
+    assert.equal(nachZahlung.catalog_status, "SOLD", "D1 kennt den Verkauf ab dem Commit");
+    assert.ok(nachZahlung.catalog_sold_at, "mit Zeitpunkt");
+    assert.equal(storno?.status, 200, storno?.text);
+    assert.deepEqual([zweite.status, zweite.data?.error], [409, "ITEM_UNAVAILABLE"], zweite.text);
+    assert.deepEqual({ ...w.raw.prepare("SELECT status,catalog_status FROM inventory WHERE item_id=?").get(it.id) }, { status: "CANCELLED", catalog_status: "SOLD" });
+    assert.equal(zahl(w, "SELECT COUNT(*) AS n FROM reservations WHERE inventory_id=? AND status='RESERVED'", `inv_${it.id}`), 0);
+  } finally { w.uhr.warten = null; w.netz.zurueck(); }
+});
+
+// Befund 2: Die Miete pruefte auf eine Kauf-Reservierung und trug dann ohne
+// Bedingung ein - eine Kasse oder der Halt einer Verkaufsmeldung dazwischen,
+// und das Stueck war reserviert (oder verkauft) UND vermietet.
+test("Miete und Mietpaket: zwischen Pruefung und Eintrag greift Kasse oder Verkaufsmeldung zu -> 409, keine Miete daneben", { timeout: 120_000 }, async () => {
+  const z = zufallsquelle(SEED + 16), kat = katalogBauen(z, { frei: 10 }), w = welt(kat), befunde = [];
+  let naechstes = 0;
+  try {
+    const r = { token: (await koppeln(w, "katalog_verkauft")).access_token, z };
+    for (const mietArt of ["miete", "paket"]) {
+      for (const dazwischen of ["kasse", "verkauft"]) {
+        const it = stueck(kat, kat.frei[naechstes++]), wo = `${mietArt} <- ${dazwischen}`;
+        let b = null;
+        w.uhr.warten = async (n, takt, sql) => {
+          if (!/^\s*INSERT INTO rental_(reservations|groups)\b/.test(sql)) return;
+          w.uhr.warten = null;
+          b = await AKTIONEN[dazwischen](w, it, r);
+        };
+        const a = await AKTIONEN[mietArt](w, it, r);
+        w.uhr.warten = null;
+        if (!b || !GEWONNEN[dazwischen](b)) befunde.push(`${wo}: ${dazwischen} ${b?.status} ${b?.text?.slice(0, 120)}`);
+        if (!(a.status === 409 && a.data?.error === "ITEM_UNAVAILABLE")) befunde.push(`${wo}: Miete ${a.status} ${a.text.slice(0, 120)}`);
+        const l = lage(w, it);
+        if (l.miete || zahl(w, "SELECT COUNT(*) AS n FROM rental_days WHERE inventory_id=?", `inv_${it.id}`)) befunde.push(`${wo}: Miete eingetragen ${JSON.stringify(l)}`);
+        if (dazwischen === "kasse" && l.kauf !== 1) befunde.push(`${wo}: Kauf-Reservierung ${l.kauf}`);
+        if (dazwischen === "verkauft" && (l.commits !== 1 || l.d1 !== "SOLD")) befunde.push(`${wo}: ${JSON.stringify(l)}`);
+        befunde.push(...zustand(w).map(t => `${wo}: ${t}`));
+      }
+    }
+  } finally { w.uhr.warten = null; w.netz.zurueck(); }
+  assert.deepEqual(nurEinmal(befunde), []);
+});
+
+// Befund 3: Telegram ohne Frist - ein haengendes Telegram hielt die Meldung
+// (und ihre gespeicherte Antwort) beliebig lange auf.
+test("Telegram haengt oder ueberhoert den Abbruch: die Meldung wartet genau TELEGRAM_FRIST_MS, der Verkauf steht einmal", { timeout: 60_000 }, async () => {
+  const z = zufallsquelle(SEED + 14), kat = katalogBauen(z, { frei: 4 }), befunde = [];
+  let i = 0;
+  for (const art of ["haengt", "taub"]) {
+    const w = welt(kat);
+    try {
+      const g = await koppeln(w, "katalog_verkauft");
+      const it = stueck(kat, kat.frei[i++]), body = JSON.stringify(meldung(z, it.article));
+      w.netz.telegramArt = art;
+      mock.timers.enable({ apis: ["setTimeout"] });
+      let fertig = null;
+      const laeuft = senden(w, { kopf: kopfGut(g.access_token), body }).then(a => (fertig = a));
+      for (let n = 0; n < 20000 && !w.netz.telegram.length && !fertig; n++) await new Promise(r => setImmediate(r));
+      if (w.netz.telegram.length !== 1) befunde.push(`${art}: Telegram ${w.netz.telegram.length}x gefragt`);
+      mock.timers.tick(TELEGRAM_FRIST_MS - 1);
+      await schritte(200);
+      if (fertig) befunde.push(`${art}: vor Ablauf der Frist fertig - ${fertig.status}`);
+      mock.timers.tick(1);
+      const a = await laeuft;
+      mock.timers.reset();
+      if (a.status !== 200 || a.data?.bereits !== false || w.netz.verkaufCommits(it.id) !== 1) befunde.push(`${art}: ${a.status} ${a.text}`);
+      w.netz.telegramArt = "ok";
+      const nochmal = await senden(w, { kopf: kopfGut(g.access_token), body });
+      if (nochmal.text !== a.text) befunde.push(`${art}: Wiederholung ${nochmal.status} ${nochmal.text}`);
+      if (w.netz.telegram.length !== 1) befunde.push(`${art}: Wiederholung meldet erneut`);
+      befunde.push(...zustand(w), ...leck(w, a));
+    } finally { mock.timers.reset(); w.netz.zurueck(); }
+  }
+  assert.deepEqual(nurEinmal(befunde), []);
+});
+
+// Befund 4: Zwei Meldungen mit verschiedenen request_ids fuer dasselbe Stueck
+// sagten beide bereits:false und schickten zwei Telegram-Meldungen (der Commit
+// kam nur einmal).
+test("zwei Meldungen, verschiedene request_ids: nur die mit dem Commit sagt bereits:false und meldet per Telegram", { timeout: 120_000 }, async () => {
+  const z = zufallsquelle(SEED + 15), kat = katalogBauen(z, { frei: 50 }), w = welt(kat), befunde = [];
+  let naechstes = 0;
+  const frisch = () => stueck(kat, kat.frei[naechstes++]);
+  try {
+    const r = { token: (await koppeln(w, "katalog_verkauft")).access_token, z };
+    // Die zweite laeuft komplett zwischen Katalog-Lesen und Halt der ersten.
+    const it = frisch();
+    let zweite = null;
+    w.uhr.warten = async (n, takt, sql) => {
+      if (!ERSTES_LAGER_SQL.test(sql)) return;
+      w.uhr.warten = null;
+      zweite = await AKTIONEN.verkauft(w, it, r);
+    };
+    const erste = await AKTIONEN.verkauft(w, it, r);
+    w.uhr.warten = null;
+    assert.equal(zweite?.data?.bereits, false, zweite?.text);
+    assert.deepEqual(erste.data, { ok: true, status: "SOLD", artikelnummer: it.article, shop_id: it.id, bereits: true });
+    assert.equal(w.netz.verkaufCommits(it.id), 1);
+    assert.equal(telegramFuer(w, it), 1);
+    const ereignis = typ => zahl(w, "SELECT COUNT(*) AS n FROM audit_events WHERE event_type=? AND entity_id=?", typ, String(it.id));
+    assert.deepEqual([ereignis("MANAGER_VERKAUFT"), ereignis("MANAGER_VERKAUFT_BEREITS")], [1, 1]);
+    assert.deepEqual(zustand(w), []);
+    // Gleichzeitig, zufaellig gemischt: je Stueck genau eine bereits:false.
+    w.uhr.warten = () => schritte(z.ganz(0, 3));
+    for (let runde = 0; runde < 40; runde++) {
+      const it2 = frisch();
+      const antworten = await Promise.all(Array.from({ length: z.ganz(2, 4) }, () => AKTIONEN.verkauft(w, it2, r)));
+      const wo = `Runde ${runde} (${antworten.length} Meldungen)`;
+      const neu = antworten.filter(GEWONNEN.verkauft).length;
+      if (neu !== 1 || w.netz.verkaufCommits(it2.id) !== 1 || telegramFuer(w, it2) !== 1) {
+        befunde.push(`${wo}: ${neu}x bereits:false, ${w.netz.verkaufCommits(it2.id)} Commits, ${telegramFuer(w, it2)} Telegram - ${antworten.map(a => a.text.slice(0, 60)).join(" | ")}`);
+      }
+      for (const a of antworten) if (!GEWONNEN.verkauft(a) && !VERLOREN.verkauft(a)) befunde.push(`${wo}: ${a.status} ${a.text.slice(0, 120)}`);
+      befunde.push(...zustand(w).map(t => `${wo}: ${t}`));
+    }
+  } finally { w.uhr.warten = null; w.netz.zurueck(); }
+  assert.deepEqual(nurEinmal(befunde).slice(0, 30), []);
+});
+
+// Alle vier gegeneinander, jeder an jedem einzelnen Zwischenschritt des anderen.
+test("Rennen: Kasse, Miete, Mietpaket und Verkaufsmeldung greifen an jedem Zwischenschritt der anderen zu - genau einer gewinnt", { timeout: 300_000 }, async () => {
+  const z = zufallsquelle(SEED + 11), kat = katalogBauen(z, { frei: 400 }), w = welt(kat), befunde = [];
+  const ARTEN = ["kasse", "miete", "paket", "verkauft"];
+  let naechstes = 0;
+  const frisch = () => {
+    if (naechstes >= kat.frei.length) throw new Error("zu wenige freie Stuecke - katalogBauen({ frei }) erhoehen");
+    return stueck(kat, kat.frei[naechstes++]);
+  };
+  try {
+    const r = { token: (await koppeln(w, "katalog_verkauft")).access_token, z };
+    const laengen = {};
+    for (const a of ARTEN) {
+      // Laenge eines ungestoerten Ablaufs (D1-Zugriffe + Netzaufrufe).
+      const probe = frisch(), t0 = w.uhr.n, ungestoert = await AKTIONEN[a](w, probe, r);
+      if (!GEWONNEN[a](ungestoert)) befunde.push(`${a} ungestoert: ${ungestoert.status} ${ungestoert.text.slice(0, 120)}`);
+      const laenge = laengen[a] = w.uhr.n - t0;
+      for (const b of ARTEN) {
+        for (let k = 1; k <= laenge + 1; k++) {
+          const it = frisch();
+          if (z.chance(0.5)) lagerzeile(w, it); // schon einmal in Kasse oder Miete gewesen - oder nicht
+          const antworten = await rennen(w, a, b, it, k, r);
+          befunde.push(...rennenBefunde(w, [a, b], antworten, it, `${a} <- ${b} bei Schritt ${k}/${laenge}`));
+        }
+      }
+    }
+    befunde.push(...waechterBefunde(w.netz));
+    console.log(`[Rennen] ${naechstes} Ablaeufe, Schritte je Ablauf ${JSON.stringify(laengen)}`);
+  } finally { w.uhr.warten = null; w.netz.zurueck(); }
   assert.deepEqual(nurEinmal(befunde).slice(0, 30), []);
 });

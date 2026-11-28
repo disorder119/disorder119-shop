@@ -5,11 +5,11 @@ import {
   catalogItemAvailable,
   isValidIdempotencyKey,
   money,
-  parsePriceToCents,
   rentalQuoteFromItem,
   safeText,
 } from "./commerce-core.js";
 import { readRepoFile } from "./github-datei.js";
+import { inventarStatements } from "./worker.js";
 import { haltBelegen, haltFreigeben, haltNetzHash, haltZuordnen } from "./offene-halte.js";
 
 const ALLOWED_ORIGINS = Object.freeze([
@@ -177,24 +177,12 @@ function depositCents(salePriceCents) {
   return Math.max(DEPOSIT_MIN_CENTS, Math.round((salePriceCents * DEPOSIT_RATE_BPS) / 10000));
 }
 
-async function ensureInventory(env, items) {
+// Dieselbe Regel wie Kasse und Miete (worker.js inventarStatements): ein in D1
+// verkauftes Stueck wird von einem davor gelesenen Katalogstand nie wieder frei.
+async function ensureInventory(env, items, gelesenAm) {
   const db = requireDb(env);
-  const now = new Date().toISOString();
-  const statements = [];
-  for (const item of items) {
-    const price = parsePriceToCents(item.price);
-    const catalogStatus = String(item.public_status || "DRAFT").toUpperCase();
-    const inventoryId = `inv_${item.id}`;
-    statements.push(db.prepare(`INSERT OR IGNORE INTO inventory
-      (id,item_id,article_no,status,sale_price_cents,currency,catalog_status,version,updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?)`).bind(
-        inventoryId, Number(item.id), String(item.article || item.id), catalogStatus === "SOLD" ? "PAID" : "AVAILABLE",
-        price, CURRENCY, catalogStatus, 1, now
-      ));
-    statements.push(db.prepare(`UPDATE inventory SET article_no=?,sale_price_cents=?,catalog_status=?,updated_at=?,version=version+1
-      WHERE item_id=?`).bind(String(item.article || item.id), price, catalogStatus, now, Number(item.id)));
-  }
-  await db.batch(statements);
+  const jetzt = new Date();
+  await db.batch(items.flatMap(item => inventarStatements(db, item, gelesenAm, jetzt)));
 }
 
 async function cleanupExpiredBundles(env) {
@@ -334,8 +322,14 @@ async function createAtomicBundle(env, items, quotes, body, key, reqId) {
   } catch (err) {
     const text = String(err?.message || err).toLowerCase();
     if (text.includes("unique") || text.includes("rental_days")) throw new BundleError("RENTAL_DATES_UNAVAILABLE", 409);
-    if (text.includes("rental_group_incomplete")) throw new BundleError("ITEM_UNAVAILABLE", 409);
-    if (text.includes("invalid_rental_group_totals")) throw new BundleError("RENTAL_BUNDLE_INTEGRITY_ERROR", 409);
+    if (text.includes("rental_group_incomplete") || text.includes("invalid_rental_group_totals")) {
+      // Fehlt eine Position, weil ein Stueck seit der Vorpruefung weg ist (Kasse,
+      // Verkaufsmeldung), schlaegt die Summen-Pruefung zuerst an - das ist
+      // "nicht verfuegbar" (bzw. Tage belegt), kein Integritaetsfehler.
+      await preflightAvailability(env, items, String(body.start), String(body.end));
+      if (text.includes("rental_group_incomplete")) throw new BundleError("ITEM_UNAVAILABLE", 409);
+      throw new BundleError("RENTAL_BUNDLE_INTEGRITY_ERROR", 409);
+    }
     if (text.includes("no such table") || text.includes("no such column")) throw new BundleError("RENTAL_BUNDLE_MIGRATION_REQUIRED", 503);
     throw err;
   }
@@ -376,6 +370,7 @@ export async function handleRentalBundle(request, env, url, reqId, origin = null
     if (claimed.replay) return json(claimed.data, claimed.status, origin);
 
     const ids = normalizeItemIds(body.itemIds);
+    const gelesenAm = Date.now(); // Lesezeitpunkt des Katalogs fuer ensureInventory
     const allItems = await loadItems(env);
     const itemMap = new Map((Array.isArray(allItems) ? allItems : []).map(item => [String(item.id), item]));
     const items = ids.map(id => itemMap.get(id));
@@ -395,7 +390,7 @@ export async function handleRentalBundle(request, env, url, reqId, origin = null
 
     requireDb(env);
     await cleanupExpiredBundles(env);
-    await ensureInventory(env, items);
+    await ensureInventory(env, items, gelesenAm);
     await preflightAvailability(env, items, String(body.start), String(body.end));
     // Ein Mietpaket haelt bis zu 20 Stuecke fest: dieselbe Grenze offener
     // Mietanfragen je Anschluss wie /rental-request - getrennt von der Kasse

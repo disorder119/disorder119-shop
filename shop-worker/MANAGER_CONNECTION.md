@@ -89,7 +89,7 @@ JSON (max. 4 KiB):
 | Answer | Meaning |
 | --- | --- |
 | 200 `{"ok":true,"status":"SOLD","artikelnummer":"213","shop_id":6216,"bereits":false}` | marked SOLD now |
-| 200 `{...,"bereits":true}` | was already SOLD - no second commit |
+| 200 `{...,"bereits":true}` | was already SOLD - no second commit (also when another report with a different `request_id` committed first: only the report whose commit set SOLD answers `bereits:false` and sends Telegram) |
 | 200 `{"ok":true,"nicht_im_shop":true,"artikelnummer","shop_id","status"}` | DRAFT/hidden, excluded shop id or retired number (`status` "DRAFT" or "ENTFERNT") - nothing done |
 | 409 `{"error":"in_bestellung","bestellung":"<order number>"\|null,"bestellstatus","art":"bestellung"\|"miete"\|"kasse"}` | piece is in an open shop order (RESERVED ... RETURN_REQUESTED), an active rental or a checkout in progress - nothing changed, the owner decides (double sale). Checked before "already SOLD". |
 | 404 `{"error":"artikel_unbekannt"}` | number unknown to the shop |
@@ -115,12 +115,19 @@ main for every purchase, so the piece is unpurchasable from that commit on; the
 static rebuild only updates the pages. Before the commit a short D1 hold (the
 checkout's own reservation: `reservations` RESERVED + `inventory` RESERVED,
 key `manager-verkauft:`, 5 minutes) keeps anyone from reserving it in between;
-afterwards `inventory.catalog_status='SOLD'` and the hold is released. A failed
+afterwards `inventory.catalog_status='SOLD'` (with `catalog_sold_at`, migration
+0060) and the hold is released. From then on a checkout, rental or rental bundle
+that read the catalog *before* the commit cannot make the piece AVAILABLE again
+in D1: `ensureInventory` (worker.js) keeps SOLD against any catalog read less
+than `VERKAUFT_VORRANG_MS` (15 min) after the marking - a real re-listing
+(storno, refund, catalog editor) is reservable at the latest that long after the
+sale. The same applies after a paid order (`markAllSold`). A failed
 commit releases the hold at once (502). Each outcome writes an `audit_events`
 row (`MANAGER_VERKAUFT`, `_BEREITS`, `_NICHT_IM_SHOP`, `_IN_BESTELLUNG`; actor
 ADMIN, `actor_ref` `manager:<grant id>`); a success sends the owner
 "Manager: Artikel N auf <Plattform> verkauft – im Shop ausgeblendet" via
-Telegram - a Telegram failure never fails the request. `sold_platform` in the
+Telegram - a Telegram failure never fails the request, and a hanging Telegram
+is given up after `TELEGRAM_FRIST_MS` (5 s, `notifications.telegramApi`). `sold_platform` in the
 catalog is not set: the guard would revert any extra line.
 
 Test shop (`SANDBOX=1`): public main catalog, SOLD only in D1 (`sandbox_verkauft`),

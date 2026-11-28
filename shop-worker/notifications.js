@@ -121,23 +121,54 @@ async function saveTelegramChatId(env, username, chatId, reqId) {
     ).run();
 }
 
-export async function telegramApi(env, method, body = {}) {
+// Hoechstens so lange wartet jeder Telegram-Aufruf (Antwort samt Inhalt).
+// Ohne Frist haengte ein haengendes Telegram jede Anfrage, die meldet - etwa
+// die Verkaufsmeldung des Managers, deren Antwort erst danach gespeichert
+// wird. Danach: Fehler "telegram_timeout"; die Aufrufer behandeln ihn wie
+// jeden Telegram-Fehler (nie ein Grund, den Vorgang scheitern zu lassen).
+export const TELEGRAM_FRIST_MS = 5000;
+
+async function telegramRufen(env, method, body, signal) {
   let response;
   try {
     response = await fetch(`${TELEGRAM_API}/bot${String(env.TELEGRAM_BOT_TOKEN)}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal,
     });
   } catch (err) {
+    if (signal.aborted) throw new Error("telegram_timeout");
     throw new Error(`telegram_network_error:${safeText(err?.message || "unknown", 80)}`);
   }
   const payload = await response.json().catch(() => null);
+  if (signal.aborted) throw new Error("telegram_timeout");
   if (!response.ok || payload?.ok === false) {
     const description = safeText(payload?.description || `HTTP ${response.status}`, 120);
     throw new Error(`telegram_api_error:${description}`);
   }
   return payload;
+}
+
+// Eigene Frist statt AbortSignal.timeout() (wie oeffentlicher-katalog.js): der
+// Zeitgeber wird nach jedem Aufruf abgeraeumt. Das Rennen gegen die Frist
+// beendet den Aufruf auch, falls ein Abruf das Abbruchsignal ueberhoert.
+export async function telegramApi(env, method, body = {}, { frist = TELEGRAM_FRIST_MS } = {}) {
+  const abbruch = new AbortController();
+  let wecker;
+  const fristAbgelaufen = new Promise((_, reject) => {
+    wecker = setTimeout(() => {
+      abbruch.abort(new Error("telegram_timeout"));
+      reject(new Error("telegram_timeout"));
+    }, frist);
+  });
+  const lauf = telegramRufen(env, method, body, abbruch.signal);
+  lauf.catch(() => {}); // verliert er das Rennen, kommt sein Fehler nie an
+  try {
+    return await Promise.race([lauf, fristAbgelaufen]);
+  } finally {
+    clearTimeout(wecker);
+  }
 }
 
 async function discoverTelegramChatId(env, username, reqId) {
