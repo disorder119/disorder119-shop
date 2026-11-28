@@ -349,23 +349,77 @@ function assertCatalogItemForSale(item) {
   return cents;
 }
 
-export async function ensureInventory(env, item) {
-  const db = requireDb(env);
-  const id = `inv_${item.id}`;
-  const now = new Date().toISOString();
+// Verkauft hat Vorrang (Fuzzing 28.11.2026): Kasse, Miete und Mietpaket lesen
+// den Katalog, pruefen ein paar Dinge und uebernehmen erst dann seinen Status
+// nach D1 (inventory.catalog_status). Las eine Kasse den Katalog VOR einem
+// Verkaufs-Commit und reservierte erst, nachdem die Verkaufsmeldung des
+// Managers ihren Halt wieder geloest hatte, setzte ihr alter Stand das Stueck
+// zurueck auf AVAILABLE - und sie bekam die Reservierung. Deshalb: Steht ein
+// Stueck in D1 auf SOLD (seit catalog_sold_at, Migration 0060 - Manager-
+// Meldung, bezahlte Bestellung oder ein gelesener Katalog "SOLD"), gilt ein
+// anderer Katalogstatus erst aus einem Stand, der mindestens
+// VERKAUFT_VORRANG_MS nach dieser Markierung gelesen wurde. Die Frist deckt
+// die Verzoegerung der Katalogquellen (raw.githubusercontent und
+// Cloudflare-Cache je bis 5 Minuten, Testshop-Cache 1 Minute). Ein echtes
+// "wieder verfuegbar" (Storno, Erstattung, Katalog-Editor, Manager) gilt
+// damit spaetestens so lange nach dem Verkauf - frueher ist es ohnehin erst
+// nach dem Pull Request und dem Rebuild sichtbar.
+export const VERKAUFT_VORRANG_MS = 15 * 60 * 1000;
+
+// Bleibt ein SOLD in D1 gegen diesen Katalogstand stehen? Zwei Platzhalter:
+// Katalogstatus des Stands, fruehester Markierungszeitpunkt, den er noch kennt.
+const SOLD_BLEIBT = "(catalog_status='SOLD' AND ?<>'SOLD' AND (catalog_sold_at IS NULL OR catalog_sold_at>?))";
+
+/**
+ * Lagerzeile anlegen und an einen Katalogstand angleichen (Batch-Schritte).
+ * gelesenAm: Date.now() unmittelbar VOR dem Lesen dieses Katalogstands - ohne
+ * ihn gilt der Stand als veraltet, ein SOLD in D1 bleibt dann stehen.
+ */
+export function inventarStatements(db, item, gelesenAm, jetzt = new Date()) {
+  const now = jetzt.toISOString();
   const priceCents = parsePriceToCents(item.price);
   const catalogStatus = String(item.public_status || "DRAFT").toUpperCase();
-  await db.batch([
+  const stand = Number(gelesenAm);
+  // ISO-Zeitpunkte vergleichen sich als Text; "" liegt vor jedem Zeitpunkt.
+  const frischAb = Number.isFinite(stand) && stand > 0 ? new Date(stand - VERKAUFT_VORRANG_MS).toISOString() : "";
+  const itemId = Number(item.id);
+  return [
     db.prepare(`INSERT OR IGNORE INTO inventory
-      (id,item_id,article_no,status,sale_price_cents,currency,catalog_status,version,updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?)`).bind(
-        id, Number(item.id), String(item.article || item.id), catalogStatus === "SOLD" ? "PAID" : "AVAILABLE",
-        priceCents, CURRENCY, catalogStatus, 1, now
+      (id,item_id,article_no,status,sale_price_cents,currency,catalog_status,catalog_sold_at,version,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(
+        `inv_${item.id}`, itemId, String(item.article || item.id), catalogStatus === "SOLD" ? "PAID" : "AVAILABLE",
+        priceCents, CURRENCY, catalogStatus, catalogStatus === "SOLD" ? now : null, 1, now
       ),
-    db.prepare(`UPDATE inventory SET article_no=?, sale_price_cents=?, catalog_status=?, updated_at=?, version=version+1
-      WHERE item_id=?`).bind(String(item.article || item.id), priceCents, catalogStatus, now, Number(item.id)),
-  ]);
+    // Ein Schritt wie bisher (D1 zaehlt Abfragen je Aufruf). SET-Ausdruecke
+    // sehen die alte Zeile. SOLD bleibt, wenn dieser Stand etwas anderes sagt,
+    // aber nicht sicher nach der Markierung gelesen ist; ohne Zeitpunkt
+    // (aelterer Stand) bleibt es auch, die Frist laeuft dann ab jetzt.
+    db.prepare(`UPDATE inventory SET article_no=?, sale_price_cents=?,
+      catalog_status=CASE WHEN ${SOLD_BLEIBT} THEN 'SOLD' ELSE ? END,
+      catalog_sold_at=CASE WHEN ${SOLD_BLEIBT} OR ?='SOLD'
+        THEN CASE WHEN catalog_status='SOLD' THEN COALESCE(catalog_sold_at, ?) ELSE ? END END,
+      updated_at=?, version=version+1
+      WHERE item_id=?`).bind(String(item.article || item.id), priceCents,
+        catalogStatus, frischAb, catalogStatus,
+        catalogStatus, frischAb, catalogStatus, now, now,
+        now, itemId),
+  ];
+}
+
+export async function ensureInventory(env, item, gelesenAm) {
+  const db = requireDb(env);
+  await db.batch(inventarStatements(db, item, gelesenAm));
   return db.prepare("SELECT * FROM inventory WHERE item_id=?").bind(Number(item.id)).first();
+}
+
+// Ein Verkauf, den der Worker selbst committet hat (Kasse nach der Zahlung),
+// gilt sofort auch in D1 - unabhaengig davon, wann wer den Katalog liest. Die
+// Frist zaehlt ab jetzt, auch wenn D1 das Stueck von einem frueheren Verkauf
+// noch als SOLD kennt.
+async function verkauftInD1(env, itemId) {
+  const stamp = new Date().toISOString();
+  await requireDb(env).prepare(`UPDATE inventory SET catalog_status='SOLD',catalog_sold_at=?,updated_at=?,version=version+1
+    WHERE item_id=?`).bind(stamp, stamp, Number(itemId)).run();
 }
 
 export async function expirePurchaseReservations(env, now = new Date().toISOString()) {
@@ -507,9 +561,9 @@ async function auditNachCommit(env, entityType, entityId, eventType, reqId, meta
   }
 }
 
-async function reserveForPurchase(env, item, key, reqId) {
+async function reserveForPurchase(env, item, key, reqId, gelesenAm) {
   const db = requireDb(env);
-  const inv = await ensureInventory(env, item);
+  const inv = await ensureInventory(env, item, gelesenAm);
   if (inv.status === "PAYMENT_PENDING") {
     const interrupted = await db.prepare(`SELECT p.provider_order_id FROM payments p
       JOIN order_items oi ON oi.order_id=p.order_id
@@ -555,10 +609,10 @@ async function releasePurchaseReservation(env, reservationId, reason, reqId) {
 // "<Bestellschluessel>#<Artikelnummer>" - daran erkennen Bezahlung und
 // Abschluss spaeter genau die Reservierungen dieser Bestellung. Ist ein Stueck
 // schon weg, werden die davor reservierten sofort wieder frei.
-async function reserveAll(env, items, key, reqId) {
+async function reserveAll(env, items, key, reqId, gelesenAm) {
   const reservations = [];
   try {
-    for (const item of items) reservations.push(await reserveForPurchase(env, item, `${key}#${item.id}`, reqId));
+    for (const item of items) reservations.push(await reserveForPurchase(env, item, `${key}#${item.id}`, reqId, gelesenAm));
   } catch (err) {
     await releaseAll(env, reservations, "checkout_item_unavailable", reqId);
     throw err;
@@ -576,16 +630,21 @@ async function releaseAll(env, reservations, reason, reqId) {
   }
 }
 
-async function createRentalReservation(env, item, quote, body, key, reqId) {
+// Wie die Kasse (reserveForPurchase): Pruefen und Eintragen in EINEM Schritt.
+// Bisher fragte die Miete erst nach einer Kauf-Reservierung und trug dann
+// ohne Bedingung ein - eine Kasse (oder der Halt einer Verkaufsmeldung)
+// dazwischen, und das Stueck war zugleich reserviert und vermietet. Jetzt
+// entsteht die Mietanfrage nur, wenn das Lagerstueck frei oder nur fuer andere
+// Tage vermietet ist (AVAILABLE/RESERVED wie im Mietpaket), der Katalog in D1
+// AVAILABLE sagt und keine Kauf-Reservierung offen ist; Tage und Lagerstatus
+// folgen nur dieser Zeile.
+async function createRentalReservation(env, item, quote, body, key, reqId, gelesenAm) {
   const db = requireDb(env);
-  const inv = await ensureInventory(env, item);
+  const inv = await ensureInventory(env, item, gelesenAm);
   await cleanupExpired(env, inv.id);
   if (["PAID","PREPARING","SHIPPED","DELIVERED","RETURN_REQUESTED"].includes(inv.status) || inv.catalog_status !== "AVAILABLE") {
     throw new PublicError("ITEM_UNAVAILABLE", 409);
   }
-  const existingSale = await db.prepare("SELECT 1 AS yes FROM reservations WHERE inventory_id=? AND status='RESERVED' AND expires_at>? LIMIT 1")
-    .bind(inv.id, new Date().toISOString()).first();
-  if (existingSale) throw new PublicError("ITEM_UNAVAILABLE", 409);
 
   const rentalId = crypto.randomUUID();
   const now = new Date();
@@ -593,25 +652,32 @@ async function createRentalReservation(env, item, quote, body, key, reqId) {
   const statements = [
     db.prepare(`INSERT INTO rental_reservations
       (id,inventory_id,start_date,end_date,days,daily_price_cents,total_price_cents,currency,price_on_request,status,idempotency_key,expires_at,purpose,message,created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,'RESERVED',?,?,?,?,?)`).bind(
-        rentalId, inv.id, body.start, body.end, quote.days, quote.dailyPriceCents, quote.totalPriceCents,
-        CURRENCY, quote.priceOnRequest ? 1 : 0, key, expires, safeText(body.purpose || "other", 40), safeText(body.message, 2000), now.toISOString()
+      SELECT ?,i.id,?,?,?,?,?,?,?,'RESERVED',?,?,?,?,? FROM inventory i
+      WHERE i.id=? AND i.status IN ('AVAILABLE','RESERVED') AND i.catalog_status='AVAILABLE'
+      AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.inventory_id=i.id AND r.status='RESERVED')`).bind(
+        rentalId, body.start, body.end, quote.days, quote.dailyPriceCents, quote.totalPriceCents,
+        CURRENCY, quote.priceOnRequest ? 1 : 0, key, expires, safeText(body.purpose || "other", 40), safeText(body.message, 2000), now.toISOString(),
+        inv.id
       ),
   ];
   for (let offset = 0; offset < quote.days; offset++) {
     const d = new Date(`${body.start}T00:00:00Z`);
     d.setUTCDate(d.getUTCDate() + offset);
-    statements.push(db.prepare("INSERT INTO rental_days (inventory_id,rental_date,rental_reservation_id) VALUES (?,?,?)")
-      .bind(inv.id, d.toISOString().slice(0,10), rentalId));
+    statements.push(db.prepare(`INSERT INTO rental_days (inventory_id,rental_date,rental_reservation_id)
+      SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM rental_reservations WHERE id=?)`)
+      .bind(inv.id, d.toISOString().slice(0,10), rentalId, rentalId));
   }
-  statements.push(db.prepare("UPDATE inventory SET status='RESERVED',updated_at=?,version=version+1 WHERE id=? AND status='AVAILABLE'")
-    .bind(now.toISOString(), inv.id));
+  statements.push(db.prepare(`UPDATE inventory SET status='RESERVED',updated_at=?,version=version+1 WHERE id=? AND status='AVAILABLE'
+    AND EXISTS (SELECT 1 FROM rental_reservations WHERE id=?)`)
+    .bind(now.toISOString(), inv.id, rentalId));
+  let ergebnis;
   try {
-    await db.batch(statements);
+    ergebnis = await db.batch(statements);
   } catch (err) {
     if (String(err?.message || err).toLowerCase().includes("unique")) throw new PublicError("RENTAL_DATES_UNAVAILABLE", 409);
     throw err;
   }
+  if (!ergebnis[0]?.meta?.changes) throw new PublicError("ITEM_UNAVAILABLE", 409);
   await auditNachCommit(env, "rental_reservation", rentalId, "RENTAL_RESERVED", reqId, {
     itemId: item.id, start: body.start, end: body.end, days: quote.days,
     dailyPriceCents: quote.dailyPriceCents, totalPriceCents: quote.totalPriceCents, priceOnRequest: quote.priceOnRequest,
@@ -838,6 +904,11 @@ async function verifyPaypalWebhook(env, headers, body) {
 // dreht alles andere zurueck. JSON.stringify(..., 2) erzeugt dieselbe Form wie
 // build_site.py - bis auf den Zeilenumbruch am Dateiende, der deshalb
 // erhalten bleibt.
+//
+// Liefert true, wenn genau dieser Aufruf das Stueck auf SOLD gestellt hat, und
+// false, wenn es dort schon stand (dann kein Commit). Weil nur ein Vorspulen
+// von main gelingt, kann fuer ein Stueck hoechstens ein Aufruf true liefern -
+// daran haengen bereits:false und Telegram der Verkaufsmeldung des Managers.
 export async function markCatalogSold(env, itemId) {
   // Testshop: nie in den echten Katalog schreiben.
   if (istSandbox(env)) return sandboxVerkauft(env, itemId);
@@ -854,7 +925,7 @@ export async function markCatalogSold(env, itemId) {
     if (!item) throw new Error("catalog_item_missing");
     const alreadySold = String(item.public_status || "").toUpperCase() === "SOLD";
     const hadPrivateProviderField = Object.prototype.hasOwnProperty.call(item, "paypal_order_id");
-    if (alreadySold && !hadPrivateProviderField) return;
+    if (alreadySold && !hadPrivateProviderField) return false;
     item.public_status = "SOLD";
     item.status = "Verkauft";
     delete item.paypal_order_id;
@@ -872,7 +943,8 @@ export async function markCatalogSold(env, itemId) {
       message: `Verkauft: Artikel ${itemId}`,
       files: [{ path: CONFIG.itemsPath, text: serialized }],
     });
-    if (await fastForward(env, commitSha, { repo })) return;
+    // Nur private Felder entfernt: verkauft war es schon vorher.
+    if (await fastForward(env, commitSha, { repo })) return !alreadySold;
   }
   throw new Error("catalog_mark_sold_conflict");
 }
@@ -1097,6 +1169,14 @@ async function markAllSold(env, completed, reqId) {
     } catch (catalogErr) {
       await audit(env, "order", completed.commerce_order_id, "CATALOG_SYNC_FAILED", reqId, { itemId, code: safeText(catalogErr.message, 80) });
       console.error(JSON.stringify({ level: "error", event: "catalog_sync_failed", requestId: reqId, orderId: completed.commerce_order_id, itemId }));
+      continue;
+    }
+    try {
+      await verkauftInD1(env, itemId);
+    } catch (err) {
+      // Das Lagerstueck steht ohnehin auf PAID und ist so fuer Kasse und Miete gesperrt.
+      console.error(JSON.stringify({ level: "error", event: "catalog_sold_d1_failed", requestId: reqId, itemId,
+        message: safeText(err?.message || "unknown", 120) }));
     }
   }
 }
@@ -1233,6 +1313,9 @@ export default {
         const claimed = await claimIdempotency(env, "rental-request", key, reqId, fingerprint);
         if (claimed.replay) return json(claimed.data, claimed.status, origin);
         if (!/^\d+$/.test(String(body.itemId || ""))) throw new PublicError("INVALID_ITEM_ID", 400);
+        // Lesezeitpunkt des Katalogs: ensureInventory laesst einen inzwischen
+        // gemeldeten Verkauf nicht von diesem Stand ueberschreiben.
+        const gelesenAm = Date.now();
         const item = await findItem(env, body.itemId);
         if (!item) throw new PublicError("ITEM_NOT_FOUND", 404);
         let quote;
@@ -1248,7 +1331,7 @@ export default {
         const halt = await haltOderAbsage(env, request, { art: "miete", code: "TOO_MANY_OPEN_HOLDS", scope: "rental-request", key, reqId });
         let rental;
         try {
-          rental = await createRentalReservation(env, item, quote, body, key, reqId);
+          rental = await createRentalReservation(env, item, quote, body, key, reqId, gelesenAm);
         } catch (err) {
           await haltFreigeben(db, halt.id);
           throw err;
@@ -1271,6 +1354,7 @@ export default {
         const claimed = await claimIdempotency(env, "create-order", key, reqId, fingerprint);
         if (claimed.replay) return json(claimed.data, claimed.status, origin);
         const ids = checkoutItemIds(body);
+        const gelesenAm = Date.now(); // wie bei der Miete: fuer ensureInventory
         const items = await findItems(env, ids);
         const centsList = items.map(assertCatalogItemForSale);
         const cents = centsList.reduce((summe, c) => summe + c, 0);
@@ -1315,7 +1399,7 @@ export default {
         const halt = await haltOderAbsage(env, request, { art: "kasse", code: "TOO_MANY_OPEN_ORDERS", scope: "create-order", key, reqId, email: kontakt.email });
         let reservations;
         try {
-          reservations = await reserveAll(env, items, key, reqId);
+          reservations = await reserveAll(env, items, key, reqId, gelesenAm);
         } catch (err) {
           await haltFreigeben(db, halt.id);
           throw err;

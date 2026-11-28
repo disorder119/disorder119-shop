@@ -32,9 +32,16 @@
 // Commit: Greift eine Kasse oder Miete nach der Pruefung zu, scheitert der
 // Halt und es gibt 409 (Fuzzing 28.11.2026: der Halt wurde uebersprungen,
 // sobald das Lagerstueck schon RESERVED war - genau dann). Danach steht
-// inventory.catalog_status auf SOLD und der Halt ist wieder frei. Scheitert
-// der Commit, wird der Halt sofort freigegeben (sonst laeuft er nach fuenf
-// Minuten ab).
+// inventory.catalog_status auf SOLD (mit catalog_sold_at, Migration 0060: ein
+// vor dem Commit gelesener Katalog einer Kasse oder Miete macht es nicht
+// wieder frei, worker.js ensureInventory) und der Halt ist wieder frei.
+// Scheitert der Commit, wird der Halt sofort freigegeben (sonst laeuft er nach
+// fuenf Minuten ab).
+//
+// bereits:false und die Telegram-Meldung bekommt nur die Meldung, deren Commit
+// das Stueck wirklich auf SOLD gestellt hat (markCatalogSold liefert true).
+// Zwei Meldungen mit verschiedenen request_ids nacheinander durch den Halt:
+// Die zweite findet main schon auf SOLD - bereits:true, keine zweite Nachricht.
 //
 // Steckt das Stueck in einer offenen Shop-Bestellung (reserviert, bezahlt,
 // gepackt, unterwegs, Ruecksendung offen) oder einer Miete, aendert sich
@@ -188,8 +195,11 @@ async function offeneBestellung(env, shopId) {
 /**
  * Stueck festhalten wie die Kasse (reserveForPurchase): eine Reservierung,
  * inventory RESERVED. Auch fuer ein Lagerstueck, das gerade nicht AVAILABLE
- * ist (z. B. REFUNDED): Die Reservierung allein sperrt dann Kasse und Miete -
- * scheitern darf der Halt nur an einer anderen Reservierung oder Miete.
+ * ist (z. B. REFUNDED), und auch, wenn D1 es schon als verkauft kennt (eine
+ * gleichzeitige Meldung war schneller, oder der Katalog wurde gerade wieder
+ * freigegeben): Die Reservierung allein sperrt Kasse und Miete, ob verkauft
+ * wird, entscheidet danach main (markCatalogSold). Scheitern darf der Halt nur
+ * an einer anderen Reservierung oder Miete.
  */
 async function festhalten(env, inventoryId, requestId) {
   const db = env.DB, id = crypto.randomUUID(), jetzt = new Date(), stamp = jetzt.toISOString();
@@ -197,7 +207,7 @@ async function festhalten(env, inventoryId, requestId) {
   const r = await db.batch([
     db.prepare(`INSERT INTO reservations (id,inventory_id,kind,status,idempotency_key,expires_at,created_at)
       SELECT ?,id,'PURCHASE','RESERVED',?,?,? FROM inventory
-      WHERE id=? AND catalog_status='AVAILABLE'
+      WHERE id=?
       AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.inventory_id=inventory.id AND r.status='RESERVED')
       AND NOT EXISTS (SELECT 1 FROM rental_reservations rr WHERE rr.inventory_id=inventory.id AND rr.status IN (${liste(MIETE_AKTIV)}))`)
       .bind(id, `${HALT_PREFIX}${requestId}:${id}`, bis, stamp, inventoryId),
@@ -212,7 +222,12 @@ async function festhalten(env, inventoryId, requestId) {
 async function loesen(env, haltId, inventoryId, verkauft) {
   const db = env.DB, stamp = new Date().toISOString(), schritte = [];
   if (haltId) schritte.push(db.prepare("UPDATE reservations SET status='CANCELLED',updated_at=? WHERE id=? AND status='RESERVED'").bind(stamp, haltId));
-  if (verkauft) schritte.push(db.prepare("UPDATE inventory SET catalog_status='SOLD',updated_at=?,version=version+1 WHERE id=? AND catalog_status!='SOLD'").bind(stamp, inventoryId));
+  // Auch ueber ein schon verkauftes Lagerstueck: die Frist (VERKAUFT_VORRANG_MS)
+  // zaehlt ab diesem Commit - es kann ja seit dem letzten Verkauf wieder frei gewesen sein.
+  if (verkauft) {
+    schritte.push(db.prepare("UPDATE inventory SET catalog_status='SOLD',catalog_sold_at=?,updated_at=?,version=version+1 WHERE id=?")
+      .bind(stamp, stamp, inventoryId));
+  }
   if (haltId) {
     schritte.push(db.prepare(`UPDATE inventory SET status='AVAILABLE',updated_at=?,version=version+1 WHERE id=? AND status='RESERVED'
       AND NOT EXISTS (SELECT 1 FROM reservations WHERE inventory_id=? AND status='RESERVED')
@@ -288,6 +303,7 @@ async function freigeben(env, claim) {
 // --------------------------------------------------------------- Ablauf
 
 async function verkaufen(env, eingabe, access, reqId) {
+  const gelesenAm = Date.now(); // Lesezeitpunkt des Katalogs fuer ensureInventory
   const { items, links } = await katalogLesen(env);
   const treffer = artikelAufloesen(items, links, eingabe.artikelnummer);
   if (!treffer) return { status: 404, body: { error: "artikel_unbekannt" } };
@@ -308,25 +324,35 @@ async function verkaufen(env, eingabe, access, reqId) {
   }
   // 3. Schon verkauft: kein zweiter Commit; D1 nachziehen, falls das Stueck dort noch frei steht.
   if (status === "SOLD") {
-    await env.DB.prepare("UPDATE inventory SET catalog_status='SOLD',updated_at=?,version=version+1 WHERE item_id=? AND catalog_status!='SOLD'")
-      .bind(new Date().toISOString(), treffer.shopId).run();
+    const stamp = new Date().toISOString();
+    await env.DB.prepare("UPDATE inventory SET catalog_status='SOLD',catalog_sold_at=?,updated_at=?,version=version+1 WHERE item_id=? AND catalog_status!='SOLD'")
+      .bind(stamp, stamp, treffer.shopId).run();
     await protokoll(env, "MANAGER_VERKAUFT_BEREITS", eingabe, access, treffer.shopId);
     return { status: 200, body: { ok: true, status: "SOLD", ...basis, bereits: true, ...testshop } };
   }
 
   // 4. Verfuegbar: festhalten, Commit "Verkauft: Artikel <Shop-ID>", Halt loesen.
-  const inv = await ensureInventory(env, treffer.item);
+  const inv = await ensureInventory(env, treffer.item, gelesenAm);
   await cleanupExpired(env, inv.id);
   // Immer festhalten: Steht das Lagerstueck inzwischen auf RESERVED, hat seit
   // Schritt 1 eine Kasse oder Miete zugegriffen - dann scheitert der Halt, 409.
-  const halt = await festhalten(env, inv.id, eingabe.requestId);
+  let halt = await festhalten(env, inv.id, eingabe.requestId);
+  let k = null;
   if (!halt) {
-    const k = (await offeneBestellung(env, treffer.shopId)) || { error: "in_bestellung", bestellung: null, bestellstatus: null, art: "kasse" };
+    // Was den Halt verhindert hat, kann schon wieder weg sein - etwa der Halt
+    // einer gleichzeitigen Meldung fuer dasselbe Stueck: dann noch ein Versuch
+    // (sie hat main schon auf SOLD gestellt -> bereits:true statt 409 "kasse").
+    k = await offeneBestellung(env, treffer.shopId);
+    if (!k) halt = await festhalten(env, inv.id, eingabe.requestId);
+  }
+  if (!halt) {
+    k = k || (await offeneBestellung(env, treffer.shopId)) || { error: "in_bestellung", bestellung: null, bestellstatus: null, art: "kasse" };
     if (k.error === "in_bestellung") await protokoll(env, "MANAGER_VERKAUFT_IN_BESTELLUNG", eingabe, access, treffer.shopId, { bestellung: k.bestellung, art: k.art });
     return { status: 409, body: k };
   }
+  let neu;
   try {
-    await markCatalogSold(env, treffer.shopId);
+    neu = await markCatalogSold(env, treffer.shopId);
   } catch (err) {
     await loesen(env, halt, inv.id, false).catch(() => {}); // sonst nach HALT_SEKUNDEN
     throw alsGithubFehler(err);
@@ -337,6 +363,11 @@ async function verkaufen(env, eingabe, access, reqId) {
     // Der Katalog steht schon auf SOLD (die Kasse liest ihn frisch) - der Halt laeuft ab.
     console.error(JSON.stringify({ level: "error", event: "manager_verkauft_release_failed", requestId: reqId, shopId: treffer.shopId,
       message: safeText(err?.message || "unknown", 120) }));
+  }
+  // Eine andere Meldung (oder die Kasse) hat main schon auf SOLD gestellt.
+  if (!neu) {
+    await protokoll(env, "MANAGER_VERKAUFT_BEREITS", eingabe, access, treffer.shopId, { gleichzeitig: true });
+    return { status: 200, body: { ok: true, status: "SOLD", ...basis, bereits: true, ...testshop } };
   }
   await protokoll(env, "MANAGER_VERKAUFT", eingabe, access, treffer.shopId, { commit: `Verkauft: Artikel ${treffer.shopId}` });
   try {

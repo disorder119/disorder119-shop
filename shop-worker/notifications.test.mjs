@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { mock } from "node:test";
 import {
+  TELEGRAM_FRIST_MS,
   adminBestellungLink,
   sendTelegramPhoto,
   formatSaleMessage,
@@ -8,6 +9,7 @@ import {
   sendTelegramMessage,
   sendTelegramTest,
   telegramNotificationReady,
+  telegramApi,
   telegramTransportReady,
   telegramZeile,
 } from "./notifications.js";
@@ -217,6 +219,62 @@ test("sale photo carries two admin buttons: DHL-Marke kaufen (?dhl=1) and open o
       "https://admin.disorder119.com/?bestellung=o1",
     ]);
   } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+// Befund 28.11.2026 (Fuzzing der Verkaufsmeldung): Telegram-Aufrufe hatten
+// keine Frist - ein haengendes Telegram hielt jede meldende Anfrage auf.
+test("Telegram: a hanging call gives up after the deadline - also when fetch ignores the abort or the body never arrives", async () => {
+  const originalFetch = globalThis.fetch;
+  const env = { TELEGRAM_BOT_TOKEN: "fake-bot-token", TELEGRAM_CHAT_ID: "42" };
+  try {
+    assert.equal(TELEGRAM_FRIST_MS, 5000);
+    let signal = null;
+    // 1. Der Abruf haengt, bis abgebrochen wird.
+    globalThis.fetch = (url, init) => new Promise((_, reject) => {
+      signal = init.signal;
+      init.signal.addEventListener("abort", () => reject(new DOMException("The operation was aborted.", "AbortError")));
+    });
+    const start = Date.now();
+    await assert.rejects(telegramApi(env, "sendMessage", { text: "x" }, { frist: 25 }), /^Error: telegram_timeout$/);
+    assert.equal(signal.aborted, true, "der Abruf selbst wird abgebrochen");
+    // 2. Der Abruf ueberhoert den Abbruch.
+    globalThis.fetch = () => new Promise(() => {});
+    await assert.rejects(telegramApi(env, "sendMessage", { text: "x" }, { frist: 25 }), /telegram_timeout/);
+    // 3. Kopf kommt, der Inhalt nie.
+    globalThis.fetch = () => Promise.resolve(new Response(new ReadableStream({ start() {} }), { status: 200 }));
+    await assert.rejects(telegramApi(env, "sendMessage", { text: "x" }, { frist: 25 }), /telegram_timeout/);
+    assert.ok(Date.now() - start < 3000, "jeweils nach der Frist, nicht spaeter");
+    // 4. Normale Antwort innerhalb der Frist: unveraendert; Netzfehler bleiben Netzfehler.
+    globalThis.fetch = async () => Response.json({ ok: true, result: { message_id: 7 } });
+    assert.deepEqual(await telegramApi(env, "sendMessage", { text: "x" }, { frist: 25 }), { ok: true, result: { message_id: 7 } });
+    globalThis.fetch = async () => { throw new TypeError("fetch failed"); };
+    await assert.rejects(telegramApi(env, "sendMessage", {}), /telegram_network_error:fetch failed/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Telegram: sendTelegramMessage waits exactly TELEGRAM_FRIST_MS for a hanging Telegram, then fails like any Telegram error", async () => {
+  const originalFetch = globalThis.fetch;
+  let gefragt = 0;
+  globalThis.fetch = () => { gefragt++; return new Promise(() => {}); };
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    let ergebnis = null;
+    const laeuft = sendTelegramMessage({ TELEGRAM_BOT_TOKEN: "fake-bot-token", TELEGRAM_CHAT_ID: "42" }, "Hallo", "req-frist")
+      .then(() => { ergebnis = "gesendet"; }, err => { ergebnis = err.message; });
+    for (let i = 0; i < 100 && !gefragt; i++) await new Promise(resolve => setImmediate(resolve));
+    assert.equal(gefragt, 1);
+    mock.timers.tick(TELEGRAM_FRIST_MS - 1);
+    for (let i = 0; i < 20; i++) await new Promise(resolve => setImmediate(resolve));
+    assert.equal(ergebnis, null, "vor Ablauf der Frist wartet er noch");
+    mock.timers.tick(1);
+    await laeuft;
+    assert.equal(ergebnis, "telegram_timeout");
+  } finally {
+    mock.timers.reset();
     globalThis.fetch = originalFetch;
   }
 });

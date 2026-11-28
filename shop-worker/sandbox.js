@@ -84,9 +84,11 @@ export async function sandboxKatalogLaden(env, now = Date.now()) {
   return { items, sha: "testshop", text: katalogCache.text };
 }
 
+// true, wenn genau dieser Aufruf das Stueck verkauft hat (wie markCatalogSold).
 export async function sandboxVerkauft(env, itemId, now = new Date().toISOString()) {
-  await env.DB.prepare("INSERT OR IGNORE INTO sandbox_verkauft (item_id, verkauft_am) VALUES (?, ?)")
+  const r = await env.DB.prepare("INSERT OR IGNORE INTO sandbox_verkauft (item_id, verkauft_am) VALUES (?, ?)")
     .bind(String(itemId), now).run();
+  return Number(r?.meta?.changes || 0) > 0;
 }
 
 export async function sandboxWiederVerfuegbar(env, itemIds) {
