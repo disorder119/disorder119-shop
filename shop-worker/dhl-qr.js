@@ -20,7 +20,7 @@ import { safeText } from "./commerce-core.js";
 import { versandSperre } from "./erstattung-auftrag.js";
 import { ZahlungFehler, zahlungSicherstellen } from "./zahlung.js";
 import { iso3, plzNormalisieren, plzSondergebiet } from "./laender.js";
-import { GROESSEN, VERSAND, hoeherversicherungCents, zoneFuerLand } from "./versand-config.js";
+import { GROESSEN, VERSAND, hoeherversicherungCents, preiseZum, zoneFuerLand } from "./versand-config.js";
 
 const ADMIN_ORIGINS = Object.freeze([
   "https://admin.disorder119.com",
@@ -339,7 +339,7 @@ export function katalogPreise(catalog, land3) {
 // so laesst sich nachsehen, wie DHL die Auslandsprodukte nennt.
 export const ABGLEICH_VERSION = 2;
 const MUSTER_LAENDER = Object.freeze(["AT", "FR", "SE"]);
-export function katalogAbgleichen(catalog, konfig = VERSAND) {
+export function katalogAbgleichen(catalog, konfig = VERSAND, jetzt = Date.now()) {
   const abweichungen = [];
   const fehlend = [];
   const klassenFehlend = {};
@@ -347,6 +347,8 @@ export function katalogAbgleichen(catalog, konfig = VERSAND) {
   for (const zone of Object.values(konfig.zonen || {})) {
     const tarif = konfig.tarife.find(t => t.zone === zone.key && t.art === "standard" && !t.abWarenwertCents && !t.bisWarenwertCents);
     if (!tarif) continue;
+    // Verglichen wird mit den Preisen, die heute in der Kasse gelten (preiswechsel).
+    const preise = preiseZum(tarif, jetzt);
     const gruppen = new Map();
     for (const land of zone.laender) {
       const dhlPreise = katalogPreise(catalog, iso3(land));
@@ -354,14 +356,14 @@ export function katalogAbgleichen(catalog, konfig = VERSAND) {
       const ohne = GROESSEN.filter(k => !dhlPreise[k]);
       if (ohne.length) klassenFehlend[land] = ohne;
       for (const klasse of GROESSEN) {
-        if (dhlPreise[klasse] && dhlPreise[klasse] !== tarif.preise[klasse]) {
-          abweichungen.push({ zone: zone.key, land, paket: klasse, kasseCents: tarif.preise[klasse], dhlCents: dhlPreise[klasse], produkt: dhlPreise.ids[klasse] });
+        if (dhlPreise[klasse] && dhlPreise[klasse] !== preise[klasse]) {
+          abweichungen.push({ zone: zone.key, land, paket: klasse, kasseCents: preise[klasse], dhlCents: dhlPreise[klasse], produkt: dhlPreise.ids[klasse] });
         }
       }
       const schluessel = JSON.stringify({ preise: dhlPreise, ids: dhlPreise.ids });
       gruppen.set(schluessel, [...(gruppen.get(schluessel) || []), land]);
     }
-    zonen[zone.key] = { tarif: tarif.id, kasse: { ...tarif.preise }, dhl: [...gruppen].map(([g, laender]) => ({ ...JSON.parse(g), laender })) };
+    zonen[zone.key] = { tarif: tarif.id, kasse: { ...preise }, dhl: [...gruppen].map(([g, laender]) => ({ ...JSON.parse(g), laender })) };
   }
   // Hoeherversicherung international: Produkte mit "HVERSI" im Namen (z. B. PAK05.HVERSI1000.EU).
   const versicherung = Object.keys(catalog?.products || {}).filter(id => /HVERSI/i.test(id)).slice(0, 40);

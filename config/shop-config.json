@@ -10,7 +10,7 @@
     "standardGroesse": "S",
     "quelle": "fest",
     "tarife": {
-      "_comment": "Feste Versandpreise im Checkout (Inhaber 08.10.2026: nur DHL, Privatpreise der Online-Frankierung, Etikett ueber die Admin-App als QR-Marke). Preise in Cent je Paketklasse, zone = versand.zonen (ohne zone: DE). Deutschland - DHL Paket: 2 kg 6,19 / 5 kg 7,69 / 10 kg 10,49 / 20 kg 18,99 / 31,5 kg 23,99 EUR, Haftung bis 500 EUR eingeschlossen; Hoeherversicherung bis 2.500 EUR: +6,99 EUR (DHL Transportversicherung), nur an die Haustuer und erst ab 500 EUR Warenwert (abWarenwertCents). EU (Inhaber 28.10.2026) - DHL Paket EU, Online-Preise Zone 1 laut dhl.de (seit 01.07.2025, 2026 unveraendert): 2 kg 14,49 / 5 kg 17,49 / 10 kg 22,49 / 20 kg 28,49 / 30 kg 45,49 EUR, Haftung bis 500 EUR; Hoeherversicherung International +14 EUR je angefangene 1.000 EUR bis 5.000 EUR (abWarenwertCents/bisWarenwertCents waehlen die passende Stufe). Der Worker vergleicht diese Preise taeglich mit dem DHL-Produktkatalog (dhl-qr.js#katalogAbgleich, Audit versand/dhl-katalog). quelle \"packlink\" schaltet zurueck auf Packlink-Preise (nur Deutschland).",
+      "_comment": "Feste Versandpreise im Checkout (Inhaber 08.10.2026: nur DHL, Privatpreise der Online-Frankierung, Etikett ueber die Admin-App als QR-Marke). Preise in Cent je Paketklasse, zone = versand.zonen (ohne zone: DE). Deutschland - DHL Paket: 2 kg 6,19 / 5 kg 7,69 / 10 kg 10,49 / 20 kg 18,99 / 31,5 kg 23,99 EUR, Haftung bis 500 EUR eingeschlossen; Hoeherversicherung bis 2.500 EUR: +6,99 EUR (DHL Transportversicherung), nur an die Haustuer und erst ab 500 EUR Warenwert (abWarenwertCents). EU (Inhaber 28.10.2026) - DHL Paket EU, Online-Preise Zone 1 laut dhl.de (seit 01.07.2025, 2026 unveraendert): 2 kg 14,49 / 5 kg 17,49 / 10 kg 22,49 / 20 kg 28,49 / 30 kg 45,49 EUR, Haftung bis 500 EUR; Hoeherversicherung International +14 EUR je angefangene 1.000 EUR bis 5.000 EUR (abWarenwertCents/bisWarenwertCents waehlen die passende Stufe). Der Worker vergleicht diese Preise taeglich mit dem DHL-Produktkatalog (dhl-qr.js#katalogAbgleich, Audit versand/dhl-katalog). quelle \"packlink\" schaltet zurueck auf Packlink-Preise (nur Deutschland). preiswechsel: ab dem Zeitpunkt \"ab\" (ISO mit Zeitzone) gelten dessen \"preise\" statt \"preise\" - Kasse, Katalogabgleich und Google-Merchant-Daten rechnen damit (versand-config.js#preiseZum, merchant_shipping.py). DHL-Preise ab 01.01.2027: 10 kg 11,49 / 20 kg 19,99 / 31,5 kg 24,99, Transportversicherung 7,99; 2 kg, 5 kg und EU unveraendert.",
       "liste": [
         {
           "id": "dhl",
@@ -24,6 +24,19 @@
             "XL": 1899,
             "XXL": 2399
           },
+          "preiswechsel": [
+            {
+              "ab": "2027-01-01T00:00:00+01:00",
+              "quelle": "deutschepost.de/de/a/aenderungen2027.html (Online-Preise ab 01.01.2027, vorbehaltlich Genehmigung der Bundesnetzagentur)",
+              "preise": {
+                "S": 619,
+                "M": 769,
+                "L": 1149,
+                "XL": 1999,
+                "XXL": 2499
+              }
+            }
+          ],
           "laufzeitTage": 2,
           "abholstation": true,
           "versichertBisCents": 50000
@@ -40,6 +53,19 @@
             "XL": 2598,
             "XXL": 3098
           },
+          "preiswechsel": [
+            {
+              "ab": "2027-01-01T00:00:00+01:00",
+              "quelle": "deutschepost.de/de/a/aenderungen2027.html (Paket + Transportversicherung bis 2.500 EUR 7,99 EUR ab 01.01.2027)",
+              "preise": {
+                "S": 1418,
+                "M": 1568,
+                "L": 1948,
+                "XL": 2798,
+                "XXL": 3298
+              }
+            }
+          ],
           "laufzeitTage": 2,
           "abholstation": false,
           "versichertBisCents": 250000,

@@ -4,6 +4,13 @@ import test from "node:test";
 import { abholadresse, abholorteAus, handleAbholorte, zustellungAus } from "./abholorte.js";
 import { adresseCacheLeeren } from "./adresse.js";
 import { festeOptionen, oeffentlicheOptionen, versandCacheLeeren, versandkostenfreiAnwenden, versandOptionen, versandQuelle } from "./versand.js";
+import { VERSAND, preiseZum, versandKonfigurationPruefen } from "./versand-config.js";
+import shopConfig from "../config/shop-config.json" with { type: "json" };
+
+// Fester Zeitpunkt vor dem DHL-Preiswechsel am 01.01.2027, damit die Tests
+// nicht mit dem Kalender kippen.
+const VOR_2027 = Date.parse("2026-12-01T12:00:00Z");
+const fest = paket => festeOptionen(paket, VERSAND, "DE", VOR_2027);
 
 const SHOP = "https://disorder119.com";
 
@@ -25,15 +32,15 @@ const DHL_ANTWORT = {
 };
 
 test("feste Tarife: nur DHL zu Privatpreisen je Gewichtsklasse, Hoeherversicherung nur an die Haustuer", () => {
-  const kurz = paket => festeOptionen(paket).map(o => [o.id, o.carrier, o.preisCents, o.abholstation, o.versichertBisCents]);
+  const kurz = paket => fest(paket).map(o => [o.id, o.carrier, o.preisCents, o.abholstation, o.versichertBisCents]);
   assert.deepEqual(kurz("S"), [["fest-dhl-S", "DHL", 619, true, 50000], ["fest-dhl-versichert-S", "DHL", 1318, false, 250000]]);
-  assert.deepEqual(festeOptionen("M").map(o => o.preisCents), [769, 1468]);
-  assert.deepEqual(festeOptionen("L").map(o => o.preisCents), [1049, 1748]);
-  assert.deepEqual(festeOptionen("XL").map(o => o.preisCents), [1899, 2598]);
-  assert.deepEqual(festeOptionen("XXL").map(o => o.preisCents), [2399, 3098]);
+  assert.deepEqual(fest("M").map(o => o.preisCents), [769, 1468]);
+  assert.deepEqual(fest("L").map(o => o.preisCents), [1049, 1748]);
+  assert.deepEqual(fest("XL").map(o => o.preisCents), [1899, 2598]);
+  assert.deepEqual(fest("XXL").map(o => o.preisCents), [2399, 3098]);
   assert.ok(festeOptionen("M").every(o => o.quelle === "fest" && o.carrier === "DHL" && o.laufzeit === "2 Tage"));
   // Die Hoeherversicherung kostet ueberall genau 6,99 EUR mehr.
-  for (const k of ["S", "M", "L", "XL", "XXL"]) { const [a, b] = festeOptionen(k); assert.equal(b.preisCents - a.preisCents, 699, k); }
+  for (const k of ["S", "M", "L", "XL", "XXL"]) { const [a, b] = fest(k); assert.equal(b.preisCents - a.preisCents, 699, k); }
   assert.equal(versandQuelle({}), "fest");
   assert.equal(versandQuelle({ VERSAND_QUELLE: "packlink" }), "packlink");
 });
@@ -52,7 +59,7 @@ test("feste Tarife brauchen kein Packlink; ab 99 EUR kostet der guenstigste Vers
     assert.deepEqual(unter.optionen.map(o => o.preisCents), [769]);
     // 600 EUR: Hoeherversicherung waehlbar, kostet nur den Aufpreis.
     const teuer = versandkostenfreiAnwenden(ergebnis, 60000);
-    assert.deepEqual(teuer.optionen.map(o => [o.id, o.preisCents, o.versichertBisCents]), [["fest-dhl-M", 0, 50000], ["fest-dhl-versichert-M", 699, 250000]]);
+    assert.deepEqual(teuer.optionen.map(o => [o.id, o.preisCents, o.versichertBisCents]), [["fest-dhl-M", 0, 50000], ["fest-dhl-versichert-M", preiseZum(VERSAND.tarife.find(t => t.id === "dhl-versichert")).M - preiseZum(VERSAND.tarife.find(t => t.id === "dhl")).M, 250000]]);
     assert.deepEqual(versandkostenfreiAnwenden(ergebnis, 50000).optionen.length, 1, "genau 500 EUR deckt die normale Haftung");
     // Die Kasse zeigt "versichert bis 500 €", Packstation geht.
     const kasse = oeffentlicheOptionen(unter, new Date("2026-10-08T10:00:00Z"));
@@ -177,4 +184,27 @@ test("Zustellung an Packstation oder Filiale: Pruefung und Lieferadresse wie DHL
     name: "Maria Müller", strasse: "Postfiliale", hausnummer: "503", zusatz: "Postnummer 87654321", plz: "63739", ort: "Aschaffenburg", land: "DE",
   });
   assert.throws(() => abholadresse("Maria", filiale), err => err.code === "ADRESSE_UNVOLLSTAENDIG");
+});
+
+test("DHL-Preise 2027: Wechsel um Mitternacht deutscher Zeit, 2 und 5 kg gleich, Versicherung 7,99", () => {
+  const silvester = Date.parse("2026-12-31T23:59:59+01:00");
+  const neujahr = Date.parse("2027-01-01T00:00:00+01:00");
+  const preise = jetzt => Object.fromEntries(["S", "M", "L", "XL", "XXL"].map(k => [k, festeOptionen(k, VERSAND, "DE", jetzt).map(o => o.preisCents)]));
+  assert.deepEqual(preise(silvester), { S: [619, 1318], M: [769, 1468], L: [1049, 1748], XL: [1899, 2598], XXL: [2399, 3098] });
+  assert.deepEqual(preise(neujahr), { S: [619, 1418], M: [769, 1568], L: [1149, 1948], XL: [1999, 2798], XXL: [2499, 3298] });
+  for (const k of ["S", "M", "L", "XL", "XXL"]) { const [a, b] = festeOptionen(k, VERSAND, "DE", neujahr); assert.equal(b.preisCents - a.preisCents, 799, k); }
+  // EU bleibt 2027 gleich.
+  assert.deepEqual(["S", "M", "L", "XL", "XXL"].map(k => festeOptionen(k, VERSAND, "FR", neujahr)[0].preisCents), [1449, 1749, 2249, 2849, 4549]);
+  // Die Grundpreise bleiben stehen (Rueckblick auf alte Bestellungen).
+  assert.equal(VERSAND.tarife.find(t => t.id === "dhl").preise.L, 1049);
+});
+
+test("preiswechsel: kaputte Angaben brechen beim Laden ab", () => {
+  const mit = aendern => { const c = structuredClone(shopConfig); aendern(c.versand.tarife.liste.find(t => t.id === "dhl")); return () => versandKonfigurationPruefen(c); };
+  assert.throws(mit(t => { t.preiswechsel[0].ab = "2027-01-01"; }), /VERSAND_TARIF_PREISWECHSEL_dhl/, "Stichtag ohne Uhrzeit und Zone");
+  assert.throws(mit(t => { delete t.preiswechsel[0].preise.XL; }), /VERSAND_TARIF_PREISWECHSEL_dhl/);
+  assert.throws(mit(t => { t.preiswechsel[0].preise.L = 0; }), /VERSAND_TARIF_PREISWECHSEL_dhl/);
+  assert.throws(mit(t => { t.preiswechsel.push({ ...t.preiswechsel[0] }); }), /VERSAND_TARIF_PREISWECHSEL_dhl/, "Stichtage aufsteigend");
+  assert.throws(mit(t => { t.preiswechsel = {}; }), /VERSAND_TARIF_PREISWECHSEL_dhl/);
+  assert.doesNotThrow(mit(t => { delete t.preiswechsel; }));
 });
