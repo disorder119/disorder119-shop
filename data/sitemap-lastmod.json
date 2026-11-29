@@ -1,7 +1,7 @@
 {
  "https://disorder119.com/": {
-  "fp": "036afd5da94167356d6957b8bacb59140c1e13ed",
-  "lastmod": "2026-11-23"
+  "fp": "0de8c0624635c73c1c2a6d3cb77de46fcb380046",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/artikel/1/": {
   "fp": "e6e237b6b988d9e45bdb43a6f85e263dc25c5424",
@@ -787,9 +787,49 @@
   "fp": "ee8f6e56ada38b033252cdaf6a33ae39dd597619",
   "lastmod": "2026-11-04"
  },
+ "https://disorder119.com/artikel/281/": {
+  "fp": "ba4db43cc4c343c0f0326414c718cd6f8d921179",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/artikel/282/": {
+  "fp": "b6466d6110a8b58a0af46dc00e2154b896cb1254",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/artikel/283/": {
+  "fp": "d1dbb70576f68314192888f7d4dca713d99d29fc",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/artikel/284/": {
+  "fp": "30606b9e860d1c7e0fe5eaebbfdc8f2eb36f785d",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/artikel/285/": {
+  "fp": "be633657f82c73082cbe10df72efa8e479c5e89a",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/artikel/286/": {
+  "fp": "84599b3ea7a91da70a303f7141d6db4150fd08df",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/artikel/287/": {
+  "fp": "09b60263c1086a2b4e4b9cdd0cdf6d03ceacfb72",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/artikel/288/": {
+  "fp": "15dedc294b6c8a93a9d583c8fb029e75c6eb6307",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/artikel/289/": {
+  "fp": "a5b59223185a5660a725351a645edbcee5f6d93a",
+  "lastmod": "2026-11-29"
+ },
  "https://disorder119.com/artikel/29/": {
   "fp": "d236263f78b62382bfaf075e0213180573478eb6",
   "lastmod": "2026-10-10"
+ },
+ "https://disorder119.com/artikel/290/": {
+  "fp": "3e18ed2132e08eea7ac9d831c37673217967032c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/artikel/3/": {
   "fp": "347714fab4d1722da595cf50518310ba3853dc72",
@@ -1104,156 +1144,164 @@
   "lastmod": "2026-10-10"
  },
  "https://disorder119.com/damen/": {
-  "fp": "245122880fcfe1ef2dc1e37dc576db5929c49d8a",
-  "lastmod": "2026-11-18"
+  "fp": "e91d172b3072d1b69d209a476ba51278a4911a5c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/damen/accessoires/": {
-  "fp": "777f2f4619de437c92b6279a25f198eb30092bfa",
-  "lastmod": "2026-11-18"
+  "fp": "29700b1feb616108533e1ea7deb8363fd6d8da2e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/damen/hosen/": {
-  "fp": "e6a61a1b27f32f93310dd1468d373de60ce52cdf",
-  "lastmod": "2026-11-18"
+  "fp": "7cc41960b8cb93047ed0a8b8985a5962dba9f475",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/damen/jacken/": {
-  "fp": "dd9a9878a7638138fe128a1d590b89ae7343475a",
-  "lastmod": "2026-11-18"
+  "fp": "60e67ef919c205d2f3941e2b7205ffcd3885cbea",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/damen/kleider/": {
-  "fp": "95d707bc409627739e06ce2f997b775aa78dede9",
-  "lastmod": "2026-11-18"
+  "fp": "f834fde3050b854342cce69b47436862aea7c7de",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/damen/roecke/": {
-  "fp": "8bf25bb190108229873ff460af4ccf44046d2655",
-  "lastmod": "2026-11-18"
+  "fp": "e93c7b08a6a4a5aac707b625d9cc440a4e7ad290",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/damen/schuhe/": {
-  "fp": "c9d6151c6158a6419e4cc428d9f9941082acfa92",
-  "lastmod": "2026-11-18"
+  "fp": "165c0993aa99e3d1faec1d111310d44a6342af6b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/damen/tops/": {
-  "fp": "902c3ff39ffe9475eac6a754fe0637f4057e612d",
-  "lastmod": "2026-11-18"
+  "fp": "b9b44176f728ad56fde6957dfa8273bca4e057f9",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/bikerjacken/": {
-  "fp": "f9643bcb96cc89c2eff836b10f07c584f7b77c0c",
-  "lastmod": "2026-11-18"
+  "fp": "7459c6c674f7582d42b4b584fed007c0a9ac95ea",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/designer/blaue-hosen/": {
+  "fp": "d41bf8336ae182a008676ed034074eac104b159c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/blaue-jacken/": {
-  "fp": "d1ca5cad3259c7dd098be6ecbb0f73f398f3066e",
-  "lastmod": "2026-11-18"
+  "fp": "dcb6774a08a09355f6f0816aa4ac377bc30309b9",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/blaue-tops/": {
-  "fp": "e62a4bca2d1acbc1d06e94182a82762f9216f995",
-  "lastmod": "2026-11-18"
+  "fp": "30a17d83bd5c84153e2b0ba09734ece17143f715",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/blazer/": {
-  "fp": "fede819dfbf2ca47d3fed3ab71fcf79e828d26a7",
-  "lastmod": "2026-11-18"
+  "fp": "5c51bf9985ca8d13ab2eeac1e91c371b8c398080",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/braune-jacken/": {
-  "fp": "5379c961701d799d33f48f46a298836b93288f9c",
-  "lastmod": "2026-11-18"
+  "fp": "57c8fa87b6e388d5c39896bea6d1a54b47c17332",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/braune-tops/": {
-  "fp": "9fa168c539994608e1fd7ed4a6a63e1e3c55bbb9",
-  "lastmod": "2026-11-18"
+  "fp": "cb45cf9bf900a570326b551fe549c29c70f1feff",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/caps/": {
-  "fp": "9da9c0a23a657b719d4585e4f3e19f3cfc02d214",
-  "lastmod": "2026-11-18"
+  "fp": "b59fac1a72ca5f3fa4feb35536b34738a5c18e0e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/cardigans/": {
-  "fp": "bd8079da5b67d337d7353ce0771ba090e9e5699f",
-  "lastmod": "2026-11-18"
+  "fp": "b4db8b8e23eebf79d691858dfc036e74d50fbf96",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/denim/": {
-  "fp": "297dc00563cb092255d01f331f5bae8e16cc7372",
-  "lastmod": "2026-11-18"
+  "fp": "c195634733dfd33eda729b260698cf4ec1fe12c7",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/designer/graue-hosen/": {
+  "fp": "43b128428070f931b8255103da6558cfb53aaf86",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/graue-jacken/": {
-  "fp": "af5ba16bd8e081b32b4792d0bb74b735ad74f747",
-  "lastmod": "2026-11-18"
+  "fp": "855fbaf289694140c846be11297a99637ecacfe7",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/graue-tops/": {
-  "fp": "c46492947aa2e7e4929a5d81ded2c8e036cac35e",
-  "lastmod": "2026-11-18"
+  "fp": "6940d14d612242666900ab2fe0409612218b0fcc",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/leder/": {
-  "fp": "bd66772382e87fcfd6c1b78391f38459161e6e77",
-  "lastmod": "2026-11-18"
+  "fp": "81cdd0b51b695bac6be62bb0860509557076034c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/longsleeves/": {
-  "fp": "1bf8bd23b1f49825fbfd5ddcaf77da485592a519",
-  "lastmod": "2026-11-18"
+  "fp": "87c142261697bf54d3baa84e8c07adf42cb8ee86",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/maentel/": {
-  "fp": "de3ea14f7cd286d27e0871fc0d8acb487d098ba3",
-  "lastmod": "2026-11-18"
+  "fp": "01f93849a2af086a47b6c42e70ead94a91633970",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/poloshirts/": {
-  "fp": "abb02e238c6ae06467349ef5990f7af7e615764a",
-  "lastmod": "2026-11-18"
+  "fp": "cbed317566cc469d0ea83d987f91e48aba6bdd54",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/rote-tops/": {
-  "fp": "91691b04b44f23568cecf174364616433aa9f5c0",
-  "lastmod": "2026-11-18"
+  "fp": "1ad96401ecad86b1c41335fcfd206f6d8635209d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/schwarze-accessoires/": {
-  "fp": "1a145f8581ff0bab180737aab8fd4e54b8da9ee6",
-  "lastmod": "2026-11-18"
+  "fp": "4062de25074efe8fbf647a1f540199308da47d6a",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/schwarze-jacken/": {
-  "fp": "6e62877d282185522c923c9267d11dc3859dea5d",
-  "lastmod": "2026-11-18"
+  "fp": "191e2c31056b905708675f666c6509c4df80eb81",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/schwarze-kleider/": {
-  "fp": "222d64f7af3ba2cf3b02c13aa6bddb1fa9363816",
-  "lastmod": "2026-11-18"
+  "fp": "0165603d7ac2b8efd44fa42c9e4726854a4c731c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/schwarze-schuhe/": {
-  "fp": "8b1e681f41c7600875bffb78630a9bdbd55b213e",
-  "lastmod": "2026-11-18"
+  "fp": "64de659db8dfdbbe88b3e43760916427286f0414",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/schwarze-tops/": {
-  "fp": "7db6cf35de48544d48e28b31835185e477054486",
-  "lastmod": "2026-11-18"
+  "fp": "984d5afb702ed96de0502227e4895e1efb8218c1",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/shorts/": {
-  "fp": "d8f308c9d707419b7bfe967b8a6752710c8c4125",
-  "lastmod": "2026-11-18"
+  "fp": "a315872e12f6b9fab477adcade83fdcc88143f87",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/sneaker/": {
-  "fp": "1eec65e284f5d337256322799ba963350e85e7fe",
-  "lastmod": "2026-11-18"
+  "fp": "a03e267f9d8e127343958816145b5835cc72d01d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/stiefel/": {
-  "fp": "96509e5a1beaaa66b8bcbc4cc54ab322cf033c34",
-  "lastmod": "2026-11-18"
+  "fp": "6535cd5839e5027e2b612b6d542b896abf48454b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/strick/": {
-  "fp": "75af134a995fd813dd335df99ec24546eea335b8",
-  "lastmod": "2026-11-18"
+  "fp": "9be9a26f8c45fdf356723cc303b90f3f3f17d575",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/sweatshirts/": {
-  "fp": "97f131f940e270599ab93cd9c8b1f7fcb7543668",
-  "lastmod": "2026-11-18"
+  "fp": "e53cbfb3b7c2c3fa9f1cddc1653fbde71f79cd87",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/t-shirts/": {
-  "fp": "b0865f8b95c26aae0c0eb918538eeda332955019",
-  "lastmod": "2026-11-18"
+  "fp": "834ea0f2e9bfa19f679419a50ff8709514eafa43",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/taschen/": {
-  "fp": "2dcdf1974ecace99c4624958a4bfece876a349ea",
-  "lastmod": "2026-11-18"
+  "fp": "d7db837b57a493b5a9f33a5dd203c4b4425767cc",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/designer/westen/": {
-  "fp": "767a1de731f8708bff4ef543a4fde254594b1b00",
-  "lastmod": "2026-11-18"
+  "fp": "6baaaef527a11533b86b93336567b893b0cef15c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/": {
-  "fp": "036afd5da94167356d6957b8bacb59140c1e13ed",
-  "lastmod": "2026-11-23"
+  "fp": "0de8c0624635c73c1c2a6d3cb77de46fcb380046",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/artikel/1/": {
   "fp": "e6e237b6b988d9e45bdb43a6f85e263dc25c5424",
@@ -2039,9 +2087,49 @@
   "fp": "ee8f6e56ada38b033252cdaf6a33ae39dd597619",
   "lastmod": "2026-11-04"
  },
+ "https://disorder119.com/en/artikel/281/": {
+  "fp": "ba4db43cc4c343c0f0326414c718cd6f8d921179",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/artikel/282/": {
+  "fp": "b6466d6110a8b58a0af46dc00e2154b896cb1254",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/artikel/283/": {
+  "fp": "d1dbb70576f68314192888f7d4dca713d99d29fc",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/artikel/284/": {
+  "fp": "30606b9e860d1c7e0fe5eaebbfdc8f2eb36f785d",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/artikel/285/": {
+  "fp": "be633657f82c73082cbe10df72efa8e479c5e89a",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/artikel/286/": {
+  "fp": "84599b3ea7a91da70a303f7141d6db4150fd08df",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/artikel/287/": {
+  "fp": "09b60263c1086a2b4e4b9cdd0cdf6d03ceacfb72",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/artikel/288/": {
+  "fp": "15dedc294b6c8a93a9d583c8fb029e75c6eb6307",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/artikel/289/": {
+  "fp": "a5b59223185a5660a725351a645edbcee5f6d93a",
+  "lastmod": "2026-11-29"
+ },
  "https://disorder119.com/en/artikel/29/": {
   "fp": "d236263f78b62382bfaf075e0213180573478eb6",
   "lastmod": "2026-10-10"
+ },
+ "https://disorder119.com/en/artikel/290/": {
+  "fp": "3e18ed2132e08eea7ac9d831c37673217967032c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/artikel/3/": {
   "fp": "347714fab4d1722da595cf50518310ba3853dc72",
@@ -2356,228 +2444,240 @@
   "lastmod": "2026-10-10"
  },
  "https://disorder119.com/en/damen/": {
-  "fp": "da32d537fe5246b802d795a2a2bc7958b9c3d434",
-  "lastmod": "2026-11-18"
+  "fp": "28198a7ef18670101a7e9b43b7a2f897631c3d4d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/damen/accessoires/": {
-  "fp": "ff6af03de1b77915d17411db07879064d48d789e",
-  "lastmod": "2026-11-18"
+  "fp": "2bbcb9add69b15f850fe3e12b3a59bc7dfc387ce",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/damen/hosen/": {
-  "fp": "dd1461d1da9cb157510510b4a6e87b5fea61bfa8",
-  "lastmod": "2026-11-18"
+  "fp": "f498059f3a2d3212142367824239887fad4d864f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/damen/jacken/": {
-  "fp": "1dcf067eb28b098b57204bc608876ed8ae527205",
-  "lastmod": "2026-11-18"
+  "fp": "4a4e4000bc657c298ff868227ff499339d82457c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/damen/kleider/": {
-  "fp": "d70b0b7c790d05284330b6769372ad6103110efd",
-  "lastmod": "2026-11-18"
+  "fp": "035cb6213ff19afe191b1a48ac66a7f8b2447532",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/damen/roecke/": {
-  "fp": "3833f5c4f90d2b59baf036794652d543a77c82d7",
-  "lastmod": "2026-11-18"
+  "fp": "2b9b22b55b7d538c50ea2e071d2fb71ea38bf99a",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/damen/schuhe/": {
-  "fp": "6990311d9b5c98d7e4b9942996301d4dec2f6d0f",
-  "lastmod": "2026-11-18"
+  "fp": "a6e1e2a6f5207b88b5fc0035d88ba482ee28bf93",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/damen/tops/": {
-  "fp": "794cd82bd9bc3c51ed4e195ea2468f18e6088e47",
-  "lastmod": "2026-11-18"
+  "fp": "ca8307ed0748fe9e8bd15b4aa80daa73fefc691c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/bikerjacken/": {
-  "fp": "2f993f668e648dcccfd00bd4d3cbe8b17d0763b1",
-  "lastmod": "2026-11-18"
+  "fp": "bd151d569deafca4a845fc548b98c465e2132bc2",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/designer/blaue-hosen/": {
+  "fp": "33c515aec9b545bd06ff7e1e68e684a5e553fd57",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/blaue-jacken/": {
-  "fp": "84b8e4e2c8b5d6436db78253303b3e7258eef32b",
-  "lastmod": "2026-11-18"
+  "fp": "513506f3080e80a52394288a7e9bdbb7882459ff",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/blaue-tops/": {
-  "fp": "ffe4afb7e1a9b543a3748db5cdc6c520e8fbd60c",
-  "lastmod": "2026-11-18"
+  "fp": "5218d0851ce7938e257906652ee13a3b5e700ced",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/blazer/": {
-  "fp": "7c4c0b8e4369b750660d09dd1f84ab1c722d7f6c",
-  "lastmod": "2026-11-18"
+  "fp": "d3bdfb3f649f89aa04db40494ba9130c76087f28",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/braune-jacken/": {
-  "fp": "c781df8c05f2971d98aeb764315977841a886635",
-  "lastmod": "2026-11-18"
+  "fp": "c8d2289b65b9dce0d7574de1fcf4fd718407b78c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/braune-tops/": {
-  "fp": "2ea4148439bc810e08fae5a20611c2e069096cb2",
-  "lastmod": "2026-11-18"
+  "fp": "c8333ccc2863d4fa0cb9b891fe98a68cb6361333",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/caps/": {
-  "fp": "1656d250d4eb72d0d780b593dfd278b0f40eb26f",
-  "lastmod": "2026-11-18"
+  "fp": "3d26b414018bc428c5c2aa180246450a658bda89",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/cardigans/": {
-  "fp": "6c103e741aff9216af4a5bcd0e42b3e1e9bf410c",
-  "lastmod": "2026-11-18"
+  "fp": "58a4e9852a8f5bc1ae67ad72ecabe6de269fc84c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/denim/": {
-  "fp": "305dabab70180b1e5a913f4bcfcd8f6537029c4f",
-  "lastmod": "2026-11-18"
+  "fp": "739768a71d358952f4f2c4b30ea9f6d4274ae87f",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/designer/graue-hosen/": {
+  "fp": "1d9a7049d86a0532144a6178480da9d77a79e316",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/graue-jacken/": {
-  "fp": "bfe61916d1644bfb0c2edd4232568bfc6ef63e35",
-  "lastmod": "2026-11-18"
+  "fp": "9e95926a98bd7a6eaa4fd629d37adad45d4be8cf",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/graue-tops/": {
-  "fp": "465ec4c7a8afdc79945187a7aeca8b75d31e1a83",
-  "lastmod": "2026-11-18"
+  "fp": "aaf11736e9fa4b413d29e111ddc35ba0f9387fc8",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/leder/": {
-  "fp": "de3a816e6cd14caea2de8ec3d6aaa2e4b440d328",
-  "lastmod": "2026-11-18"
+  "fp": "7c6758f3260d9f78a42d0b51848f7281a76a0d01",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/longsleeves/": {
-  "fp": "d54e58125644a17012898fca2ec67a5177cc1bec",
-  "lastmod": "2026-11-18"
+  "fp": "52638fd6ac85e30afb92538b1f2160f3fbed4ef0",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/maentel/": {
-  "fp": "33d00c529ea0326daf99930d0972219d590adbdc",
-  "lastmod": "2026-11-18"
+  "fp": "e78d3fa06086121632c980bbf60232b0ca5a3d59",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/poloshirts/": {
-  "fp": "5308af3337e42d1a6accbf8a782ffa0caaec59dd",
-  "lastmod": "2026-11-18"
+  "fp": "4ef403a1400b7633bf98fe93886d0411bd35eb50",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/rote-tops/": {
-  "fp": "895f0e0e896d48a461a2ec31c66cedcfec343b3c",
-  "lastmod": "2026-11-18"
+  "fp": "f09e9004a9c2ff6b3aa72cf3c345b649d263f6d8",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/schwarze-accessoires/": {
-  "fp": "a5b3cc2bfb1c180f52a50c809cd60a0f0f96b3d2",
-  "lastmod": "2026-11-18"
+  "fp": "fa4e81a6a7dc9ac07ae45411958fe59702817db2",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/schwarze-jacken/": {
-  "fp": "eca71b78cf72706a97f6b8eb9702fac26129a9d8",
-  "lastmod": "2026-11-18"
+  "fp": "b7eaa4e7f8e42b1e5b919f99ab5a7d0c8ef1fc92",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/schwarze-kleider/": {
-  "fp": "3ef426d04143e34f83d778ed8eaba097b9a78d22",
-  "lastmod": "2026-11-18"
+  "fp": "a0830b266e24d31afa14518ef75ae7f2591ab516",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/schwarze-schuhe/": {
-  "fp": "e44d0398d883c17b9ea8a1f964caf6818945b6a8",
-  "lastmod": "2026-11-18"
+  "fp": "45a2bf5d546ab961589e61af359c52eccc341959",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/schwarze-tops/": {
-  "fp": "85d7a9fd1bf358fd105972efb3df52e857a5c2f0",
-  "lastmod": "2026-11-18"
+  "fp": "d1c05929259a655c18c8e713bee919f2aa14a886",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/shorts/": {
-  "fp": "463430f5713372e1c93af34c3ada75cad009a17e",
-  "lastmod": "2026-11-18"
+  "fp": "29ec71f235d98e4b459ce0a58f26ec568ddf195e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/sneaker/": {
-  "fp": "a2cd67481a822b74669552f3677e422e83cf56a8",
-  "lastmod": "2026-11-18"
+  "fp": "9c07805b184def792ebe131296f218385ba7df2d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/stiefel/": {
-  "fp": "4cdacb1c3471b6f404ea59f2ce8295774a6dde1d",
-  "lastmod": "2026-11-18"
+  "fp": "4e4e65229b5235699cd661e27bf1af2629146422",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/strick/": {
-  "fp": "11457add9a7436fcbb4ebf58fc996c48ceba298b",
-  "lastmod": "2026-11-18"
+  "fp": "ab3f8302dc6d18b69742b1ad1ee99b309d53b52e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/sweatshirts/": {
-  "fp": "7dcd925f4d7eb53c3c9f13849724a61f800c218c",
-  "lastmod": "2026-11-18"
+  "fp": "ac1c0cada4c113d6d969d397d202c315b3182734",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/t-shirts/": {
-  "fp": "e98979f7b4a4c51805cc03f62590a4654429ceec",
-  "lastmod": "2026-11-18"
+  "fp": "303d3e48f15128132e74ba044ca6b81a331d0684",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/taschen/": {
-  "fp": "fd359154b2fc853840b394623c2470ac759ecbc9",
-  "lastmod": "2026-11-18"
+  "fp": "884678ddedc4a66edabee9d2e41d093c855458f1",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/designer/westen/": {
-  "fp": "593688bb2dedaaca7673c97342c4ca0261dbd0a9",
-  "lastmod": "2026-11-18"
+  "fp": "68d0892438df1731dbe1774d03253f39f01127fa",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/faq/": {
   "fp": "5f3b2d5a59110434565e53b071fb08b98fbc62df",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/en/herren/": {
-  "fp": "e628e10ebe4555c8c3501feb5ed2471dbe72eda0",
-  "lastmod": "2026-11-23"
+  "fp": "78af24060a7d05a00acb9c11852a359f1f38aeae",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/herren/accessoires/": {
-  "fp": "8878cc28dd7e5e1c3de850b64f2bdce5adde368b",
-  "lastmod": "2026-11-18"
+  "fp": "55ef1f8839bcc669cb66b369573c610bf4022219",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/herren/hosen/": {
+  "fp": "0d9106206647a170c6400597ee4315eb46dcf465",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/herren/jacken/": {
-  "fp": "333123b7e925aff543b5c6b4bd6b25c12f29db66",
-  "lastmod": "2026-11-18"
+  "fp": "e2439e953d1e5efadc638291da6e3bc339f1890b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/herren/schuhe/": {
-  "fp": "469ce35537f4c14e6bf658697879d89fad1e67de",
-  "lastmod": "2026-11-23"
+  "fp": "eaa9fe86ceb625360bfff1924272e9a863c4bc6a",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/herren/tops/": {
-  "fp": "51d92ff26a9337e93af325d7ede6cbdc24213652",
-  "lastmod": "2026-11-18"
+  "fp": "caf9f35bc223bd6543d31c8707a911f4b84f0f12",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/": {
-  "fp": "bcdfa170a51c5481fe9d5effb996fa8da07e4f9b",
-  "lastmod": "2026-11-23"
+  "fp": "331dbbe11192e75269e5442dd57c5531092676a5",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/accessories/": {
   "fp": "01eb851b9cb971a100e0e3a7bac3a2e21097d984",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/en/katalog/kategorie/coats/": {
-  "fp": "e05fe0e651f9234dc019ec6dc8b180f997ea30bb",
-  "lastmod": "2026-11-23"
+  "fp": "da69fb15d498f0d6783c932139befa3de6fe3fa2",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/dresses/": {
   "fp": "dc055434d6777248ed80318554a1ff230959f220",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/en/katalog/kategorie/jackets/": {
-  "fp": "d0c764ac588ae716bef51fa8d9fb88b740d6fde9",
-  "lastmod": "2026-11-23"
+  "fp": "29a4237176e61287fee7ad711bee2e013b9c061f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/jackets/seite/2/": {
-  "fp": "bc1522844b2eab005eac37de3e4c3cedc4122608",
-  "lastmod": "2026-11-23"
+  "fp": "04229bbed3bf1c36e63173bb09cfd8dbf5dd2543",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/jackets/seite/3/": {
-  "fp": "823903d257f9562a9e80f3c9150b95984902c7b9",
-  "lastmod": "2026-11-23"
+  "fp": "be23e58406c4fceb1bab9a422b100cbb8d2dc214",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/jackets/seite/4/": {
-  "fp": "18b2248ee847c9850957799fba7e91a6951a6c8c",
-  "lastmod": "2026-11-23"
+  "fp": "0f6acab052ea2c04916c89e72841b6f8d3305226",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/knitwear/": {
-  "fp": "b08061e0f0f54d81b1dc953e4c7d5bbbcfba00b1",
-  "lastmod": "2026-11-23"
+  "fp": "221d72adeecc75822ba96b6c6fd0994c4d59517e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/objects/": {
   "fp": "1c9f3ce15057feafcdeaed0daacdd1f4aae1d08f",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/en/katalog/kategorie/pants/": {
-  "fp": "792e0523db470d9c14825507cc3555b1543aab94",
-  "lastmod": "2026-11-23"
+  "fp": "62d0c3be1154cae42bdba344d6e1bd26c28269a5",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/shirts/": {
-  "fp": "413774093887e8f8843d72d3732e729fb6684466",
-  "lastmod": "2026-11-23"
+  "fp": "d09dfb5bea10159d0ceca084741b1bd3a4138c63",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/shirts/seite/2/": {
-  "fp": "2e48969aebd603767b0c308f479f612ee19599a3",
-  "lastmod": "2026-11-23"
+  "fp": "963041d10ae3e348c27e561911bd717b42cc7869",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/shoes/": {
   "fp": "e2d1b917814917a34e985cf0cdf16b2efffef8e9",
@@ -2592,220 +2692,232 @@
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/en/katalog/kategorie/tops/": {
-  "fp": "2eec200acb45e5c5d5b520bfd897e01fe9013b80",
-  "lastmod": "2026-11-23"
+  "fp": "0ffb9610bc3ad51530764f06b3d1d1abe2920fcd",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/kategorie/tops/seite/2/": {
-  "fp": "db51cc67334338cf5265c03dd16495337326c2d4",
-  "lastmod": "2026-11-23"
+  "fp": "bef86825de1675842c75691c88f56bbd7effad74",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/10/": {
-  "fp": "2c80aed64b0b0b1d93c809c2c8d8f28d06dd5c3f",
-  "lastmod": "2026-11-23"
+  "fp": "5eba3d20f7da7d76a367f9db97a385fb7868dbd6",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/11/": {
-  "fp": "9fc3883698e49922a8f139f0d9f24fb671215b2a",
-  "lastmod": "2026-11-23"
+  "fp": "81ab8b28a78c9134c0de5f1b1abef25a5d742650",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/12/": {
-  "fp": "110d5853ec6c4e6ab97af470309b1b38bcc7f18d",
-  "lastmod": "2026-11-23"
+  "fp": "596be7b2daad7b0915c9f1df40953d6e22c38c93",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/2/": {
-  "fp": "8542fbb9639663567351d8bbf1eea62ac5f9398a",
-  "lastmod": "2026-11-23"
+  "fp": "24afba3c5131399071e39589622065c1a505af7e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/3/": {
-  "fp": "cbd9b7917462394ee757b29edcfbb940fe37d0d5",
-  "lastmod": "2026-11-23"
+  "fp": "969c0f59a267ee5d7bd4fbc7be8b890f4e60006b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/4/": {
-  "fp": "3980bde637b15e1bd996eb08ccc69c3f5233741a",
-  "lastmod": "2026-11-23"
+  "fp": "79e75ae2e870584e014833e47343f0c171ea9d57",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/5/": {
-  "fp": "6934d7de2251fc72ef95ad7025bb14c3ff729041",
-  "lastmod": "2026-11-23"
+  "fp": "b28997c2f157646780abc84182c88558729b6499",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/6/": {
-  "fp": "7886a75eb7239146eceb7b2dde3d659147a99cdc",
-  "lastmod": "2026-11-23"
+  "fp": "5e70e44b523678d5d4d8741a6f7f621a09dd8172",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/7/": {
-  "fp": "fc1ec8ab6ebcd5cd138c23ea3a45eb9c7c7826b1",
-  "lastmod": "2026-11-23"
+  "fp": "6fc902e9f946d3b3a99ca47cd3a6d2154439fd35",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/8/": {
-  "fp": "c87824229e83bb4701c3c18b27b5046f8099e3a4",
-  "lastmod": "2026-11-23"
+  "fp": "480fdee4e74c554c707753c3faf23a6d018909e6",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/katalog/seite/9/": {
-  "fp": "67308bec652946eb8364740247738f425e3c5ca2",
-  "lastmod": "2026-11-23"
+  "fp": "3f37cac5b1f507aa81398c28b1837f37e68cc8e8",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/marke/balenciaga/": {
+  "fp": "b55afc092cb210493349f180c0d621532c7cc334",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/balmain/": {
-  "fp": "5b6895e526af21dbf4e5670215c4de00d0d52c64",
-  "lastmod": "2026-11-18"
+  "fp": "33f2170dcc7d2983e3b947c96be96179df4b8c35",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/balmain/jacken/": {
-  "fp": "2a34605742a646fd161de633a01f00770ac23e5f",
-  "lastmod": "2026-11-18"
+  "fp": "e46367a4176c4127c652b7b0ec3fabfaa449894c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/dior/": {
-  "fp": "cce08be3516e16bae750a976098ab9fd8fd17c8f",
-  "lastmod": "2026-11-18"
+  "fp": "03402933a4e889a1279145141264e3fbace9c70f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/dior/tops/": {
-  "fp": "df4947cf13007ecaa0bd8bdcbf75e57fab7df699",
-  "lastmod": "2026-11-18"
+  "fp": "0a57174bec1bf3356d5807afd8476c4cb0dea9d7",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/dsquared2/": {
-  "fp": "7b9fb9a4ae0d04ff0dffde34f7f99532633cc78e",
-  "lastmod": "2026-11-18"
+  "fp": "f53f5747c1838445185db21362637728e1750286",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/dsquared2/jacken/": {
-  "fp": "78118268263cb62281840711d4e854d582037a64",
-  "lastmod": "2026-11-18"
+  "fp": "5708fca55ae184d20ad97d4309f3b771de48fe64",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/giorgio-brato/": {
-  "fp": "fb6e9c07c2136c1e4af031c3765d12b7f21fc344",
-  "lastmod": "2026-11-18"
+  "fp": "40c49400cd726aa2b56c869fd14b956db77225d7",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/giorgio-brato/jacken/": {
-  "fp": "6917cffbdbe8fabb05468401ff370de1f97117f1",
-  "lastmod": "2026-11-18"
+  "fp": "364ba27236e938758f03db99737c434acceea7a4",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/helmut-lang/": {
-  "fp": "491c2aec5a5eca925c1968453b6fcc131d0729f6",
-  "lastmod": "2026-11-18"
+  "fp": "0895e04fe263fb508631fe705d986d9f5cfa52eb",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/isaac-sellam/": {
-  "fp": "d35f579bfa79b711b25057cc8b3dc65eedfdabb9",
-  "lastmod": "2026-11-18"
+  "fp": "03137aa57974f7928aa4a26ec152d4b348e40e03",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/jean-paul-gaultier/": {
-  "fp": "86f79e09821d304c0d3d1474e2d646d0c00cb988",
-  "lastmod": "2026-11-18"
+  "fp": "68684f2766261bc7eb6768fcb27c03eb20ca445e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/jean-paul-gaultier/hosen/": {
-  "fp": "962ad25219792d96537a76123069e01698706fd9",
-  "lastmod": "2026-11-18"
+  "fp": "74520506e31a0745f3ee23264037d1e9bcfa3a27",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/jean-paul-gaultier/jacken/": {
-  "fp": "a4d4fec8081f92449e48036822603020354726b9",
-  "lastmod": "2026-11-18"
+  "fp": "cdd61893d0b28e2ec6f2fbf72864cf52b498f01c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/jean-paul-gaultier/roecke/": {
-  "fp": "e0895557e918e45eec9424f3bc5bc052154b4ee6",
-  "lastmod": "2026-11-18"
+  "fp": "f434080cadadfd036d09b1ac197b8bfe2784b0d5",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/jean-paul-gaultier/tops/": {
-  "fp": "5bbc705845b2e744875129672b61d544c6100855",
-  "lastmod": "2026-11-18"
+  "fp": "dfffc4d8955434f936868a8ba3d5689ec3f663c1",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/jil-sander/": {
-  "fp": "d4e1763b3adfc0c33cd7121ee325163c2cf3b5e2",
-  "lastmod": "2026-11-18"
+  "fp": "b03d905d9c7c19dc179a824b981cc571260c0dca",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/jil-sander/jacken/": {
-  "fp": "0c5795f1d4c3f962618e28c6c3478468d864abdd",
-  "lastmod": "2026-11-18"
+  "fp": "3330d5e5e8c8cf7e3897261433fd2e1bf937f867",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/maison-margiela/": {
-  "fp": "ed9f477108e3a5d299710134a30720c001346fc2",
-  "lastmod": "2026-11-18"
+  "fp": "22818f089722f7e471c0723eed6b54ce12671ed3",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/marke/neil-barrett/": {
+  "fp": "19188563e9301831bfb4496d14a51ed070265101",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/prada/": {
-  "fp": "6833bdc8b2b1a0aa9fe4b5206e7712ca8c551ee0",
-  "lastmod": "2026-11-23"
+  "fp": "27f03205fd5f5b7c445ab2ab86bba54d6fcb7a12",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/prada/jacken/": {
-  "fp": "5c7955a7fe1e3ad5893e9f5d07ed15e0b0425bf2",
-  "lastmod": "2026-11-18"
+  "fp": "1d676f1d3e9560c41f19172b3b11e05e901b0ffd",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/prada/schuhe/": {
-  "fp": "7f84e16e45d88a22116eb353030680c27bff8649",
-  "lastmod": "2026-11-23"
+  "fp": "1927ac04875c33bc01f7ebc9a57176be97021e95",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/prada/tops/": {
-  "fp": "264796a3e0d37ec103d2022341f02e76b5269699",
-  "lastmod": "2026-11-18"
+  "fp": "3f3e54a1c11eb49c53b8e534322c7b8e1d4a898f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/rundholz/": {
-  "fp": "8c996379612f9a0ec2764071fd4b25bb9b15c884",
-  "lastmod": "2026-11-18"
+  "fp": "8c24a23a7f715a670ca455f964cc9be17f239b7d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/walter-van-beirendonck/": {
-  "fp": "5815fcb0fad2780ced04f191f0ffa91f3197fa86",
-  "lastmod": "2026-11-18"
+  "fp": "87091a8052d9398f30f3f6090affad5e14caeb6e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/walter-van-beirendonck/tops/": {
-  "fp": "5631cfbf7fc9022a672b0fb2bffa07cc554e7ca1",
-  "lastmod": "2026-11-18"
+  "fp": "834d452129965d0c7b67231f741d7fe19c048e7f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/y-3/": {
-  "fp": "e12e3c32023a60ef18e703a5394d7b22914b7f70",
-  "lastmod": "2026-11-18"
+  "fp": "1e53c096f88324ce9b10dcb50e3dd8eb49c4f1a8",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/y-3/accessoires/": {
-  "fp": "8e9a58338d62370654d80d142d8129a28e1a9000",
-  "lastmod": "2026-11-18"
+  "fp": "e1cb3d871edaa28bb958bb502921a12d0074496c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/y-3/jacken/": {
-  "fp": "4fb29a197939eaae1e2dfd79e8602544822e1e71",
-  "lastmod": "2026-11-18"
+  "fp": "e7fb044425c1bf019bbfccfe7a03bfcfd953edaf",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/y-3/schuhe/": {
-  "fp": "9d018e65a871ca066241a220559fe0e5a8e6486b",
-  "lastmod": "2026-11-18"
+  "fp": "7821bfba1d63a245fb58f169867fcd5c87ebe33d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/y-3/tops/": {
-  "fp": "e6aa7daeb0d9e951a7796e9eb25f552425d28c25",
-  "lastmod": "2026-11-18"
+  "fp": "fd76aec2f359c9e66f91cf5555cb1abf30dc1d19",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/yohji-yamamoto/": {
-  "fp": "2b5c3a8309ba0194a87a478b692821a7e00b9bde",
-  "lastmod": "2026-11-18"
+  "fp": "6c884b10d05e71781b00342625def99e20ed5ffa",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marke/yohji-yamamoto/accessoires/": {
-  "fp": "f9fb6e80c09e6e446dfc7777b14af870b4956908",
-  "lastmod": "2026-11-18"
+  "fp": "7dad1c5c45cf15b290b71ed685ceb2de60bdc820",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/en/marke/yves-saint-laurent/": {
+  "fp": "f5ad62f640551766a07f37d64dfad4ad6327daad",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/marken/": {
-  "fp": "cba2e5a164b9498d979e6bbc397b90f91f33a9a4",
-  "lastmod": "2026-11-18"
+  "fp": "ed3b464d35150727f9e91b54f7a668453ebb9646",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/mieten/": {
   "fp": "1427570dec5618c4b91482402deec2df5337f07e",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/en/neu/": {
-  "fp": "4a2ab33d05ec45828c5a1618ee904c1b79b51d50",
-  "lastmod": "2026-11-18"
+  "fp": "2232f47cb3d708111d01ad172ada66fd9903f2d1",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/ueber-uns/": {
   "fp": "36653a10fa65c77a0230cc95da065b237643f2e8",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/en/unter-100/": {
-  "fp": "8db2758d91c4a2d9cd9e5bcd3b1a1642a8edbf99",
-  "lastmod": "2026-11-18"
+  "fp": "385f058d6f4f71e8239708a9f54b14cc3e0d4e05",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/unter-200/": {
-  "fp": "64dff8bec94596021870a2dfa70be184d7e11901",
-  "lastmod": "2026-11-23"
+  "fp": "b384ad994138c980f106961f7c498d6878b1bdbc",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/en/vintage-archive-shop/": {
-  "fp": "fb9533fd7e6ff3c678bf4eca3e307d2e495af78e",
-  "lastmod": "2026-11-23"
+  "fp": "1b2ebb896920f33e5d2e73b903c39af917695059",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/faq/": {
   "fp": "f5b33fd40d255c621f8b8e2b9928f7df23656d43",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/fr/": {
-  "fp": "036afd5da94167356d6957b8bacb59140c1e13ed",
-  "lastmod": "2026-11-23"
+  "fp": "0de8c0624635c73c1c2a6d3cb77de46fcb380046",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/artikel/1/": {
   "fp": "e6e237b6b988d9e45bdb43a6f85e263dc25c5424",
@@ -3591,9 +3703,49 @@
   "fp": "ee8f6e56ada38b033252cdaf6a33ae39dd597619",
   "lastmod": "2026-11-04"
  },
+ "https://disorder119.com/fr/artikel/281/": {
+  "fp": "ba4db43cc4c343c0f0326414c718cd6f8d921179",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/artikel/282/": {
+  "fp": "b6466d6110a8b58a0af46dc00e2154b896cb1254",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/artikel/283/": {
+  "fp": "d1dbb70576f68314192888f7d4dca713d99d29fc",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/artikel/284/": {
+  "fp": "30606b9e860d1c7e0fe5eaebbfdc8f2eb36f785d",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/artikel/285/": {
+  "fp": "be633657f82c73082cbe10df72efa8e479c5e89a",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/artikel/286/": {
+  "fp": "84599b3ea7a91da70a303f7141d6db4150fd08df",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/artikel/287/": {
+  "fp": "09b60263c1086a2b4e4b9cdd0cdf6d03ceacfb72",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/artikel/288/": {
+  "fp": "15dedc294b6c8a93a9d583c8fb029e75c6eb6307",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/artikel/289/": {
+  "fp": "a5b59223185a5660a725351a645edbcee5f6d93a",
+  "lastmod": "2026-11-29"
+ },
  "https://disorder119.com/fr/artikel/29/": {
   "fp": "d236263f78b62382bfaf075e0213180573478eb6",
   "lastmod": "2026-10-10"
+ },
+ "https://disorder119.com/fr/artikel/290/": {
+  "fp": "3e18ed2132e08eea7ac9d831c37673217967032c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/artikel/3/": {
   "fp": "347714fab4d1722da595cf50518310ba3853dc72",
@@ -3908,228 +4060,240 @@
   "lastmod": "2026-10-10"
  },
  "https://disorder119.com/fr/damen/": {
-  "fp": "f06a79b145eadbb534529e9d0fbadceb148f623e",
-  "lastmod": "2026-11-22"
+  "fp": "64d955f3bba16f8c50ee2749e26d1dacc78095f4",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/damen/accessoires/": {
-  "fp": "1a57b339074ca3e841ad2b6872aad960910aff12",
-  "lastmod": "2026-11-22"
+  "fp": "f1afea156556523bdbad2d9c96ada302042eeb2c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/damen/hosen/": {
-  "fp": "c6003583c30f8e472fbb642402f0196661ce8594",
-  "lastmod": "2026-11-22"
+  "fp": "494c863b1c3aad91e17818821568ccb9de620e42",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/damen/jacken/": {
-  "fp": "c3480931c24821574601e880ca8eb356a6d013e6",
-  "lastmod": "2026-11-22"
+  "fp": "93426e9ca38d9299de6950023357d8a742a7697b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/damen/kleider/": {
-  "fp": "004c09714d399dbb2b5406082d238763b8d40f67",
-  "lastmod": "2026-11-22"
+  "fp": "7d4615a3df14501e4c538d7100d58ce92fdb4d5b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/damen/roecke/": {
-  "fp": "10244b944eefaa4caa538072415138d8edf87319",
-  "lastmod": "2026-11-22"
+  "fp": "c65f50a97d774d1e1d75ea9fcbbae65466620e6e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/damen/schuhe/": {
-  "fp": "f9de340fb033503f4e953178b4619287e8b4d3b2",
-  "lastmod": "2026-11-22"
+  "fp": "65d58e0e53550764efd581633765445e19b95dd2",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/damen/tops/": {
-  "fp": "c7efb004af75ed5fba76d3a105d23f990299abe9",
-  "lastmod": "2026-11-22"
+  "fp": "0c9b4326d1f67c4b155ed624403b5723148102f2",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/bikerjacken/": {
-  "fp": "5e52dc79f46b84862adc3b18d0229beb37e76b24",
-  "lastmod": "2026-11-22"
+  "fp": "d6c32241d3bdf0eff592072b93d6b200e258f9ae",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/designer/blaue-hosen/": {
+  "fp": "fcf07cd46a69c42ce7db026e0dcf7b8556d97972",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/blaue-jacken/": {
-  "fp": "31f1c28749784a51739e8dc1bee835bd577ee5ed",
-  "lastmod": "2026-11-22"
+  "fp": "b6f3a0efed41222ce000a91d153369aa684dbb56",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/blaue-tops/": {
-  "fp": "1dbb25cc426083a24b4341decb3dd2fabd79bf45",
-  "lastmod": "2026-11-22"
+  "fp": "1a65662add7d4a12c543a93c0685ae907802f641",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/blazer/": {
-  "fp": "64b6be1d664068e79ebad95c8af81fc50fa5fd41",
-  "lastmod": "2026-11-22"
+  "fp": "1a88a21b4f8c8796f36b750ea0d8aa1cb9b7f4b9",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/braune-jacken/": {
-  "fp": "4c09061f163eb2842dd16f3a65add00dc44ba3a1",
-  "lastmod": "2026-11-22"
+  "fp": "a06c7da4df8f90668ffe2f4e22ff326d157c026f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/braune-tops/": {
-  "fp": "e71e115a278cfc780a65b6ceadd77cb0ac4a1743",
-  "lastmod": "2026-11-22"
+  "fp": "597cb1970730713b416d05c4f2eb3066bf967938",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/caps/": {
-  "fp": "2345b676f404e806220966b762492a361282793a",
-  "lastmod": "2026-11-22"
+  "fp": "e08b429c9b43e0b23cbdb75900419c3ea4c5eafb",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/cardigans/": {
-  "fp": "9392ef6b40e5d1208bf3292e5862da60aabfd7e9",
-  "lastmod": "2026-11-22"
+  "fp": "9477d0a34f24725d7bf2697e0aab2292fcd85174",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/denim/": {
-  "fp": "317d7a654903fd7955e3b5031a0320cd97282789",
-  "lastmod": "2026-11-22"
+  "fp": "e08c94599a4c28ab103e2eeb770475b1ffb13907",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/designer/graue-hosen/": {
+  "fp": "6e666fda841f5f75c617dcd61be449febde10c55",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/graue-jacken/": {
-  "fp": "ba314e6b5b7e57d9c0f6341eb3c132800f38fdbf",
-  "lastmod": "2026-11-22"
+  "fp": "d3d7458764be489766d94aaa91d1f3497974163e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/graue-tops/": {
-  "fp": "09f20999f86fe65646373f3644a507beba9876fd",
-  "lastmod": "2026-11-22"
+  "fp": "2cbccf2c6d799efef1fe5276f1a1f2cd372cc281",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/leder/": {
-  "fp": "d4e1147633dcbc1267eebc2ebd9d5b04a6b3465a",
-  "lastmod": "2026-11-22"
+  "fp": "b088c0a82b97162d78885322acfaa98d4f208a72",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/longsleeves/": {
-  "fp": "20789bc175e5e3db77fc4886d9b426fa5dc38a04",
-  "lastmod": "2026-11-22"
+  "fp": "f5063b7b5479b64ebcc5bf2dc1271941319c4836",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/maentel/": {
-  "fp": "563d3cf0690cc7c1148ac04a77a54b7a1f718c8f",
-  "lastmod": "2026-11-22"
+  "fp": "22178bdad0a246497fe847a0ba12001ac77d619a",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/poloshirts/": {
-  "fp": "64e929d170e2a1ec5d86273892ed04d33edb74df",
-  "lastmod": "2026-11-22"
+  "fp": "59649e8dcce2f482e7c194280d87f1611616b0d3",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/rote-tops/": {
-  "fp": "3608f973d4c39e5b9598b7621fb4444803b1df81",
-  "lastmod": "2026-11-22"
+  "fp": "4870399ffd8ad2952545b883f4bfa1568138ca81",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/schwarze-accessoires/": {
-  "fp": "c3e7ae45a51151478d3b0a224ee69842a3ff2ddc",
-  "lastmod": "2026-11-22"
+  "fp": "5441131cb5b4ef97971e060e6ee52b3e2fbc0a3a",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/schwarze-jacken/": {
-  "fp": "b113443eb377b9cb3219aeeabd2b38f0cf7fabd7",
-  "lastmod": "2026-11-22"
+  "fp": "462c9c5bc881a07c42e3184830b64316e30307a6",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/schwarze-kleider/": {
-  "fp": "58125d449b6b40740ec0e5c1c2c1011349cb5257",
-  "lastmod": "2026-11-22"
+  "fp": "6bbf2a23d1676bca462a5cb2fd3b8b1d1b170135",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/schwarze-schuhe/": {
-  "fp": "56ea057aaacc24f98e7bd2cde8e112929c34559b",
-  "lastmod": "2026-11-22"
+  "fp": "0677322d3e248914e7016980a4dc3a9ae8d31296",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/schwarze-tops/": {
-  "fp": "cf1778382fa4726ea8361339ef8ead0758e9a7b9",
-  "lastmod": "2026-11-22"
+  "fp": "c46a8ac8d6d95d890eb9e919ab86b9ecf59102fb",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/shorts/": {
-  "fp": "83744b5d81327dbbdcf8ae232d69b24c99891925",
-  "lastmod": "2026-11-22"
+  "fp": "52bc248ae3c23ee9bf83332959edc72e9198ef78",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/sneaker/": {
-  "fp": "2c2aebf675631f00916ec32c5a32aec0ce31ff3d",
-  "lastmod": "2026-11-22"
+  "fp": "82d7b241dab909dc0525b9e5207cf043a98f3c33",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/stiefel/": {
-  "fp": "1b5a88f454d6941c92a4f8220ac511813a7aacd2",
-  "lastmod": "2026-11-22"
+  "fp": "0d7653854d25dec27f5e9f06231ec476ea6b8c25",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/strick/": {
-  "fp": "c1caabd15300973120b3c172f95b8e7f50c54b1e",
-  "lastmod": "2026-11-22"
+  "fp": "24c9c9dfdc735ca5b550e4da3e131f1d2f4d2066",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/sweatshirts/": {
-  "fp": "46843da3b90bd1563a7650b417a8fd8c08aaa4b2",
-  "lastmod": "2026-11-22"
+  "fp": "02c8e2892a39d3851a734f2119cbf44705bae059",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/t-shirts/": {
-  "fp": "65d3392e6c4915b34ac1432ec078b215a0077649",
-  "lastmod": "2026-11-22"
+  "fp": "b81f80bb4b89f39eb87e1627845b83bf32f2b304",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/taschen/": {
-  "fp": "e5cb2f86a51e72f81fc96704900ce2e4944ed5f4",
-  "lastmod": "2026-11-22"
+  "fp": "1967a25d0a1afeea92ed297355e3a2abe60c50b3",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/designer/westen/": {
-  "fp": "ad0aed65b3b6fcd2b21d9ccc8e6b8d2385a42176",
-  "lastmod": "2026-11-22"
+  "fp": "b6b0d3128d7fa30e3349405433b2f49b2f033e6c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/faq/": {
   "fp": "5f6791471d3843ae93c6a2f8af08bd7581229600",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/fr/herren/": {
-  "fp": "3fe3158f33cee33777b88d723eb3d2d4646d0aff",
-  "lastmod": "2026-11-23"
+  "fp": "3cfa819399e352f0e09453c719cd40bd9381fa3d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/herren/accessoires/": {
-  "fp": "cd8b57663b4c1dd2b3772f404215e2d8f494065e",
-  "lastmod": "2026-11-22"
+  "fp": "b98e57d5a11a89b85703aac24e831a739218a1d3",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/herren/hosen/": {
+  "fp": "536b9d22de3eeca19556849508c7c6657fc78cc9",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/herren/jacken/": {
-  "fp": "75a352e40048cfbaabc705b9b832cb2e4a1a5fb7",
-  "lastmod": "2026-11-22"
+  "fp": "f3ef12ab977ba3b53eb36a81fee5b4485c8bc4a2",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/herren/schuhe/": {
-  "fp": "d71c5ccbb89826e946c3409246ea41eccdd97749",
-  "lastmod": "2026-11-23"
+  "fp": "5c372d2b630e509422177d3f7b52acf9ff6b3fac",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/herren/tops/": {
-  "fp": "35e5ba22176a6b76fba86e42b0f0e698d425fcb8",
-  "lastmod": "2026-11-22"
+  "fp": "1b635b6ba8e58b862cc71b4c348ab06b8d50cf78",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/": {
-  "fp": "977c723e68c899096bfc058b65111d8a56d185e0",
-  "lastmod": "2026-11-23"
+  "fp": "35ccca6fe02c3439955b2efd3ae3b2ea648420c5",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/accessories/": {
   "fp": "e47974f2bc17b183d3131310328dd17507215a30",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/fr/katalog/kategorie/coats/": {
-  "fp": "289852cd28559ed26b1b99e8a049f51053cf3f87",
-  "lastmod": "2026-11-23"
+  "fp": "c818d16830f0a781729fe7c8a6f73bea21f5a519",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/dresses/": {
   "fp": "4b80c4de890ce8cc1a214c743c5f6eddbe49b00f",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/fr/katalog/kategorie/jackets/": {
-  "fp": "435f7fef681feffbfe691e48ea5a964ed39160a7",
-  "lastmod": "2026-11-23"
+  "fp": "339aa61a722fcbbdad9ca494f3425df5bc580142",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/jackets/seite/2/": {
-  "fp": "9a8870ca1cebbf71858704d19a179aa8b483d586",
-  "lastmod": "2026-11-23"
+  "fp": "cd54d37d6be5b73c45324c5e43e55b2ddac97703",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/jackets/seite/3/": {
-  "fp": "bc8b33ac0889f996465fcdba48c710becaddc540",
-  "lastmod": "2026-11-23"
+  "fp": "ff73d60ad80049a84fb1ae9d52e5d6011df5b1b5",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/jackets/seite/4/": {
-  "fp": "30686babc452f3868644408597390a1919823ba0",
-  "lastmod": "2026-11-23"
+  "fp": "f0006fb5f3d962dd624d9b8fe580caf2ce6eca76",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/knitwear/": {
-  "fp": "5694cabf8e96f23955bb7f40a51e5b756f000fc6",
-  "lastmod": "2026-11-23"
+  "fp": "6ec32b006a521c9861804182ca327a41b383d0e7",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/objects/": {
   "fp": "c21b0d63dd06bcb341a8bbbfad8972d0fb2216a2",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/fr/katalog/kategorie/pants/": {
-  "fp": "0a0c87cea6a566eb1b89eeafe3d3ea85a8ec04a4",
-  "lastmod": "2026-11-23"
+  "fp": "95da8d4de96f929158fd53955bfb538b07b1f4af",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/shirts/": {
-  "fp": "1927d7b05487ef45666431a29d5c6cf90a977eaf",
-  "lastmod": "2026-11-23"
+  "fp": "27e3f0c4b279337892d4f9049efea43e22aeba31",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/shirts/seite/2/": {
-  "fp": "dcf23faf75532ca4222c44979c2536d5f93f811c",
-  "lastmod": "2026-11-23"
+  "fp": "ee4c845771288ba2ac041a747f1dc3303c9e39be",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/shoes/": {
   "fp": "4fcd14dee3e0a0c1011a9a5c1572f5822577dfdd",
@@ -4144,284 +4308,300 @@
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/fr/katalog/kategorie/tops/": {
-  "fp": "231bcf4f26df2f2eca702d86a6f2cabd6d808153",
-  "lastmod": "2026-11-23"
+  "fp": "682503f9ca9ecafecef5a90d9579d5a60a84b0e1",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/kategorie/tops/seite/2/": {
-  "fp": "bedae81ae2bcb95d14dd88e038cae7f572e8b0f8",
-  "lastmod": "2026-11-23"
+  "fp": "aa7eee4a8bd32ce14817f020757b70da5a975b7e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/10/": {
-  "fp": "b022b32a0d6fd6c7162c3329e811b540a9978a29",
-  "lastmod": "2026-11-23"
+  "fp": "e46e40dca471547e3fcbae57197fe5841de84ba9",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/11/": {
-  "fp": "059ef843d2390150bd67f9443c190bf4f09b4e42",
-  "lastmod": "2026-11-23"
+  "fp": "6e92d7871fd42e57b0561740369a2adf911443c1",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/12/": {
-  "fp": "548ff707f3675d2d9d6cd6e2c8e5c52452f775ea",
-  "lastmod": "2026-11-23"
+  "fp": "ae745c1a4c95010b9bf5248f36f61f884e2dd358",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/2/": {
-  "fp": "68e8523599b0cc7e2b12dac745fc14f682f4e577",
-  "lastmod": "2026-11-23"
+  "fp": "cff253e8f4eaa609b7f909fa699a777f9f285079",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/3/": {
-  "fp": "e07165ab86d7b9d77a2841282d74cf5e669fe73b",
-  "lastmod": "2026-11-23"
+  "fp": "6ac03de9c43e5657f57f91b5d6e6b8881f2da37b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/4/": {
-  "fp": "1f8a3497c981c340261e3c5362675e0f7029dee2",
-  "lastmod": "2026-11-23"
+  "fp": "bff1786efa4e41f4765b8d2bee401b97d01c312e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/5/": {
-  "fp": "39a0c4faafcacafdff7804952d03696bbfb4a1d1",
-  "lastmod": "2026-11-23"
+  "fp": "87781873f7f53ad4afa583fd9572a9452475de40",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/6/": {
-  "fp": "de1a315277cbc5fb683c2ee95bbf46aa7aa4db99",
-  "lastmod": "2026-11-23"
+  "fp": "e054eeab146ae149eafd22065b72e443fa880650",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/7/": {
-  "fp": "497319a667e9de6d6fd37b5d41fdf9bd8747c4a0",
-  "lastmod": "2026-11-23"
+  "fp": "c84af6f733760d85be5a2ae1caf394821b55e242",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/8/": {
-  "fp": "daea1ebebb2c07bb11c371044f9b18643e1e021f",
-  "lastmod": "2026-11-23"
+  "fp": "58b78dc8048d075a57a7ea0c24cd3a5f27aff258",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/katalog/seite/9/": {
-  "fp": "9e87c98d4275844ddf88638b235130ccca311403",
-  "lastmod": "2026-11-23"
+  "fp": "748ae12ca061f2b38e680a108a5bc6512931d96f",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/marke/balenciaga/": {
+  "fp": "cda6ba867a50864f820b086a2da6787e0969ca88",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/balmain/": {
-  "fp": "d512f3b333443c70a3eda1ede404e231c3a58686",
-  "lastmod": "2026-11-22"
+  "fp": "c64b46ef6222f63b7cfb1b5df1c460c296e27461",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/balmain/jacken/": {
-  "fp": "a8d1c8ecfc637f1bda33ac7f44ff6d38e3246609",
-  "lastmod": "2026-11-22"
+  "fp": "6ab228fadc7ab00b5b45e2101539169125d6e13b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/dior/": {
-  "fp": "070d584c8d462278b8f5538c90ce25d943f4f63f",
-  "lastmod": "2026-11-22"
+  "fp": "b74a23b01283e71715d7608e46f3fbece295893f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/dior/tops/": {
-  "fp": "e310572ea04b0c8f0db03b82bd4a70a99f6f00fc",
-  "lastmod": "2026-11-22"
+  "fp": "07c81abd503eadee20b643b55ea6591772d6cd50",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/dsquared2/": {
-  "fp": "7def0cda6751d1a0f729c1465a4efd61a24fc7fb",
-  "lastmod": "2026-11-22"
+  "fp": "b2513eb145df42292835d25b3f4913ebcfc6b355",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/dsquared2/jacken/": {
-  "fp": "69c8e9e979e9b34a5f91c128992478d9bc39fb43",
-  "lastmod": "2026-11-22"
+  "fp": "1409dd5ac146e61f5d481fbe8d95040e789fa115",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/giorgio-brato/": {
-  "fp": "becbf9ebfc1bf680185cd82e3c241e73a5d20f11",
-  "lastmod": "2026-11-22"
+  "fp": "e03bf643b8f458abd7e4325ac1043aeee5a113ea",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/giorgio-brato/jacken/": {
-  "fp": "7f3b09bd9a7e68990adb1e155dd509f29017bc15",
-  "lastmod": "2026-11-22"
+  "fp": "cc85510415e91531c3980be369f3ed8152a60868",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/helmut-lang/": {
-  "fp": "56fd59099f9d5364a0c78c6e22e0098597560792",
-  "lastmod": "2026-11-22"
+  "fp": "893b1010c75f53de2e5c7b0fb749522a174c6fd6",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/isaac-sellam/": {
-  "fp": "b1bc7b382b1645ca5ec84d4f3284731ba32f263c",
-  "lastmod": "2026-11-22"
+  "fp": "ec0d0118257e15e082651a4dc38bf4d51e32743f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/jean-paul-gaultier/": {
-  "fp": "d60014d0fd3d9c57ca6bd0ce03798da6779d3ea3",
-  "lastmod": "2026-11-22"
+  "fp": "8332194ac7b9af5231ce52ec564052cb7b3c24d1",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/jean-paul-gaultier/hosen/": {
-  "fp": "9fa50f5afb35dbdec240f3ef81d622190626b298",
-  "lastmod": "2026-11-22"
+  "fp": "2145cd21957fb66d0d8bb107c7696504fcfb52f8",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/jean-paul-gaultier/jacken/": {
-  "fp": "c4f4243167b87ae8267015285049550bc66ed63c",
-  "lastmod": "2026-11-22"
+  "fp": "b9bf4f2ccdf5a171d968685def66de0447fb3afa",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/jean-paul-gaultier/roecke/": {
-  "fp": "b4640e419997714b37852b6516770dd7812eaf2c",
-  "lastmod": "2026-11-22"
+  "fp": "214b0defe547d8b1e9ed348a05ba9fb6cbcddb59",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/jean-paul-gaultier/tops/": {
-  "fp": "a272c1d8df80b3c72c78914d75208cf5947405fc",
-  "lastmod": "2026-11-22"
+  "fp": "a4c0b6e1666ef658006dbdd3bbd256cb0a3e5ca9",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/jil-sander/": {
-  "fp": "52b09dfd268008270e0fa2992342db4607b446cb",
-  "lastmod": "2026-11-22"
+  "fp": "a0af86e4fa423919aba615d1ebcefe9af8e6d7de",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/jil-sander/jacken/": {
-  "fp": "29ac3fa0ad2246935a7783c594c78ba56d8544b0",
-  "lastmod": "2026-11-22"
+  "fp": "408180566482033b55a0aa9ad065e50225bfbcf7",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/maison-margiela/": {
-  "fp": "af8a49115fc15e12dd69faaf611fa21a09a1d248",
-  "lastmod": "2026-11-22"
+  "fp": "b9af09c784b76a3d96e7d66bd215e1004bbf1848",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/marke/neil-barrett/": {
+  "fp": "cd3e4fa001dbe95402c903a2ec0caaed34c5e00e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/prada/": {
-  "fp": "28ed8deda80418e2fbe1fb43e9aefec738e056c6",
-  "lastmod": "2026-11-23"
+  "fp": "a4942754ec58f1687f44423b619b4e4c91033aa4",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/prada/jacken/": {
-  "fp": "14493e2240d2763c6cb31a02df4ba753057c1660",
-  "lastmod": "2026-11-22"
+  "fp": "cc1478a4ba0b89aa7ba08428b87b95f65111856a",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/prada/schuhe/": {
-  "fp": "4b664d479d9a081925db7e9fdda860403b9fcdb1",
-  "lastmod": "2026-11-23"
+  "fp": "4659b480c4f5c15eec7a35527b65ba3116098454",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/prada/tops/": {
-  "fp": "e1205969d4669a1df4c8a798ac61925d158e1220",
-  "lastmod": "2026-11-22"
+  "fp": "db22561f12e3e74fce52e9b8820a00a65767a2e6",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/rundholz/": {
-  "fp": "0ccef22cef17e51658095e8c15aabbbb9e0c0c86",
-  "lastmod": "2026-11-22"
+  "fp": "1ed14650a61f141eaeb6490969fdb90a8fcb0519",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/walter-van-beirendonck/": {
-  "fp": "562ccbf01224b6bcf71abd60afa9fce7f82f1b4a",
-  "lastmod": "2026-11-22"
+  "fp": "3393f9c8fb49732d9cbb2dd04f8d3f7b4965e3d8",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/walter-van-beirendonck/tops/": {
-  "fp": "898ec47feb604d528c99aaa2ee0d1a12ff2e956f",
-  "lastmod": "2026-11-22"
+  "fp": "cfd27c577d50535cf4afb849052d809f21890246",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/y-3/": {
-  "fp": "7630e3c1873824694a0c6397a619d3f4f29a4af1",
-  "lastmod": "2026-11-22"
+  "fp": "209756e0e339a45ce7697d38195ad8183f7932f3",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/y-3/accessoires/": {
-  "fp": "9bdf0eeec36bedff661e681e2a4ca99426d33889",
-  "lastmod": "2026-11-22"
+  "fp": "71b8c7d5c772f4a4d5870676d7f8b671c78bc011",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/y-3/jacken/": {
-  "fp": "994dc3c4d94e38b1f91ba10cf40974c162067b49",
-  "lastmod": "2026-11-22"
+  "fp": "0bd9bb778b773d3892137a458ea80ca4bb8c6c54",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/y-3/schuhe/": {
-  "fp": "2aa03e16efc933e76212fa3f7458c3f6265b4b8a",
-  "lastmod": "2026-11-22"
+  "fp": "215d064604d0a9ba0e831350f553a6e55c7e2c58",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/y-3/tops/": {
-  "fp": "dbbfbcd56981f6e866c72478731eadfd05024413",
-  "lastmod": "2026-11-22"
+  "fp": "1c81cd3dbed6578c316cc777653bd3f216d01608",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/yohji-yamamoto/": {
-  "fp": "97103dc2effc5b9c87a37445d8d3a15e0674e01d",
-  "lastmod": "2026-11-22"
+  "fp": "a149edbcd516becf1d493bdf759e48c99b8478d8",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marke/yohji-yamamoto/accessoires/": {
-  "fp": "43974505f4a63651bb9fa8a72867ecfdd2a9a0f8",
-  "lastmod": "2026-11-22"
+  "fp": "556e0bd6ecef4ed8a10b7ac411d9a223247e6339",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/fr/marke/yves-saint-laurent/": {
+  "fp": "6d6f797123a14bcf77af6bc5078d4bbf8f8596f3",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/marken/": {
-  "fp": "29d8e2e304f0232bd650a0b39b9e520143ce95b8",
-  "lastmod": "2026-11-18"
+  "fp": "fd2c8a6eb1df2ab3860d2069fc9269139388e74c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/mieten/": {
   "fp": "3915805fdbd7427b2c9c75852c1cc70fd5e00689",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/fr/neu/": {
-  "fp": "5503b08111dbdf7200267d5cfa7951521fd7c627",
-  "lastmod": "2026-11-22"
+  "fp": "493246b5fcb597e3a85c11a54732ff3cf11247c3",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/ueber-uns/": {
   "fp": "0ce373cba29ebb8f554bf64ad7d4b45295fb33c7",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/fr/unter-100/": {
-  "fp": "009d2ca2361720aca3074ccdc844f3ccf7ea1be8",
-  "lastmod": "2026-11-22"
+  "fp": "154e893816636a6a7cf03e4e038342eef339e4d8",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/unter-200/": {
-  "fp": "a76ca8a9411812671e953dd49b1039f80645da65",
-  "lastmod": "2026-11-23"
+  "fp": "e4ee7f3de984d5e97c85f700ba80adaffad46549",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/fr/vintage-archive-shop/": {
-  "fp": "6e3363992d5578c339ce17a07e02f4e4286888ea",
-  "lastmod": "2026-11-23"
+  "fp": "e70174fe965aaee02aec6f929bb25b51f6aae783",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/herren/": {
-  "fp": "96be7feedfa6bdf3f64df72235107c0b6ac5fa36",
-  "lastmod": "2026-11-23"
+  "fp": "97aecafe7874ee0427e2bdcab2548dba8e3c2a18",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/herren/accessoires/": {
-  "fp": "17f8e0bf2b78d04b185b1259d282d04a6989625e",
-  "lastmod": "2026-11-18"
+  "fp": "1ecded438650bdf39094170401d2e86a6c72d5da",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/herren/hosen/": {
+  "fp": "581e89413cf3ceb0cefa813b1e3f3a93d8acb89d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/herren/jacken/": {
-  "fp": "1db9fecd88e8661e05a3661f37fc66a25fa9d77c",
-  "lastmod": "2026-11-18"
+  "fp": "b1d35e208fdf1f48e45e01af70bf17fa4413fa4d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/herren/schuhe/": {
-  "fp": "114aa16e55d7b9bb54c5f475c1ad757397ffd0ec",
-  "lastmod": "2026-11-23"
+  "fp": "8508fdb2c8fbf26d3863bb307a2dddf3df1d4f93",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/herren/tops/": {
-  "fp": "0a388708b65cef67d5cfa71b665e2aa42463ddbe",
-  "lastmod": "2026-11-18"
+  "fp": "58a436b79d7c706d5ae83b5e11e59aa22390a32e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/": {
-  "fp": "9120a72d6b8d374102d5572a8d013a52aff4e53d",
-  "lastmod": "2026-11-23"
+  "fp": "afb4c7e13f3109d2326dc1f81a32d3d4b3395845",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/accessories/": {
   "fp": "275e7e038ff544a570bef2e408d5dfedb3091111",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/katalog/kategorie/coats/": {
-  "fp": "e653aa51320ff0367b254f5747cf064949560d88",
-  "lastmod": "2026-11-23"
+  "fp": "c39d5b1b453ee74883d5c9838e80ab9d0116d106",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/dresses/": {
   "fp": "4b61ab16211a1c5dff632e5c7464f28f560e33cc",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/katalog/kategorie/jackets/": {
-  "fp": "20b693c2eb532d3cf470b230c662fade5c08dbf5",
-  "lastmod": "2026-11-23"
+  "fp": "760c224dcc4a6524c78c791aea5a852274b6f0c8",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/jackets/seite/2/": {
-  "fp": "f2127e778a3d1533a4c9c5cbab3e5a38e26efc88",
-  "lastmod": "2026-11-23"
+  "fp": "c3d29e21764d3ae75d1b60fdeb182a07cab957a0",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/jackets/seite/3/": {
-  "fp": "0fc0168317df4cf8cb48b5f06f406606c47e13b5",
-  "lastmod": "2026-11-23"
+  "fp": "116aee4b7213f81d2f495cef8fbc805eba17d726",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/jackets/seite/4/": {
-  "fp": "45d463f2677f022ea372beac48c1381e4ad0d2cb",
-  "lastmod": "2026-11-23"
+  "fp": "0ecfc9e01db6ee126d8b6a9e4e15fae4646b99f8",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/knitwear/": {
-  "fp": "a470339216c1de078b9ddc39dac13f39b18038fe",
-  "lastmod": "2026-11-23"
+  "fp": "6be9fefd27d6d9e89f591b236774d4527d1060ea",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/objects/": {
   "fp": "42a1d636f298c4b0d49e09748ef08ca28c8c5e62",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/katalog/kategorie/pants/": {
-  "fp": "f9cecc6867bf29808db8bbbb700132643a4f65fc",
-  "lastmod": "2026-11-23"
+  "fp": "e117de30ed42e778bdf8dc24d22a93bc15f911a6",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/shirts/": {
-  "fp": "a0e7f4f4db7e46d394a1aa1af62c0619b6ebafa2",
-  "lastmod": "2026-11-23"
+  "fp": "fa8f44954c4b975162a09770695c823359634572",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/shirts/seite/2/": {
-  "fp": "65aefdca574c60c30279488dc6ec37f66d455904",
-  "lastmod": "2026-11-23"
+  "fp": "efb9291b7377d7da634a0079400d2a4b9bb0d81b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/shoes/": {
   "fp": "0d3de87063d148047320572ffb84ef84942cd0ce",
@@ -4436,211 +4616,223 @@
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/katalog/kategorie/tops/": {
-  "fp": "e1cffd440eac70f061ff10bf4e2070166ca4209a",
-  "lastmod": "2026-11-23"
+  "fp": "9285abed31c73989f263c0ce2ee514570ba1ab3f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/kategorie/tops/seite/2/": {
-  "fp": "8912b282b9436b7712ccdd17576b4f701f50b24b",
-  "lastmod": "2026-11-23"
+  "fp": "bdab2e07aba93ad01262a5207085ea60464c3413",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/10/": {
-  "fp": "6416e4f0507bef6513b53f9631b65ba32fbcd42f",
-  "lastmod": "2026-11-23"
+  "fp": "864f47a80a5a76c0b200e18fcdcc1afacc1e5f57",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/11/": {
-  "fp": "30b92ba7db06e9c11bbb49d6d48300230c175829",
-  "lastmod": "2026-11-23"
+  "fp": "6e59d1e596c4c3fbd6034264e41e96b81117d7a9",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/12/": {
-  "fp": "ed99e36833a709591a4ad03cf41a58fb6dc2b936",
-  "lastmod": "2026-11-23"
+  "fp": "d0bec6a27288ff4076d37fc0f1b1a5f596d8b88e",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/2/": {
-  "fp": "fed75ee433bea1655c008244417ec8e63bf2182b",
-  "lastmod": "2026-11-23"
+  "fp": "ca5191277b75629d6049badac60ffa02496c2171",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/3/": {
-  "fp": "79f1d1c93b744ff32cb621c1f50707f0e4c943b1",
-  "lastmod": "2026-11-23"
+  "fp": "7ff0d73e04e61cec108eb6fdef0990985ccae326",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/4/": {
-  "fp": "f5c7407592b67aa4a9ef47dafb5303a07e359c27",
-  "lastmod": "2026-11-23"
+  "fp": "72fd542462ba7c3e471edb290967df8df65ba8cb",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/5/": {
-  "fp": "eac94ea39b31483770237b7aba089966f89a59ae",
-  "lastmod": "2026-11-23"
+  "fp": "133b93dc6d67dcbdee35b8a19df58d1ffa98b0d0",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/6/": {
-  "fp": "29e5b0e71015524b334e13c39176415cc2fb56cf",
-  "lastmod": "2026-11-23"
+  "fp": "a8a92688b89c85e0825df9ac9bac43242e0c8925",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/7/": {
-  "fp": "f8640f7b69251310de37b76cd943b975b279806d",
-  "lastmod": "2026-11-23"
+  "fp": "bbc357d64d7ea876eafdcaef9846eb725dc05517",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/8/": {
-  "fp": "d95f99442f0ff4df03f88546f81e2268a2ec1b6b",
-  "lastmod": "2026-11-23"
+  "fp": "8e7cc7dfc540b24b2c5502632084dcb11c98ec76",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/katalog/seite/9/": {
-  "fp": "69f2782dc137ce4995a4f55d1695853dff28fadf",
-  "lastmod": "2026-11-23"
+  "fp": "df3451dab89feafaeb461bcf3f473d79f8596a53",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/marke/balenciaga/": {
+  "fp": "a22bd766d3c3b6f71803041fac48ca3a924027e2",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/balmain/": {
-  "fp": "efa6b100c9c6bcab85523a83ad15dee417a49256",
-  "lastmod": "2026-11-18"
+  "fp": "ecca523be6aade09fa8c128f6b71f8c3096f4c19",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/balmain/jacken/": {
-  "fp": "434634be70c08bd55d9a00d7b0403c9ca35a9e4a",
-  "lastmod": "2026-11-18"
+  "fp": "cbee76065955842873ee0e1a878ccfddf04a6872",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/dior/": {
-  "fp": "39eae554c8a4b8031ec5eafcb612ee0b1e66f0c0",
-  "lastmod": "2026-11-18"
+  "fp": "ded8fd2329757e9e06048913f020910b66133ef7",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/dior/tops/": {
-  "fp": "26dcf7e4dd467644c8e32f45c345d6af558ea2bc",
-  "lastmod": "2026-11-18"
+  "fp": "b08d2f45647679d394fb48fad04ea69b597c84d5",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/dsquared2/": {
-  "fp": "67b9a4b21b2f31e722b8d17c753ab10c18d748b0",
-  "lastmod": "2026-11-18"
+  "fp": "b5e798fab75208cf376c7f7ee42485a94d1c4720",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/dsquared2/jacken/": {
-  "fp": "59c35e5ed0d584af3f3708efb236efbb805ce790",
-  "lastmod": "2026-11-18"
+  "fp": "58f70e8f0189e4191f1dfc61b44d8594d9da039d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/giorgio-brato/": {
-  "fp": "09c33b3fcbfcd46df31b67784ef5a96d3b565bd2",
-  "lastmod": "2026-11-18"
+  "fp": "dccc438cd24a553af3f0a15c21c1f4bffa734836",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/giorgio-brato/jacken/": {
-  "fp": "5543bd95e9c1b5ec65da92170c42d9a53f150c6b",
-  "lastmod": "2026-11-18"
+  "fp": "a9d8e3cf40f53aa6f56a758dbd41f5fdadae8b62",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/helmut-lang/": {
-  "fp": "2fda0b01ce3dc9f0b4a822d03c8fa4e8e08b05f1",
-  "lastmod": "2026-11-18"
+  "fp": "3157a818543f205ec7e8eda196b25cb5a8410549",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/isaac-sellam/": {
-  "fp": "87f6b1b2a536005ba04069dbc1942783454a3a1b",
-  "lastmod": "2026-11-18"
+  "fp": "034778d5527db019d5ffcc3116471e5700b7125b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/jean-paul-gaultier/": {
-  "fp": "574de250396f7588c1d1e2dc4115ff53ebfd9c0c",
-  "lastmod": "2026-11-18"
+  "fp": "1248bb6ed208848b4b501d5b31f86e68361850fd",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/jean-paul-gaultier/hosen/": {
-  "fp": "bf9e05ab5dbdc9216e66404329871b95886106e8",
-  "lastmod": "2026-11-18"
+  "fp": "c96da5e8173eb35ec8dab0afe72018a84e2720e7",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/jean-paul-gaultier/jacken/": {
-  "fp": "76794c700cfa6fe63f31d0ba623c186c0aee999d",
-  "lastmod": "2026-11-18"
+  "fp": "502d52d932b7392981c3f66164c38f593f657efd",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/jean-paul-gaultier/roecke/": {
-  "fp": "ab6560b1c72efd3bca367e2f91b334404d142cef",
-  "lastmod": "2026-11-18"
+  "fp": "2a72bf2aafc0f1dfc02ba24a746eff7e364d0291",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/jean-paul-gaultier/tops/": {
-  "fp": "3f21dc189e6724f5e3ca194c072e588fdd5e63da",
-  "lastmod": "2026-11-18"
+  "fp": "6baf98a5ff73b5e899888ec61b86e90453f5b20d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/jil-sander/": {
-  "fp": "6e3e0ccbdffcbcb4a069593982f14a40cae3869f",
-  "lastmod": "2026-11-18"
+  "fp": "9c60a2e5d71012e999e7f48e379f7c6cf8c88318",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/jil-sander/jacken/": {
-  "fp": "aae96d63318185732209d40eb02835c7812afa61",
-  "lastmod": "2026-11-18"
+  "fp": "fef39b219dd0f447e70e03bd0645c5a111ddff38",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/maison-margiela/": {
-  "fp": "235e8d6f4b0c77d273a67de80e9fb3a5d7b544e9",
-  "lastmod": "2026-11-18"
+  "fp": "bf435e04c6514428002a629819581a8cc0313105",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/marke/neil-barrett/": {
+  "fp": "73e294cc9d58f686d9eafd28576ce21e91e6ed5f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/prada/": {
-  "fp": "84da3d2dac5b37c8f342c529986460ea2030f89e",
-  "lastmod": "2026-11-23"
+  "fp": "ee31fff58e8719770f29b42f248546a20c2d2110",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/prada/jacken/": {
-  "fp": "bf99ca020b26cdeba4d6e93abab238616923ddd6",
-  "lastmod": "2026-11-18"
+  "fp": "a325f805fd0f58b86f2a12dcb0a959644782b1d0",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/prada/schuhe/": {
-  "fp": "eab55db21d1f1b9c2d3cd3ea1f2c28cadd4a7b94",
-  "lastmod": "2026-11-23"
+  "fp": "2e6b28d3ec1dcbaa9c96d1e77eb34838ef069db9",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/prada/tops/": {
-  "fp": "b0b71f4093bea1df70e5975b68adef6b77c95176",
-  "lastmod": "2026-11-18"
+  "fp": "c2a8f6346e4bc6afab1ee0cc3a092faf2067c5d7",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/rundholz/": {
-  "fp": "66dbd4aefb91af447fae40e64481bf990175a7e0",
-  "lastmod": "2026-11-18"
+  "fp": "cb81cdfa6baf89f2cfc198c22747b306e8549854",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/walter-van-beirendonck/": {
-  "fp": "33716327ee7285d5026a8eae8ac4cda189abd37a",
-  "lastmod": "2026-11-18"
+  "fp": "6e0c9bcda0745a687977a4c4a13c39f0a3d7daac",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/walter-van-beirendonck/tops/": {
-  "fp": "dba25b02a20c996f63ab10d4249c79844ce924e5",
-  "lastmod": "2026-11-18"
+  "fp": "0631b65c2ed6aaf0c1a4fa932252e56248357559",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/y-3/": {
-  "fp": "dad5a0da82e5a5e00babbe38737c97302d88de21",
-  "lastmod": "2026-11-18"
+  "fp": "8eb4adb56fc611087fa84ea3e25a5326ece89283",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/y-3/accessoires/": {
-  "fp": "d46ee09526156e18f2cd24211d06529fe3e2de1d",
-  "lastmod": "2026-11-18"
+  "fp": "2b884026c0fceb77078c3bb80c1da395e94fd41b",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/y-3/jacken/": {
-  "fp": "a3ac356c1363e00c38313b8b1975794df40f8e5c",
-  "lastmod": "2026-11-18"
+  "fp": "6d32c434a4dd1dbf12009a90eb138fa232a7502d",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/y-3/schuhe/": {
-  "fp": "82f1949753b5633447894b2547731f915982989c",
-  "lastmod": "2026-11-18"
+  "fp": "2a39bad5600a07622bd3bcac910648a3302b8489",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/y-3/tops/": {
-  "fp": "fbde2ea4bc6671af88189fdb1336ec1bfe33a7b1",
-  "lastmod": "2026-11-18"
+  "fp": "0b934dfeec1b20526566ac26afb89f4cf66588a4",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/yohji-yamamoto/": {
-  "fp": "57d81a71b94afbbc5db11864d6722be93da261fe",
-  "lastmod": "2026-11-18"
+  "fp": "7776a889573ef6db733e944222bf639e78acef67",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marke/yohji-yamamoto/accessoires/": {
-  "fp": "ba581bc7ea3e9996758d3fcef5f4fb4e569a0091",
-  "lastmod": "2026-11-18"
+  "fp": "25f4615e194c138fcb6e449e773a87535f306de9",
+  "lastmod": "2026-11-29"
+ },
+ "https://disorder119.com/marke/yves-saint-laurent/": {
+  "fp": "d993ac88e8881c704d4f375ee4b9c93466c4f3ef",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/marken/": {
-  "fp": "10a022e14a6286cd421078a5e2bae142935dc3c8",
-  "lastmod": "2026-11-18"
+  "fp": "981696485bd5ea9f6ababe46fcbf3e773423c3d1",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/mieten/": {
   "fp": "6a8b6ec7f69ba95c261dfe56c880e7db3a780a5c",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/neu/": {
-  "fp": "db17f8f3868af41c4e0a15e52aa9280c692a0de6",
-  "lastmod": "2026-11-18"
+  "fp": "4cf541c4c5f599a202c31e524d4bfcadbebfe40c",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/ueber-uns/": {
   "fp": "227ec795dc040ab29d8ee47426556f0768d6d09f",
   "lastmod": "2026-11-23"
  },
  "https://disorder119.com/unter-100/": {
-  "fp": "e10d0d1f5c388c1022f4d0cb6b12238072ab7921",
-  "lastmod": "2026-11-18"
+  "fp": "2bfb8a6bb73805c772b29aed0f57aba77bd6244f",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/unter-200/": {
-  "fp": "2a3d479b32fb7338cfd53ffd635e4da78c5bf482",
-  "lastmod": "2026-11-23"
+  "fp": "a32b16c84ae89b8857b262683001affa226619db",
+  "lastmod": "2026-11-29"
  },
  "https://disorder119.com/vintage-archive-shop/": {
-  "fp": "c8a584b78a3386649853d0ba07f9017c206cf542",
-  "lastmod": "2026-11-23"
+  "fp": "4cba9cd69ce3265b02d85c7863751301148ce55e",
+  "lastmod": "2026-11-29"
  }
 }

@@ -1,12 +1,12 @@
 {
   "schema": "catalog-taxonomy-v1",
-  "totalItems": 278,
-  "reviewedItems": 278,
+  "totalItems": 288,
+  "reviewedItems": 288,
   "departmentCounts": {
-    "Men": 75,
+    "Men": 79,
     "Objects": 1,
-    "Unisex": 28,
-    "Women": 174
+    "Unisex": 29,
+    "Women": 179
   },
   "productTypeCounts": {
     "Backpack": 1,
@@ -14,8 +14,8 @@
     "Beanie": 2,
     "Belt": 4,
     "Biker Jacket": 4,
-    "Blazer": 9,
-    "Blouse": 3,
+    "Blazer": 10,
+    "Blouse": 4,
     "Bomber Jacket": 1,
     "Boots": 10,
     "Cap": 4,
@@ -24,7 +24,7 @@
     "Dress": 19,
     "Hat": 3,
     "Heels": 1,
-    "Jacket": 59,
+    "Jacket": 60,
     "Joggers": 1,
     "Knit Top": 1,
     "Loafers": 2,
@@ -41,17 +41,17 @@
     "Sneakers": 18,
     "Suit": 2,
     "Sunglasses": 2,
-    "Sweater": 4,
+    "Sweater": 6,
     "Sweatshirt": 7,
     "Swim Shorts": 1,
-    "T-Shirt": 9,
+    "T-Shirt": 10,
     "Tank Top": 3,
     "Toaster": 1,
     "Top": 23,
-    "Trench Coat": 1,
-    "Trousers": 16,
+    "Trench Coat": 2,
+    "Trousers": 18,
     "Tunic": 1,
-    "Vest": 8,
+    "Vest": 9,
     "Wallet": 1
   },
   "missingSizeCount": 35,
@@ -232,8 +232,22 @@
       "title": "Balmain Kunstfelljacke Damen"
     }
   ],
-  "sizeConflictCount": 53,
+  "sizeConflictCount": 55,
   "sizeConflicts": [
+    {
+      "id": 9645,
+      "article": "283",
+      "title": "Y-3 x Chito T-Shirt mit Totenkopf-Print Unisex Schwarz",
+      "structuredSize": "M",
+      "descriptionLabelSize": "M (Etikett M/M)"
+    },
+    {
+      "id": 9643,
+      "article": "281",
+      "title": "Y-3 Wattierte Jacke mit Propaganda-Futterprint Herren Braun",
+      "structuredSize": "M",
+      "descriptionLabelSize": "M (Etikett M/M)"
+    },
     {
       "id": 9640,
       "article": "278",
