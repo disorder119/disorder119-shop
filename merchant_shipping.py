@@ -1,4 +1,5 @@
 """Merchant single-item shipping from the checkout's shared configuration."""
+from datetime import datetime, timezone
 from decimal import Decimal
 import re
 
@@ -30,13 +31,24 @@ def _value_cents(item):
     return int(Decimal(str(item.get('price') or 0)) * 100)
 
 
+def prices_at(tariff, now=None):
+    """Preise eines Tarifs zum Zeitpunkt now wie versand-config.js#preiseZum:
+    die letzte Stufe aus preiswechsel, deren Stichtag erreicht ist."""
+    now = now or datetime.now(timezone.utc)
+    prices = tariff['preise']
+    for step in tariff.get('preiswechsel') or []:
+        if now >= datetime.fromisoformat(step['ab']):
+            prices = step['preise']
+    return prices
+
+
 def _zones(shipping):
     """Liefergebiet der Kasse (versand.zonen); ohne Zonen nur Deutschland."""
     zones = {key: zone for key, zone in (shipping.get('zonen') or {}).items() if isinstance(zone, dict)}
     return zones or {'DE': {'laender': ['DE']}}
 
 
-def _cheapest_standard(item, shipping, zone_key):
+def _cheapest_standard(item, shipping, zone_key, now=None):
     """Guenstigster Standardtarif der Zone wie versand.js (festeOptionen +
     versandkostenfreiAnwenden): Tarife ab/bis Warenwert, versandkostenfrei
     nur in den Zonen von versand.versandkostenfrei. (tarif, cents) oder None."""
@@ -48,11 +60,11 @@ def _cheapest_standard(item, shipping, zone_key):
                   and not (tariff.get('bisWarenwertCents') and value > tariff['bisWarenwertCents'])]
     if not candidates:
         return None
-    tariff = min(candidates, key=lambda t: (t['preise'][size], str(t.get('id', ''))))
+    tariff = min(candidates, key=lambda t: (prices_at(t, now)[size], str(t.get('id', ''))))
     free = shipping.get('versandkostenfrei') or {}
     if free.get('abCents') and value >= free['abCents'] and zone_key in (free.get('zonen') or ['DE']):
         return tariff, 0
-    return tariff, tariff['preise'][size]
+    return tariff, prices_at(tariff, now)[size]
 
 
 def merchant_shipping_cents(item, config):

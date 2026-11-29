@@ -485,7 +485,8 @@ test("catalog check: shop prices against DHL per zone and country, once a day", 
     PAK315: { regions: [{ countries: ["DEU"], price: { amount: 23.99 } }, { countries: EU3, price: { amount: 45.49 } }] },
     "PAK05.HVERSI1000.EU": { regions: [{ countries: EU3, price: { amount: 31.49 } }] },
   } };
-  const ergebnis = katalogAbgleichen(katalog);
+  const { VERSAND } = await import("./versand-config.js");
+  const ergebnis = katalogAbgleichen(katalog, VERSAND, Date.parse("2026-12-01T12:00:00Z"));
   // Deutschland und die EU stimmen - bis auf Malta im Beispiel.
   assert.deepEqual(ergebnis.abweichungen, [{ zone: "EU", land: "MT", paket: "M", kasseCents: 1749, dhlCents: 1999, produkt: "PAK05" }]);
   assert.deepEqual(ergebnis.zonen.DE.dhl, [{ preise: { S: 619, M: 769, L: 1049, XL: 1899, XXL: 2399 },
@@ -496,6 +497,16 @@ test("catalog check: shop prices against DHL per zone and country, once a day", 
   assert.equal(ergebnis.zonen.EU.dhl[0].laender.length, 25);
   assert.deepEqual(ergebnis.versicherung, ["PAK05.HVERSI1000.EU"]);
   assert.deepEqual(ergebnis.fehlend, []);
+  // Ab 01.01.2027 vergleicht der Abgleich mit den neuen Preisen: der alte DHL-Katalog
+  // weicht dann bei 10, 20 und 31,5 kg ab, der neue stimmt.
+  const neujahr = Date.parse("2027-01-01T00:00:00+01:00");
+  assert.deepEqual(katalogAbgleichen(katalog, VERSAND, neujahr).abweichungen.filter(a => a.zone === "DE").map(a => [a.paket, a.kasseCents, a.dhlCents]),
+    [["L", 1149, 1049], ["XL", 1999, 1899], ["XXL", 2499, 2399]]);
+  const neu = { products: { ...katalog.products,
+    PAK10: { regions: [{ countries: ["DEU"], price: { amount: 11.49 } }, { countries: EU3, price: { amount: 22.49 } }] },
+    PAK20: { regions: [{ countries: ["DEU"], price: { amount: 19.99 } }, { countries: EU3, price: { amount: 28.49 } }] },
+    PAK315: { regions: [{ countries: ["DEU"], price: { amount: 24.99 } }, { countries: EU3, price: { amount: 45.49 } }] } } };
+  assert.deepEqual(katalogAbgleichen(neu, VERSAND, neujahr).abweichungen.filter(a => a.zone === "DE"), []);
 
   const DB = seed();
   const original = globalThis.fetch;

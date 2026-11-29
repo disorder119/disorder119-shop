@@ -14,6 +14,35 @@ function ganzzahl(wert, min, max) {
   return Number.isInteger(wert) && wert >= min && wert <= max;
 }
 
+// Stichtag nur mit Zeitzone ("2027-01-01T00:00:00+01:00"), damit der Wechsel
+// um Mitternacht in Deutschland passiert und nicht nach der Uhr des Servers.
+const STICHTAG = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/;
+
+function preiswechselPruefen(liste, id) {
+  if (liste === undefined) return Object.freeze([]);
+  if (!Array.isArray(liste)) throw new Error(`VERSAND_TARIF_PREISWECHSEL_${id}`);
+  const stufen = liste.map(w => {
+    const abMs = STICHTAG.test(String(w?.ab || "")) ? Date.parse(w.ab) : NaN;
+    if (!Number.isFinite(abMs) || !GROESSEN.every(g => ganzzahl(w?.preise?.[g], 1, 100000))) {
+      throw new Error(`VERSAND_TARIF_PREISWECHSEL_${id}`);
+    }
+    return Object.freeze({ ab: String(w.ab), abMs, preise: Object.freeze(Object.fromEntries(GROESSEN.map(g => [g, w.preise[g]]))) });
+  });
+  if (stufen.some((s, i) => i > 0 && s.abMs <= stufen[i - 1].abMs)) throw new Error(`VERSAND_TARIF_PREISWECHSEL_${id}`);
+  return Object.freeze(stufen);
+}
+
+// Preise eines Tarifs zu einem Zeitpunkt: die letzte Stufe aus preiswechsel,
+// deren Stichtag erreicht ist, sonst die Grundpreise.
+export function preiseZum(tarif, jetzt = Date.now()) {
+  const ms = jetzt instanceof Date ? jetzt.getTime() : Number(jetzt);
+  let preise = tarif.preise;
+  for (const stufe of tarif.preiswechsel || []) {
+    if (ms >= stufe.abMs) preise = stufe.preise;
+  }
+  return preise;
+}
+
 // Bricht beim Laden ab, statt mit halben Angaben Preise zu rechnen.
 export function versandKonfigurationPruefen(roh) {
   const v = roh && roh.versand;
@@ -95,6 +124,7 @@ export function versandKonfigurationPruefen(roh) {
       if (!GROESSEN.every(g => ganzzahl(t.preise?.[g], 1, 100000))) throw new Error(`VERSAND_TARIF_PREIS_${id}`);
       const zone = t.zone === undefined ? "DE" : String(t.zone);
       if (!Object.hasOwn(zonen, zone)) throw new Error(`VERSAND_TARIF_ZONE_${id}`);
+      const preiswechsel = preiswechselPruefen(t.preiswechsel, id);
       tarife.push(Object.freeze({
         id,
         zone,
@@ -102,6 +132,9 @@ export function versandKonfigurationPruefen(roh) {
         titel: String(t.titel || t.carrier || id),
         art: t.art === "express" ? "express" : "standard",
         preise: Object.freeze({ ...t.preise }),
+        // Neue DHL-Preise ab einem Stichtag (z. B. 01.01.2027), aufsteigend.
+        // Welche gerade gelten, sagt preiseZum().
+        preiswechsel,
         laufzeitTage: ganzzahl(t.laufzeitTage, 1, 30) ? t.laufzeitTage : null,
         // Packstation und Filiale gibt es nur in Deutschland.
         abholstation: t.abholstation === true && zone === "DE",

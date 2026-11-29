@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { paketFuerArtikel, VERSAND } from './versand-config.js';
+import { paketFuerArtikel, preiseZum, VERSAND } from './versand-config.js';
 
 test('Merchant shipping agrees with checkout package estimates and standard prices', () => {
   const items = ['T-Shirt', 'Coat', 'Boots', 'Pants', 'Bag', 'UNKNOWN'].flatMap(product_type =>
@@ -13,7 +13,7 @@ test('Merchant shipping agrees with checkout package estimates and standard pric
   const expected = items.map(item => {
     const size = paketFuerArtikel([item]);
     const value = Math.round(item.price*100);
-    const prices = VERSAND.tarife.filter(t => t.art==='standard' && t.zone==='DE' && value >= (t.abWarenwertCents || 0)).map(t => t.preise[size]);
+    const prices = VERSAND.tarife.filter(t => t.art==='standard' && t.zone==='DE' && value >= (t.abWarenwertCents || 0)).map(t => preiseZum(t)[size]);
     return [size,value >= VERSAND.versandkostenfrei.abCents ? 0 : Math.min(...prices)];
   });
   assert.deepEqual(actual,expected);
@@ -43,4 +43,17 @@ test('Merchant shipping lists every checkout country with the checkout price and
   // Deutschland ab 99 EUR kostenlos, die EU zahlt immer den DHL-Preis.
   assert.equal(actual[1].find(e => e.country === 'DE').cents, 0);
   assert.ok(actual[1].find(e => e.country === 'FR').cents > 0);
+});
+
+test('Merchant shipping switches to the new DHL prices at the same moment as the checkout', () => {
+  const momente = ['2026-12-31T22:59:59Z', '2026-12-31T23:00:00Z', '2027-06-01T12:00:00Z'];
+  const script = "import json,sys;from datetime import datetime;from merchant_shipping import prices_at;from pathlib import Path;c=json.loads(Path('config/shop-config.json').read_text(encoding='utf-8'));print(json.dumps([[prices_at(t,datetime.fromisoformat(m.replace('Z','+00:00'))) for t in c['versand']['tarife']['liste']] for m in json.loads(sys.stdin.read())]))";
+  const cwd = fileURLToPath(new URL('../', import.meta.url));
+  const actual = JSON.parse(execFileSync(process.env.PYTHON || 'python', ['-c',script], {cwd,input:JSON.stringify(momente),encoding:'utf8'}));
+  const expected = momente.map(m => VERSAND.tarife.map(t => ({ ...preiseZum(t, Date.parse(m)) })));
+  assert.deepEqual(actual, expected);
+  // Silvester 23:59:59 in Deutschland noch alt, Neujahr 00:00 neu.
+  const i = VERSAND.tarife.findIndex(t => t.id === 'dhl');
+  assert.equal(actual[0][i].L, 1049);
+  assert.equal(actual[1][i].L, 1149);
 });

@@ -53,7 +53,7 @@ test("PLZ je Land in der Schreibweise der Post; Sondergebiete mit Zoll erkannt",
 });
 
 test("EU-Preise: DHL Paket EU je Klasse, Hoeherversicherung in 1.000-EUR-Stufen, kein Gratisversand", () => {
-  const kurz = (paket, land) => festeOptionen(paket, VERSAND, land).map(o => [o.id, o.preisCents, o.versichertBisCents]);
+  const kurz = (paket, land) => festeOptionen(paket, VERSAND, land, Date.parse("2026-12-01T12:00:00Z")).map(o => [o.id, o.preisCents, o.versichertBisCents]);
   assert.deepEqual(festeOptionen("S", VERSAND, "FR").map(o => o.preisCents).slice(0, 1), [1449]);
   assert.deepEqual(["S", "M", "L", "XL", "XXL"].map(k => festeOptionen(k, VERSAND, "IT")[0].preisCents), [1449, 1749, 2249, 2849, 4549]);
   assert.deepEqual(kurz("S", "DE"), [["fest-dhl-S", 619, 50000], ["fest-dhl-versichert-S", 1318, 250000]], "Deutschland unveraendert");

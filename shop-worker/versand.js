@@ -27,7 +27,7 @@
 import { parsePriceToCents, safeText } from "./commerce-core.js";
 import { lieferfenster } from "./lieferzeit.js";
 import { angeboteLaden } from "./packlink.js";
-import { PAKETE, VERSAND, dienstErlaubt, lieferlaender, paketFuer, paketFuerArtikel, zoneFuerLand } from "./versand-config.js";
+import { PAKETE, VERSAND, dienstErlaubt, lieferlaender, paketFuer, paketFuerArtikel, preiseZum, zoneFuerLand } from "./versand-config.js";
 import { findValidCoupon, normalizeEinloesbarerCode, rabattierterWarenwert } from "./game-rewards.js";
 
 const CACHE_MS = 10 * 60 * 1000;
@@ -146,7 +146,8 @@ async function angeboteFuer(env, paket) {
 // Privatpreisen je Paketklasse, das Etikett kommt als QR-Marke ueber die Admin-App.
 // Nur die Tarife der Zone des Lieferlands (Deutschland: "DHL Paket", EU:
 // "DHL Paket EU"); die Laufzeit kommt je Land aus versand.zonen.
-export function festeOptionen(paket, konfig = VERSAND, land = "DE") {
+// jetzt: Zeitpunkt fuer preiswechsel (neue DHL-Preise ab einem Stichtag).
+export function festeOptionen(paket, konfig = VERSAND, land = "DE", jetzt = Date.now()) {
   const p = paketFuer(paket);
   const zone = zoneFuerLand(land, konfig);
   if (!zone) return [];
@@ -158,7 +159,7 @@ export function festeOptionen(paket, konfig = VERSAND, land = "DE") {
       id: `fest-${t.id}-${p.key}`,
       art: t.art,
       titel: t.titel,
-      preisCents: t.preise[p.key],
+      preisCents: preiseZum(t, jetzt)[p.key],
       laufzeit: !von ? "" : von === bis ? (von === 1 ? "1 Tag" : `${von} Tage`) : `${von}–${bis} Tage`,
       laufzeitVon: von || null,
       laufzeitBis: bis || null,
