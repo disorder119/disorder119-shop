@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "confirmed_on": "2026-10-29",
+  "confirmed_on": "2026-11-29",
   "description": "Confirmed catalog article numbers. Product IDs and image paths are permanent identities; historical order and invoice snapshots retain their original numbers.",
   "links": [
     {
@@ -1098,6 +1098,46 @@
     {
       "shop_id": 9642,
       "article": "280"
+    },
+    {
+      "shop_id": 9643,
+      "article": "281"
+    },
+    {
+      "shop_id": 9644,
+      "article": "282"
+    },
+    {
+      "shop_id": 9645,
+      "article": "283"
+    },
+    {
+      "shop_id": 9646,
+      "article": "284"
+    },
+    {
+      "shop_id": 9647,
+      "article": "285"
+    },
+    {
+      "shop_id": 9648,
+      "article": "286"
+    },
+    {
+      "shop_id": 9649,
+      "article": "287"
+    },
+    {
+      "shop_id": 9650,
+      "article": "288"
+    },
+    {
+      "shop_id": 9651,
+      "article": "289"
+    },
+    {
+      "shop_id": 9652,
+      "article": "290"
     }
   ],
   "excluded_shop_ids": [
