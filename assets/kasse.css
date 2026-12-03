@@ -432,6 +432,7 @@
 .kasse-ort__text { display: grid; gap: 2px; min-width: 0; }
 .kasse-ort__name { font-weight: 700; overflow-wrap: anywhere; }
 .kasse-ort__text small { font-size: 0.76rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.kasse-ort__text small.kasse-ort__zeit { color: var(--text); }
 .kasse-ort__weg { font-size: 0.78rem; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .kasse-abholort__manuell { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }

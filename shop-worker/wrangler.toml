@@ -41,6 +41,9 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 # SQL-Injection, XSS, Path-Traversal, Log4Shell). Scanner, Fluten und Wellen sperren
 # still (Admin-App -> Besucher -> Sicherheit). Leer = Standard, "alles" = jede Sperre.
 WAECHTER_TELEGRAM = "hart"
+# DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
+# freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
+DHL_STANDORTSUCHE = "an"
 
 # Produktionsfehler muessen nachtraeglich ueber Request-ID und strukturierte Logs
 # untersuchbar bleiben. Bei wachsendem Traffic kann die Sampling-Rate bewusst
@@ -140,6 +143,9 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 # SQL-Injection, XSS, Path-Traversal, Log4Shell). Scanner, Fluten und Wellen sperren
 # still (Admin-App -> Besucher -> Sicherheit). Leer = Standard, "alles" = jede Sperre.
 WAECHTER_TELEGRAM = "hart"
+# DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
+# freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
+DHL_STANDORTSUCHE = "an"
 
 # Abholorte aus OpenStreetMap zur Minute 37 - nie gleichzeitig mit dem Shop bei Overpass.
 [env.sandbox.triggers]
