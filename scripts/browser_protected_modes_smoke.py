@@ -2,6 +2,8 @@
 """Real-browser regression coverage for Disorder119's protected creative modes."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 from selenium.webdriver.common.by import By
@@ -19,6 +21,17 @@ from browser_smoke import (
 
 def fail(message: str) -> None:
     raise AssertionError(message)
+
+
+ITEMS = Path(__file__).resolve().parents[1] / "data" / "items.json"
+
+
+def available(category: str) -> list[dict]:
+    """Verfuegbare Artikel einer Taxonomie-Kategorie - der Test folgt dem echten Bestand,
+    damit ein Verkauf (z. B. die einzigen Pumps) den Browser-Test nicht bricht."""
+    data = json.loads(ITEMS.read_text(encoding="utf-8"))
+    items = data if isinstance(data, list) else data.get("items", [])
+    return [i for i in items if i.get("public_status") == "AVAILABLE" and i.get("taxonomy_category") == category]
 
 
 def assert_active_mode(driver, mode: str) -> None:
@@ -141,7 +154,11 @@ def test_baukasten(driver) -> None:
     driver.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")[3].click()
     wait(driver, lambda d: "open" in (picker.get_attribute("class") or ""), "Schuh-Picker offen")
     shoe_titles = [item.text for item in driver.find_elements(By.CSS_SELECTOR, "#outfitPickerGrid .outfit-picker__item-title")]
-    if "Prada Pumps Damen Schwarz" not in shoe_titles:
+    expected_shoes = {i["title"] for i in available("Shoes")}
+    if not expected_shoes or not expected_shoes & set(shoe_titles):
+        fail("Baukasten: Schuhe fehlen in der Schuh-Auswahl")
+    pumps = sorted(t for t in expected_shoes if "Pumps" in t)
+    if pumps and pumps[0] not in shoe_titles:
         fail("Baukasten: Pumps fehlen in der Schuh-Auswahl")
     driver.find_element(By.ID, "outfitPickerClose").click()
     wait(driver, lambda d: "open" not in (picker.get_attribute("class") or ""), "Schuh-Picker geschlossen")
@@ -162,15 +179,17 @@ def test_baukasten(driver) -> None:
     driver.find_element(By.ID, "outfitPickerClose").click()
     wait(driver, lambda d: "open" not in (picker.get_attribute("class") or ""), "Accessoire-Picker geschlossen")
 
-    driver.execute_script("localStorage.setItem('disorder119_outfit', JSON.stringify({top: 9463}))")
+    shoe = sorted(available("Shoes"), key=lambda i: i["id"])[0]
+    driver.execute_script("localStorage.setItem('disorder119_outfit', JSON.stringify({top: arguments[0]}))", shoe["id"])
     driver.refresh()
     wait(driver, lambda d: len(d.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")) == 5, "Baukasten nach altem Look")
-    if "Prada Pumps" in driver.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")[0].text:
+    if shoe["title"] in driver.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")[0].text:
         fail("Baukasten: alter Look behaelt Schuhe im Oberteil-Fach")
     if driver.execute_script("return JSON.parse(localStorage.getItem('disorder119_outfit')).top || null"):
         fail("Baukasten: unpassender Artikel bleibt im gespeicherten Look")
 
-    driver.execute_script("localStorage.setItem('disorder119_outfit', JSON.stringify({top: 9400, bottom: 9642}))")
+    bottom = sorted(available("Pants"), key=lambda i: i["id"])[0]
+    driver.execute_script("localStorage.setItem('disorder119_outfit', JSON.stringify({top: 9400, bottom: arguments[0]}))", bottom["id"])
     driver.refresh()
     wait(driver, lambda d: len(d.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")) == 5, "Baukasten mit Kleid")
     if "outfit-slot--locked" not in driver.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")[2].get_attribute("class"):
