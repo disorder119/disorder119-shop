@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { abholadresse, abholorteAus, handleAbholorte, zustellungAus } from "./abholorte.js";
+import { abholadresse, abholorteAus, handleAbholorte, oeffnungszeitenAus, zustellungAus } from "./abholorte.js";
 import { adresseCacheLeeren } from "./adresse.js";
 import { festeOptionen, oeffentlicheOptionen, versandCacheLeeren, versandkostenfreiAnwenden, versandOptionen, versandQuelle } from "./versand.js";
 import { VERSAND, preiseZum, versandKonfigurationPruefen } from "./versand-config.js";
@@ -118,7 +118,11 @@ test("GET /versand/abholorte: Schluessel bleibt am Server, nur PLZ und Strasse g
     assert.equal(gesendet.searchParams.get("countryCode"), "DE");
     assert.ok(!JSON.stringify(ok.daten).includes("dhl-test"), "Schluessel nie in der Antwort");
 
-    assert.deepEqual((await abfrage("?plz=99999")).daten, { ok: true, orte: [], luftbild: false });
+    assert.deepEqual((await abfrage("?plz=99999")).daten, { ok: true, orte: [], quelle: "dhl", quellenvermerk: "Standortdaten: DHL", bezug: "plz", luftbild: false });
+    // Quelle und Bezug der Entfernung: mit Strasse ab der Adresse.
+    assert.equal(ok.daten.quelle, "dhl");
+    assert.equal(ok.daten.quellenvermerk, "Standortdaten: DHL");
+    assert.equal(ok.daten.bezug, "adresse");
     assert.equal((await abfrage("?plz=123")).status, 400);
     assert.equal((await abfrage("?plz=63739", {})).daten.error, "ABHOLORTE_NICHT_EINGERICHTET");
     assert.equal((await abfrage("?plz=63739", undefined, "https://evil.example")).status, 403);
@@ -207,4 +211,55 @@ test("preiswechsel: kaputte Angaben brechen beim Laden ab", () => {
   assert.throws(mit(t => { t.preiswechsel.push({ ...t.preiswechsel[0] }); }), /VERSAND_TARIF_PREISWECHSEL_dhl/, "Stichtage aufsteigend");
   assert.throws(mit(t => { t.preiswechsel = {}; }), /VERSAND_TARIF_PREISWECHSEL_dhl/);
   assert.doesNotThrow(mit(t => { delete t.preiswechsel; }));
+});
+
+test("Oeffnungszeiten aus dem Location Finder: Wochentage, Pausen, Packstation rund um die Uhr", () => {
+  const tag = (d, opens, closes) => ({ dayOfWeek: `http://schema.org/${d}`, opens, closes });
+  const werktags = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  const filiale = oeffnungszeitenAus([
+    ...werktags.flatMap(d => [tag(d, "14:00:00", "18:00:00"), tag(d, "08:30:00", "12:30:00")]),
+    tag("Saturday", "09:00:00", "12:00:00"),
+  ]);
+  assert.deepEqual(filiale, { zeiten: [...werktags.map(() => "08:30–12:30, 14:00–18:00"), "09:00–12:00", ""], rund: false });
+  const alle = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  assert.equal(oeffnungszeitenAus(alle.map(d => tag(d, "00:00:00", "23:59:00"))).rund, true);
+  assert.equal(oeffnungszeitenAus([]), null);
+  assert.equal(oeffnungszeitenAus(undefined), null);
+  assert.equal(oeffnungszeitenAus([{ dayOfWeek: "Quatsch", opens: "x" }]), null);
+  // In der Liste: nur wenn DHL Zeiten liefert.
+  const antwort = { locations: [{ ...DHL_ANTWORT.locations[0], openingHours: alle.map(d => tag(d, "00:00:00", "23:59:00")) }] };
+  const [ort] = abholorteAus(antwort);
+  assert.equal(ort.rund, true);
+  assert.equal(ort.zeiten.length, 7);
+  assert.equal(abholorteAus(DHL_ANTWORT)[0].zeiten, undefined);
+});
+
+test("Standortsuche: faellt DHL aus, springt OpenStreetMap ein; ohne OSM bleibt der DHL-Fehler", async () => {
+  adresseCacheLeeren();
+  const original = globalThis.fetch;
+  let dhlStatus = 500;
+  globalThis.fetch = async url => (String(url).includes("location-finder") ? new Response("{}", { status: dhlStatus }) : Response.json([]));
+  // Minimaler D1-Ersatz fuer die OSM-Suche (abholorte-osm.js): Mitte der PLZ und ein Ort.
+  const osmOrt = { id: "osm-1", typ: "packstation", nummer: "162", name: "Packstation 162", geschaeft: null, strasse: "Hanauer Str. 2", plz: "63739", ort: "Aschaffenburg", lat: 49.971, lng: 9.141, osmId: "node/1" };
+  const DB = { prepare: () => { const stmt = { bind: () => stmt, first: async () => ({ plz: "63739", lat: 49.97, lng: 9.14, ort: "Aschaffenburg" }), all: async () => ({ results: [osmOrt] }), run: async () => ({}) }; return stmt; } };
+  const abfrage = async env => {
+    const req = new Request("https://api.disorder119.com/versand/abholorte?plz=63739", { headers: { Origin: SHOP } });
+    const res = await handleAbholorte(req, { OPENPLZ_LADEN: async () => [], DHL_PRIVAT_API_KEY: "dhl-test", DHL_STANDORTSUCHE: "an", ...env }, new URL(req.url), "req", SHOP);
+    return { status: res.status, daten: await res.json() };
+  };
+  try {
+    const ohneOsm = await abfrage({});
+    assert.equal(ohneOsm.status, 502);
+    assert.equal(ohneOsm.daten.error, "DHL_FEHLER");
+    dhlStatus = 429;
+    assert.equal((await abfrage({})).daten.error, "DHL_LIMIT");
+    const mitOsm = await abfrage({ DB });
+    assert.equal(mitOsm.status, 200);
+    assert.equal(mitOsm.daten.quelle, "osm");
+    assert.deepEqual(mitOsm.daten.orte.map(o => o.name), ["Packstation 162"]);
+    dhlStatus = 403;
+    assert.equal((await abfrage({ DB })).daten.quelle, "osm", "auch bei abgelehntem Zugang");
+  } finally {
+    globalThis.fetch = original;
+  }
 });

@@ -17,8 +17,11 @@
 // Location-Finder-Bedingungen verbieten, Standortdaten in irgendeiner Form zu
 // speichern, und sehen die Anzeige nur zusammen mit Standorten anderer
 // Paketdienste vor (developer.dhl.com/api-reference/location-finder). Deshalb
-// gibt es keinen Zwischenspeicher mehr, und die Suche ist aus, solange
-// DHL_STANDORTSUCHE nicht "an" ist (erst nach schriftlicher Freigabe durch DHL).
+// gibt es keinen Zwischenspeicher, und die Suche ist aus, solange
+// DHL_STANDORTSUCHE nicht "an" ist. Die schriftliche Freigabe kam am
+// 03.12.2026 (DHL Developer Portal, Ticket 330984): Da der Shop nur mit DHL
+// versendet, duerfen nur DHL-Standorte gezeigt werden. Quellenvermerk in der
+// Kasse: "Standortdaten: DHL".
 // Ohne Suche gibt die Kundin Nummer, PLZ und Ort selbst ein (Kasse: "Nummer
 // selbst eingeben", mit Link zur DHL-Standortsuche) - Packstation und Filiale
 // bleiben damit moeglich.
@@ -68,6 +71,26 @@ export function isAbholorteRoute(url) {
 // denen man Pakete abholen kann; Packstation (locker) oder Filiale
 // (postoffice, servicepoint = DHL Paketshop - beide werden als "Postfiliale"
 // adressiert).
+// Oeffnungszeiten aus dem Location Finder (schema.org: opens/closes/dayOfWeek)
+// -> sieben Zeilen Mo..So ("08:00–12:00, 14:00–18:00", "" = zu) und rund:
+// true, wenn jeden Tag 00:00–23:59 (Packstation). Ohne Angaben: null.
+const WOCHENTAGE = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+export function oeffnungszeitenAus(liste) {
+  if (!Array.isArray(liste) || !liste.length) return null;
+  const tage = WOCHENTAGE.map(() => []);
+  for (const z of liste) {
+    const tag = WOCHENTAGE.indexOf(String(z?.dayOfWeek || "").split("/").pop().toLowerCase());
+    const von = /^(\d{2}):(\d{2})/.exec(String(z?.opens || ""));
+    const bis = /^(\d{2}):(\d{2})/.exec(String(z?.closes || ""));
+    if (tag < 0 || !von || !bis) continue;
+    tage[tag].push([`${von[1]}:${von[2]}`, `${bis[1]}:${bis[2]}`]);
+  }
+  if (!tage.some(t => t.length)) return null;
+  const rund = tage.every(t => t.length === 1 && t[0][0] === "00:00" && /^23:5\d$|^24:00$/.test(t[0][1]));
+  const zeiten = tage.map(t => t.sort((a, b) => a[0].localeCompare(b[0])).map(([a, b]) => `${a}–${b}`).join(", "));
+  return { zeiten, rund };
+}
+
 export function abholortAus(eintrag) {
   const loc = eintrag?.location || {};
   const typRoh = String(loc.type || "");
@@ -88,6 +111,7 @@ export function abholortAus(eintrag) {
   // ("Kiosk Rana") - der kommt als Zusatz dazu.
   const name = `${typ === "packstation" ? "Packstation" : "Postfiliale"} ${nummer}`;
   const geschaeft = safeText(eintrag.name || "", 100).replace(/\s+/g, " ").trim();
+  const oeffnung = oeffnungszeitenAus(eintrag.openingHours);
   return {
     id: safeText(loc.ids?.[0]?.locationId || `${typ}-${nummer}-${plz}`, 60),
     typ,
@@ -100,6 +124,7 @@ export function abholortAus(eintrag) {
     lat: Number.isFinite(lat) ? Math.round(lat * 1e6) / 1e6 : null,
     lng: Number.isFinite(lng) ? Math.round(lng * 1e6) / 1e6 : null,
     entfernungM: Number.isFinite(Number(eintrag.distance)) ? Math.round(Number(eintrag.distance)) : null,
+    ...(oeffnung ? oeffnung : {}),
   };
 }
 
@@ -171,17 +196,39 @@ export async function abholorteSuchen(env, { plz, strasse }, { kontingent = null
   return { orte: abholorteAus(await res.json().catch(() => ({}))) };
 }
 
-// Welche Quelle antwortet: DHL nur mit Freigabe (DHL_STANDORTSUCHE = "an",
-// unveraendert wie oben), sonst die eingelesenen OpenStreetMap-Daten. Gibt es
-// fuer die PLZ noch keine, gibt die Kundin die Nummer selbst ein.
-async function abholorteFinden(env, anfrage, anschluss) {
-  if (env?.DHL_PRIVAT_API_KEY && standortsucheAktiv(env)) {
-    return abholorteSuchen(env, anfrage, { kontingent: () => dhlKontingent(env, anschluss) });
-  }
-  const osm = await osmAbholorteSuchen(env, anfrage.plz);
-  if (!osm) throw new AbholortError("ABHOLORTE_NICHT_EINGERICHTET", 503);
+// Welche Quelle antwortet: DHL nur mit Freigabe (DHL_STANDORTSUCHE = "an";
+// schriftlich von DHL am 03.12.2026, Ticket 330984: "if you are only shipping
+// with DHL, you can proceed with displaying DHL locations only"), sonst die
+// eingelesenen OpenStreetMap-Daten. Faellt DHL aus (nicht erreichbar,
+// Tageslimit, Fehler), springt OpenStreetMap ein, damit die Kundin trotzdem
+// eine Liste bekommt. Gibt es auch dort nichts, gibt sie die Nummer selbst ein.
+export const DHL_QUELLENVERMERK = "Standortdaten: DHL";
+const DHL_AUSFALL = new Set(["DHL_NICHT_ERREICHBAR", "DHL_LIMIT", "DHL_FEHLER", "DHL_ZUGANG_ABGELEHNT"]);
+
+async function osmFinden(env, plz) {
+  const osm = await osmAbholorteSuchen(env, plz);
+  if (!osm) return null;
   // bezug: "plz" - entfernungM zaehlt ab der Mitte des PLZ-Gebiets, nicht ab der Haustuer.
   return { orte: osm.orte, quelle: "osm", quellenvermerk: OSM_QUELLENVERMERK, bezug: "plz" };
+}
+
+async function abholorteFinden(env, anfrage, anschluss, reqId = "") {
+  if (env?.DHL_PRIVAT_API_KEY && standortsucheAktiv(env)) {
+    try {
+      const dhl = await abholorteSuchen(env, anfrage, { kontingent: () => dhlKontingent(env, anschluss) });
+      // Entfernung ab der eingegebenen Adresse, wenn eine Strasse mitkam.
+      return { ...dhl, quelle: "dhl", quellenvermerk: DHL_QUELLENVERMERK, bezug: anfrage.strasse ? "adresse" : "plz" };
+    } catch (err) {
+      if (!(err instanceof AbholortError) || !DHL_AUSFALL.has(err.code)) throw err;
+      console.warn(JSON.stringify({ level: "warn", event: "abholorte_dhl_ausfall", requestId: reqId, code: err.code }));
+      const osm = await osmFinden(env, anfrage.plz).catch(() => null);
+      if (osm) return osm;
+      throw err;
+    }
+  }
+  const osm = await osmFinden(env, anfrage.plz);
+  if (!osm) throw new AbholortError("ABHOLORTE_NICHT_EINGERICHTET", 503);
+  return osm;
 }
 
 // ------------------------------------------------------------------ Bestellung
@@ -263,7 +310,7 @@ export async function handleAbholorte(request, env, url, reqId = crypto.randomUU
       if (r && r.success === false) throw new AbholortError("RATE_LIMITED", 429);
     }
     const anfrage = anfrageAus(url);
-    const daten = await abholorteFinden(env, anfrage, anschluss);
+    const daten = await abholorteFinden(env, anfrage, anschluss, reqId);
     // luftbild: { land, quelle } fuer die amtlichen Luftbilder des Bundeslands
     // der gesuchten PLZ (karte.js) - oder false, dann nur die Strassenkarte.
     const luftbild = daten.orte.length ? luftbildFuer(landAusSchluessel(await bundeslandZurPlz(env, anfrage.plz))) : false;

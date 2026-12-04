@@ -410,11 +410,14 @@ test("Admin: Stand lesen und einen Schritt anstossen, nur mit Anmeldung", async 
 
 test("Kasse: Quellenvermerk und Hinweis in allen drei Sprachen, Eingabe von Hand bleibt", () => {
   const kasse = fs.readFileSync(new URL("../assets/kasse.js", import.meta.url), "utf8");
-  for (const schluessel of ["abholOsmVor", "abholOsmLink", "abholOsmHinweis", "abholManuell", "abholDhlFinder"]) {
+  for (const schluessel of ["abholOsmVor", "abholOsmLink", "abholOsmHinweis", "abholManuell", "abholDhlFinder", "abholDhlVermerk", "abholRund", "abholHeute", "abholHeuteZu"]) {
     assert.equal(kasse.match(new RegExp(`\\b${schluessel}: "`, "g"))?.length, 3, schluessel);
   }
   assert.match(kasse, /abholOsmLink: "© OpenStreetMap-Mitwirkende"/);
   assert.match(kasse, /abholOsmLink: "© OpenStreetMap contributors"/);
   assert.match(kasse, /aOsmLink\.href = "https:\/\/www\.openstreetmap\.org\/copyright"/);
-  assert.match(kasse, /abhol\.quelle = daten\.quelle === "osm" \? "osm" : ""/);
+  // Quelle "osm" oder "dhl" (DHL Location Finder, Freigabe 03.12.2026) - mit eigenem Quellenvermerk.
+  assert.match(kasse, /abhol\.quelle = daten\.quelle === "osm" \|\| daten\.quelle === "dhl" \? daten\.quelle : ""/);
+  assert.match(kasse, /abholDhlVermerk: "Standortdaten: DHL"/);
+  assert.match(kasse, /aDhlVermerk\.hidden = abhol\.quelle !== "dhl"/);
 });

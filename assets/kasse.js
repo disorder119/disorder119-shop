@@ -84,6 +84,7 @@
       abholPlzOrt: "PLZ der Packstation oder Filiale", abholDhlFinder: "Nummer nicht zur Hand? In der DHL-Standortsuche nachsehen ↗",
       abholOsmVor: "Abholorte:", abholOsmLink: "© OpenStreetMap-Mitwirkende",
       abholOsmHinweis: "(ODbL). Die Liste kann unvollständig sein – fehlt deine Packstation oder Filiale, gib die Nummer selbst ein. Entfernung ab der Mitte des PLZ-Gebiets.",
+      abholDhlVermerk: "Standortdaten: DHL", abholRund: "rund um die Uhr", abholHeute: "heute {z}", abholHeuteZu: "heute geschlossen",
       postnummer: "DHL-Postnummer", optional: "optional", postnummerHinweisP: "Pflicht an der Packstation: deine 6- bis 10-stellige Postnummer aus der DHL-App. Vor- und Nachname müssen zu deinem DHL-Konto passen.",
       postnummerHinweisF: "Pflicht auch an der Filiale: deine 6- bis 10-stellige Postnummer aus der DHL-App. Abholen kannst du mit Ausweis.", fehltPostnummer: "Bitte gib deine DHL-Postnummer an (6 bis 10 Ziffern).",
       postnummerUngueltig: "Die Postnummer hat 6 bis 10 Ziffern.", abholNurDhl: "An Packstation und Filiale liefert nur DHL. Bitte wähle DHL oder die Lieferung an deine Adresse.",
@@ -156,6 +157,7 @@
       abholPlzOrt: "Postcode of the Packstation or post office", abholDhlFinder: "Don’t know the number? Look it up in the DHL location finder ↗",
       abholOsmVor: "Pickup points:", abholOsmLink: "© OpenStreetMap contributors",
       abholOsmHinweis: "(ODbL). The list may be incomplete – if your Packstation or post office is missing, enter the number yourself. Distance from the centre of the postcode area.",
+      abholDhlVermerk: "Location data: DHL", abholRund: "open 24/7", abholHeute: "today {z}", abholHeuteZu: "closed today",
       optional: "optional", postnummerHinweisP: "Required for a Packstation: your 6 to 10 digit Postnummer from the DHL app. First and last name must match your DHL account.",
       postnummerHinweisF: "Required for a post office too: your 6 to 10 digit Postnummer from the DHL app. Bring your ID to collect.", fehltPostnummer: "Please enter your DHL Postnummer (6 to 10 digits).",
       postnummerUngueltig: "The Postnummer has 6 to 10 digits.", abholNurDhl: "Only DHL delivers to Packstations and post offices. Please choose DHL or delivery to your address.",
@@ -229,6 +231,7 @@
       abholPlzOrt: "Code postal de la Packstation ou du bureau de poste", abholDhlFinder: "Numéro inconnu ? Cherche-le dans la recherche de points DHL ↗",
       abholOsmVor: "Points de retrait :", abholOsmLink: "© les contributeurs d’OpenStreetMap",
       abholOsmHinweis: "(ODbL). La liste peut être incomplète – si ta Packstation ou ton bureau de poste manque, saisis le numéro toi-même. Distance depuis le centre du code postal.",
+      abholDhlVermerk: "Données de localisation : DHL", abholRund: "ouvert 24 h/24", abholHeute: "aujourd’hui {z}", abholHeuteZu: "fermé aujourd’hui",
       postnummerHinweisP: "Obligatoire pour une Packstation : ta Postnummer de 6 à 10 chiffres de l’app DHL. Prénom et nom doivent correspondre à ton compte DHL.",
       postnummerHinweisF: "Obligatoire aussi au bureau de poste : ta Postnummer de 6 à 10 chiffres de l’app DHL. Retrait avec une pièce d’identité.", fehltPostnummer: "Saisis ta Postnummer DHL (6 à 10 chiffres).",
       postnummerUngueltig: "La Postnummer compte 6 à 10 chiffres.", abholNurDhl: "Seul DHL livre en Packstation et en bureau de poste. Choisis DHL ou la livraison à ton adresse.",
@@ -886,7 +889,10 @@
   aOsm.appendChild(aOsmLink);
   aOsm.appendChild(document.createTextNode(" " + t("abholOsmHinweis")));
   aOsm.hidden = true;
-  [aSuche, aStatus, aDhlFinder, aWerkzeug, aKarteHinweis, aKarte, aManuell, aListe, aOsm, aPostFeld].forEach(function (e) { aPanel.appendChild(e); });
+  // Quellenvermerk, wenn die Liste aus dem DHL Location Finder kommt (Freigabe DHL 03.12.2026).
+  var aDhlVermerk = el("p", "kasse-hinweis kasse-abholort__klein kasse-abholort__dhlvermerk", t("abholDhlVermerk"));
+  aDhlVermerk.hidden = true;
+  [aSuche, aStatus, aDhlFinder, aWerkzeug, aKarteHinweis, aKarte, aManuell, aListe, aOsm, aDhlVermerk, aPostFeld].forEach(function (e) { aPanel.appendChild(e); });
 
   // Hinweis im Adressblock: Bei der Abholung reichen Name und E-Mail.
   var aAdressHinweis = el("p", "kasse-hinweis kasse-feld--breit kasse-abholhinweis", t("adresseAbhol"));
@@ -910,6 +916,22 @@
     aStatus.textContent = text;
     aStatus.classList.toggle("kasse-abholort__status--fehler", !!abhol.fehler && abhol.fehler !== "abholOhneSuche");
   }
+  // Oeffnungszeiten (nur aus dem DHL Location Finder): zeiten = 7 Zeilen Mo..So,
+  // "" = geschlossen; rund = Packstation rund um die Uhr. Heute in deutscher Zeit.
+  function heuteIndex() {
+    try {
+      var w = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", weekday: "short" }).format(new Date());
+      return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(w);
+    } catch (e) { return (new Date().getDay() + 6) % 7; }
+  }
+  function zeitText(o) {
+    if (o.rund === true) return t("abholRund");
+    if (!Array.isArray(o.zeiten) || o.zeiten.length !== 7) return "";
+    var i = heuteIndex();
+    if (i < 0) return "";
+    var z = String(o.zeiten[i] || "");
+    return z ? tf("abholHeute", { z: z }) : t("abholHeuteZu");
+  }
   function listeZeichnen() {
     aListe.textContent = "";
     var orte = abhol.orte || [];
@@ -931,6 +953,8 @@
       text.appendChild(el("span", "kasse-ort__name", o.name));
       var adresse = [o.strasse, [o.plz, o.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
       text.appendChild(el("small", "", [o.geschaeft, ortTyp(o), adresse].filter(Boolean).join(" · ")));
+      var zeit = zeitText(o);
+      if (zeit) text.appendChild(el("small", "kasse-ort__zeit", zeit));
       label.appendChild(radio);
       label.appendChild(el("span", "kasse-ort__nr" + (o.typ === "packstation" ? "" : " kasse-ort__nr--filiale"), e.nr));
       label.appendChild(text);
@@ -1095,6 +1119,7 @@
     postZeichnen();
     sperrZeichnen();
     aOsm.hidden = abhol.quelle !== "osm";
+    aDhlVermerk.hidden = abhol.quelle !== "dhl";
   }
 
   function ortWaehlen(o, vonKarte) {
@@ -1168,7 +1193,7 @@
         abhol.orte = Array.isArray(daten.orte) ? daten.orte : [];
         // { land, quelle } - amtliche Luftbilder des Bundeslands der PLZ, sonst nur Strassenkarte.
         abhol.luftbild = WORKER && daten.luftbild && /^[A-Z]{2}$/.test(daten.luftbild.land) && daten.luftbild.quelle ? daten.luftbild : null;
-        abhol.quelle = daten.quelle === "osm" ? "osm" : "";
+        abhol.quelle = daten.quelle === "osm" || daten.quelle === "dhl" ? daten.quelle : "";
         abholZeichnen();
       }, function (e) {
         if (nr !== abholAnfrage) return;
