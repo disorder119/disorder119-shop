@@ -31,7 +31,8 @@ def available(category: str) -> list[dict]:
     damit ein Verkauf (z. B. die einzigen Pumps) den Browser-Test nicht bricht."""
     data = json.loads(ITEMS.read_text(encoding="utf-8"))
     items = data if isinstance(data, list) else data.get("items", [])
-    return [i for i in items if i.get("public_status") == "AVAILABLE" and i.get("taxonomy_category") == category]
+    return [i for i in items if i.get("public_status") == "AVAILABLE" and i.get("taxonomy_category") == category
+            and (i.get("price") or 0) > 0 and i.get("gallery")]
 
 
 def assert_active_mode(driver, mode: str) -> None:
@@ -197,12 +198,12 @@ def test_baukasten(driver) -> None:
     if driver.execute_script("return JSON.parse(localStorage.getItem('disorder119_outfit')).bottom || null"):
         fail("Baukasten: Unterteil bleibt zusammen mit einem Kleid gespeichert")
 
-    driver.execute_script("localStorage.setItem('disorder119_outfit', JSON.stringify({top: 9515, bottom: 9642}))")
+    driver.execute_script("localStorage.setItem('disorder119_outfit', JSON.stringify({top: 9515, bottom: arguments[0]}))", bottom["id"])
     driver.refresh()
     wait(driver, lambda d: len(d.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")) == 5, "Baukasten mit Mesh-Top")
     if "outfit-slot--locked" in driver.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")[2].get_attribute("class"):
         fail("Baukasten: Mesh-Top wird faelschlich als Kleid behandelt")
-    if "Y-3 Sport Uniform Cargohose" not in driver.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")[2].text:
+    if bottom["title"] not in driver.find_elements(By.CSS_SELECTOR, "#outfitStack .outfit-slot")[2].text:
         fail("Baukasten: Unterteil zum Mesh-Top fehlt")
 
     if urlparse(driver.current_url).path != "/baukasten/":
