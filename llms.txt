@@ -18,7 +18,7 @@
 - Artikelnummer = Pfad: https://disorder119.com/artikel/<nummer>/ (Englisch /en/artikel/<nummer>/, Französisch /fr/artikel/<nummer>/).
 - Impressum und Rechtstexte sind für Menschen auf der Seite erreichbar und werden bewusst nicht indexiert.
 
-## Verfügbare Teile (195)
+## Verfügbare Teile (194)
 - [A.F. Vandevorst Cardigan mit Muster Damen](https://disorder119.com/artikel/191/): 190 € · Größe S · Grau
 - [A.F. Vandevorst Bluse Damen Blau](https://disorder119.com/artikel/192/): 175 € · Größe 42 · Blau
 - [Adidas Originals Sample-Parka Unisex Schwarz](https://disorder119.com/artikel/108/): 280 € · Größe M · Schwarz
@@ -143,7 +143,6 @@
 - [Prada Melierter Cardigan Damen](https://disorder119.com/artikel/76/): 160 € · Größe M / IT 44 · Schwarz, Bunt
 - [Prada Zip-Hoodie Damen Schwarz](https://disorder119.com/artikel/77/): 160 € · Größe M · Schwarz
 - [Prada Sport T-Shirt Herren Schwarz](https://disorder119.com/artikel/183/): 155 € · Größe XL · Schwarz
-- [Prada Schal Dunkelgrün](https://disorder119.com/artikel/79/): 150 € · Größe One Size · Dunkelgrün, Khaki
 - [Prada Langarm-Poloshirt mit Felloptik-Kragen Damen Grau](https://disorder119.com/artikel/82/): 150 € · Größe L · Grau
 - [Prada Luna Rossa Sweatjacke Herren Schwarz](https://disorder119.com/artikel/118/): 145 € · Größe XL · Schwarz
 - [Prada Sport Half-Zip-Poloshirt Herren](https://disorder119.com/artikel/194/): 140 € · Größe S
@@ -302,4 +301,4 @@
 - [Yohji Yamamoto Accessoires – Second Hand & Vintage](https://disorder119.com/marke/yohji-yamamoto/accessoires/)
 - [Giorgio Brato Jacken – Second Hand & Vintage](https://disorder119.com/marke/giorgio-brato/jacken/)
 
-Weitere 90 Teile im Archiv sind verkauft und bleiben als Referenz sichtbar.
+Weitere 91 Teile im Archiv sind verkauft und bleiben als Referenz sichtbar.
