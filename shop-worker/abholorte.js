@@ -188,10 +188,25 @@ export async function abholorteSuchen(env, { plz, strasse }, { kontingent = null
   try {
     if (typeof kontingent === "function" && !(await kontingent())) return { orte };
     const weit = await finderAbfrage(env, plz, strasse, RADIUS_WEIT);
-    return weit.length > orte.length ? { orte: weit, umkreis: "weit" } : { orte };
+    // Beide Listen zusammenfuehren: die 15-km-Antwort laesst nahe Orte der
+    // 5-km-Antwort teils weg (gesehen bei 79868 Feldberg, Packstation 101).
+    const alle = ortlistenVereinen(orte, weit);
+    return alle.length > orte.length ? { orte: alle, umkreis: "weit" } : { orte };
   } catch {
     return { orte };
   }
+}
+
+export function ortlistenVereinen(nah, weit) {
+  const gesehen = new Set();
+  const out = [];
+  for (const ort of [...nah, ...weit]) {
+    const schluessel = `${ort.typ}-${ort.nummer}-${ort.plz}`;
+    if (gesehen.has(schluessel)) continue;
+    gesehen.add(schluessel);
+    out.push(ort);
+  }
+  return out.sort((a, b) => (a.entfernungM ?? 1e9) - (b.entfernungM ?? 1e9)).slice(0, MAX_ORTE);
 }
 
 export const RADIUS_NAH = 5000;

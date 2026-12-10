@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { abholadresse, abholorteAus, handleAbholorte, oeffnungszeitenAus, zustellungAus } from "./abholorte.js";
+import { abholadresse, abholorteAus, handleAbholorte, oeffnungszeitenAus, ortlistenVereinen, zustellungAus } from "./abholorte.js";
 import { adresseCacheLeeren } from "./adresse.js";
 import { festeOptionen, oeffentlicheOptionen, versandCacheLeeren, versandkostenfreiAnwenden, versandOptionen, versandQuelle } from "./versand.js";
 import { VERSAND, preiseZum, versandKonfigurationPruefen } from "./versand-config.js";
@@ -292,6 +292,8 @@ test("Standortsuche: unter 3 Treffern einmal im 15-km-Umkreis nachfragen", async
     assert.equal(land.status, 200);
     assert.equal(land.daten.orte.length, 3);
     assert.equal(land.daten.quelle, "dhl");
+    // Fehlt ein naher Ort in der 15-km-Antwort, bleibt er trotzdem drin.
+    assert.deepEqual(ortlistenVereinen([{ typ: "packstation", nummer: "101", plz: "79868", entfernungM: 2000 }], [{ typ: "filiale", nummer: "636", plz: "79856", entfernungM: 5400 }, { typ: "packstation", nummer: "101", plz: "79868", entfernungM: 2100 }]).map(o => [o.nummer, o.entfernungM]), [["101", 2000], ["636", 5400]]);
     assert.deepEqual(radien, ["5000", "15000"]);
     // Faellt die zweite Abfrage aus, bleibt der eine Treffer - kein Fehler, kein OSM.
     radien.length = 0;
