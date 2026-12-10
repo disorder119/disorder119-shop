@@ -180,7 +180,26 @@ async function sha256Hex(text) {
 export async function abholorteSuchen(env, { plz, strasse }, { kontingent = null } = {}) {
   if (!env?.DHL_PRIVAT_API_KEY || !standortsucheAktiv(env)) throw new AbholortError("ABHOLORTE_NICHT_EINGERICHTET", 503);
   if (typeof kontingent === "function" && !(await kontingent())) throw new AbholortError("DHL_LIMIT", 503);
-  const query = new URLSearchParams({ countryCode: "DE", postalCode: plz, limit: "50", radius: "5000" });
+  const orte = await finderAbfrage(env, plz, strasse, RADIUS_NAH);
+  if (orte.length >= MIN_TREFFER) return { orte };
+  // Auf dem Land liegen im 5-km-Kreis oft nur 1-2 Orte: einmal im weiteren
+  // Umkreis nachfragen. Zaehlt ebenfalls gegen das Kontingent; schlaegt die
+  // zweite Abfrage fehl, bleibt es bei den Treffern der ersten.
+  try {
+    if (typeof kontingent === "function" && !(await kontingent())) return { orte };
+    const weit = await finderAbfrage(env, plz, strasse, RADIUS_WEIT);
+    return weit.length > orte.length ? { orte: weit, umkreis: "weit" } : { orte };
+  } catch {
+    return { orte };
+  }
+}
+
+export const RADIUS_NAH = 5000;
+export const RADIUS_WEIT = 15000;
+export const MIN_TREFFER = 3;
+
+async function finderAbfrage(env, plz, strasse, radius) {
+  const query = new URLSearchParams({ countryCode: "DE", postalCode: plz, limit: "50", radius: String(radius) });
   if (strasse) query.set("streetAddress", strasse);
   let res;
   try {
@@ -191,9 +210,9 @@ export async function abholorteSuchen(env, { plz, strasse }, { kontingent = null
   if (res.status === 401 || res.status === 403) throw new AbholortError("DHL_ZUGANG_ABGELEHNT", 502);
   if (res.status === 429) throw new AbholortError("DHL_LIMIT", 503);
   // DHL meldet "keine Treffer" als 404.
-  if (res.status === 404) return { orte: [] };
+  if (res.status === 404) return [];
   if (!res.ok) throw new AbholortError("DHL_FEHLER", 502);
-  return { orte: abholorteAus(await res.json().catch(() => ({}))) };
+  return abholorteAus(await res.json().catch(() => ({})));
 }
 
 // Welche Quelle antwortet: DHL nur mit Freigabe (DHL_STANDORTSUCHE = "an";

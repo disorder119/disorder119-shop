@@ -263,3 +263,44 @@ test("Standortsuche: faellt DHL aus, springt OpenStreetMap ein; ohne OSM bleibt 
     globalThis.fetch = original;
   }
 });
+
+test("Standortsuche: unter 3 Treffern einmal im 15-km-Umkreis nachfragen", async () => {
+  adresseCacheLeeren();
+  const original = globalThis.fetch;
+  const radien = [];
+  let weitStatus = 200;
+  const eins = { locations: [DHL_ANTWORT.locations[0]] };
+  globalThis.fetch = async url => {
+    if (!String(url).includes("location-finder")) return Response.json([]);
+    const radius = new URL(String(url)).searchParams.get("radius");
+    radien.push(radius);
+    if (radius === "5000") return String(url).includes("postalCode=10115") ? Response.json(DHL_ANTWORT) : Response.json(eins);
+    return weitStatus === 200 ? Response.json(DHL_ANTWORT) : new Response("{}", { status: weitStatus });
+  };
+  const abfrage = async (plz, env = {}) => {
+    const req = new Request(`https://api.disorder119.com/versand/abholorte?plz=${plz}`, { headers: { Origin: SHOP } });
+    const res = await handleAbholorte(req, { OPENPLZ_LADEN: async () => [], DHL_PRIVAT_API_KEY: "dhl-test", DHL_STANDORTSUCHE: "an", ...env }, new URL(req.url), "req", SHOP);
+    return { status: res.status, daten: await res.json() };
+  };
+  try {
+    // Stadt: genug Treffer im 5-km-Kreis, nur eine Abfrage.
+    assert.equal((await abfrage("10115")).daten.orte.length, 3);
+    assert.deepEqual(radien, ["5000"]);
+    // Land: 1 Treffer -> zweite Abfrage mit 15 km.
+    radien.length = 0;
+    const land = await abfrage("79868");
+    assert.equal(land.status, 200);
+    assert.equal(land.daten.orte.length, 3);
+    assert.equal(land.daten.quelle, "dhl");
+    assert.deepEqual(radien, ["5000", "15000"]);
+    // Faellt die zweite Abfrage aus, bleibt der eine Treffer - kein Fehler, kein OSM.
+    radien.length = 0;
+    weitStatus = 429;
+    const halb = await abfrage("79868");
+    assert.equal(halb.status, 200);
+    assert.equal(halb.daten.quelle, "dhl");
+    assert.equal(halb.daten.orte.length, 1);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
