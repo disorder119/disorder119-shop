@@ -69,13 +69,14 @@ async function liste(env, sql, ...args) {
 export async function wochenDaten(env, now = Date.now()) {
   const bis = iso(now), von = iso(now - WOCHE), vorher = iso(now - 2 * WOCHE);
   const d = { von: now - WOCHE, bis: now };
-  const sitz = "FROM besucher_sitzungen WHERE beginn>=? AND beginn<? AND verdacht<2";
+  // "kein-mensch" (Einzelaufruf ohne menschliches Verhalten, seit 10.12.2026) zaehlt nicht als Besuch.
+  const sitz = "FROM besucher_sitzungen WHERE beginn>=? AND beginn<? AND verdacht<2 AND COALESCE(meldung_grund,'')<>'kein-mensch'";
   d.besuche = await zahl(env, `SELECT COUNT(*) AS n ${sitz}`, von, bis);
   d.besucheVorwoche = await zahl(env, `SELECT COUNT(*) AS n ${sitz}`, vorher, von);
   d.einwilligung = await zahl(env, `SELECT COUNT(*) AS n ${sitz} AND einwilligung=1`, von, bis);
   d.wiederkehrer = await zahl(env, `SELECT COUNT(*) AS n ${sitz} AND besuch_nr>1`, von, bis);
-  d.automatisiert = await zahl(env, "SELECT COUNT(*) AS n FROM besucher_sitzungen WHERE beginn>=? AND beginn<? AND verdacht>=2", von, bis);
-  const menschen = `SELECT DISTINCT besucher FROM besucher_sitzungen WHERE beginn>=? AND beginn<? AND verdacht<2`;
+  d.automatisiert = await zahl(env, "SELECT COUNT(*) AS n FROM besucher_sitzungen WHERE beginn>=? AND beginn<? AND (verdacht>=2 OR meldung_grund='kein-mensch')", von, bis);
+  const menschen = `SELECT DISTINCT besucher FROM besucher_sitzungen WHERE beginn>=? AND beginn<? AND verdacht<2 AND COALESCE(meldung_grund,'')<>'kein-mensch'`;
   d.laender = await liste(env, `SELECT land, COUNT(DISTINCT besucher) AS n FROM besucher_ereignisse
     WHERE zeit>=? AND zeit<? AND land IS NOT NULL AND land<>'' AND besucher IN (${menschen}) GROUP BY land ORDER BY n DESC, land LIMIT 5`, von, bis, von, bis);
   d.quellen = await liste(env, `SELECT quelle, COUNT(DISTINCT besucher) AS n FROM besucher_ereignisse

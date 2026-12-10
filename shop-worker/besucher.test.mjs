@@ -446,8 +446,10 @@ test("Seitenaufruf vom Server: ohne Einwilligung, ohne Stadt und IP, Telegram mi
 
     // Offener Shop: kein Sperrhinweis.
     db.raw.prepare("UPDATE site_settings SET value=? WHERE key='site_lock'").run(JSON.stringify({ locked: false, version: 4 }));
+    // Seit 10.12.2026 nur mit menschlichem Verhalten (zwei Seiten, >= 10 s) gemeldet.
     await zaehlen(env, aufrufVon("/", { ip: "198.51.100.9" }), T0 + 120_000);
-    await sitzungenMelden(env, T0 + 120_000 + 10 * 60_000);
+    await zaehlen(env, aufrufVon("/faq/", { ip: "198.51.100.9" }), T0 + 150_000);
+    await sitzungenMelden(env, T0 + 150_000 + 10 * 60_000);
     assert.equal(n.telegram.length, 2);
     assert.doesNotMatch(n.telegram[1], /gesperrt/);
   } finally {
@@ -799,7 +801,8 @@ test("Produktseiten nach Artikelnummer landen beim selben Artikel wie das Overla
   try {
     const env = envMit(db);
     await zaehlen(env, aufrufVon("/artikel/42/", { sl: "en-GB", us: "Instagram", uc: "herbst-drop" }));
-    const row = db.raw.prepare("SELECT artikel_id, titel, browser_sprache, kampagne, system FROM besucher_ereignisse").get();
+    const row = db.raw.prepare("SELECT artikel_id, titel, browser_sprache, kampagne, system FROM besucher_ereignisse ORDER BY id").get();
+    await zaehlen(env, aufrufVon("/", { sl: "en-GB" }), T0 + 30_000);
     assert.deepEqual({ ...row }, { artikel_id: "6042", titel: "Prada – Nylonjacke", browser_sprache: "en", kampagne: "instagram/herbst-drop", system: "iOS 18" });
     await sitzungenMelden(env, T0 + 11 * MIN);
     assert.match(n.telegram[0], /🗣 Seite Deutsch · Browser Englisch/);
@@ -879,20 +882,29 @@ test("Automatisierte Aufrufe (Hoster, Maschinentempo, Linux-Crawler) bekommen ke
     await zaehlen(env, aufrufVon("/konto/", { ua: CHROME_WIN, ip: "198.51.100.11", land: "US", asn: 7922, netz: "Comcast" }), T0 + 5900);
     // 3) Linux-Desktop aus den USA, eine Seite, keine Herkunft: 1 + 1 Punkte.
     await zaehlen(env, aufrufVon("/fr/faq/", { ua: CHROME_LINUX, ip: "198.51.100.12", land: "US", asn: 7922, netz: "Comcast" }), T0 + 9000);
-    // 4) Echter Besucher: iPhone aus Deutschland, eine Seite, Telekom.
+    // 4) Echter Besucher: iPhone aus Deutschland, Telekom, zwei Seiten in 40 s.
     await zaehlen(env, aufrufVon("/artikel/6042/", { ip: "198.51.100.13", land: "DE", asn: 3320, netz: "Deutsche Telekom AG" }), T0 + 12_000);
+    await zaehlen(env, aufrufVon("/", { ip: "198.51.100.13", land: "DE", asn: 3320, netz: "Deutsche Telekom AG" }), T0 + 52_000);
     // 5) Instagram-In-App-Browser aus den USA: Mensch, auch mit nur einer Seite ohne Herkunft.
     await zaehlen(env, aufrufVon("/", { ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0", ip: "198.51.100.14", land: "US", asn: 7922, netz: "Comcast" }), T0 + 15_000);
+    // 6) Seit 10.12.2026: ein einziger Aufruf ohne Einwilligung (Crawler ueber
+    //    Privat-Anschluesse, Windows-Chrome, englisch) -> keine Nachricht, "kein-mensch".
+    await zaehlen(env, aufrufVon("/fr/kasse/", { ua: CHROME_WIN, ip: "198.51.100.15", land: "BR", asn: 28573, netz: "Claro" }), T0 + 20_000);
+    //    Auch aus Deutschland: eine Seite allein zeigt kein menschliches Verhalten.
+    await zaehlen(env, aufrufVon("/artikel/6042/", { ip: "198.51.100.16", land: "DE", asn: 3320, netz: "Deutsche Telekom AG" }), T0 + 21_000);
 
-    const ergebnis = await sitzungenMelden(env, T0 + 15_000 + 11 * 60_000);
-    assert.deepEqual(ergebnis, { gesendet: 2, uebersprungen: 3 });
+    const ergebnis = await sitzungenMelden(env, T0 + 52_000 + 11 * 60_000);
+    assert.deepEqual(ergebnis, { gesendet: 2, uebersprungen: 5 });
     assert.equal(n.telegram.length, 2);
-    assert.match(n.telegram[0], /iPhone · Deutschland · Nr\./);
-    assert.match(n.telegram[0], /#42 Prada – Nylonjacke/);
-    assert.ok(!/automatisiert/.test(n.telegram[0]));
-    assert.match(n.telegram[1], /Instagram-App/);
+    // Reihenfolge nach Faelligkeit: der Instagram-Besuch endet frueher.
+    const de = n.telegram.find(t => /iPhone · Deutschland · Nr\./.test(t));
+    assert.ok(de, "deutscher Besucher mit zwei Seiten gemeldet");
+    assert.match(de, /#42 Prada – Nylonjacke/);
+    assert.ok(!/automatisiert/.test(de));
+    assert.ok(n.telegram.some(t => /Instagram-App/.test(t)));
     const laeufe = db.raw.prepare("SELECT gemeldet, meldung_grund, verdacht FROM besucher_sitzungen ORDER BY id").all();
-    assert.deepEqual(laeufe.map(l => [l.gemeldet, l.meldung_grund]), [[2, "bot"], [2, "bot"], [2, "bot"], [1, null], [1, null]]);
+    assert.deepEqual(laeufe.map(l => [l.gemeldet, l.meldung_grund]),
+      [[2, "bot"], [2, "bot"], [2, "bot"], [1, null], [1, null], [2, "kein-mensch"], [2, "kein-mensch"]]);
     assert.ok(laeufe[0].verdacht >= 2 && laeufe[1].verdacht >= 2 && laeufe[2].verdacht >= 2);
     assert.equal(laeufe[3].verdacht, 0);
     assert.equal(laeufe[4].verdacht, 0);
@@ -930,4 +942,35 @@ test("Simulationen zaehlen nicht als Besuch (Inhaber 06.11.2026: nur echte Kunde
   assert.equal(chromiumHinweis('"Chromium";v="141", "Google Chrome";v="141", "Not?A_Brand";v="24"'), true);
   assert.equal(chromiumHinweis(""), false);
   assert.equal(chromiumHinweis(null), false);
+});
+
+
+test("Menschliches Verhalten: Einwilligung, In-App, Passwort oder zwei Seiten ueber 10 s", async () => {
+  const { menschlichesVerhalten } = await import("./besucher-zusammenfassung.js");
+  const seite = (ms, typ = "seite") => ({ typ, zeit: new Date(T0 + ms).toISOString() });
+  const sitzung = (schritte, extra = {}) => ({ schritte, start: new Date(T0).toISOString(), ende: new Date(T0 + Math.max(0, ...schritte.map(x => Date.parse(x.zeit) - T0))).toISOString(), ...extra });
+  assert.equal(menschlichesVerhalten(sitzung([seite(0)]), {}), false, "ein Aufruf");
+  assert.equal(menschlichesVerhalten(sitzung([seite(0), seite(4000)]), {}), false, "zwei Seiten in 4 s");
+  assert.equal(menschlichesVerhalten(sitzung([seite(0), seite(15_000, "artikel")]), {}), true, "zwei Seiten in 15 s");
+  assert.equal(menschlichesVerhalten(sitzung([seite(0)]), { einwilligung: 1 }), true, "Einwilligung");
+  assert.equal(menschlichesVerhalten(sitzung([seite(0)], { browser: "Instagram-App" }), {}), true, "In-App-Browser");
+  assert.equal(menschlichesVerhalten(sitzung([seite(0)]), { entsperrt: 1 }), true, "Passwort eingegeben");
+});
+
+test("Sicherheits-Tagesbericht: Zahlen, Arten, Herkunft und gefilterte Bots in einer Nachricht", async () => {
+  const { tagesberichtText, tagesberichtFaellig } = await import("./sicherheit-tagesbericht.js");
+  const text = tagesberichtText({
+    von: Date.parse("2026-12-09T07:00:00Z"), bis: Date.parse("2026-12-10T07:00:00Z"),
+    anfragen: 1234, arten: [{ grund: "xss", n: 12 }, { grund: "scanner-pfad", n: 20 }], sperren: 37, wiederholer: 3,
+    laender: [{ land: "US", n: 10 }, { land: "NL", n: 8 }], kampagnen: 2, dringend: 0, menschen: 5, automatisch: 430,
+  });
+  assert.match(text, /^🛡 TAGESBERICHT SICHERHEIT · 09\.12\., 08:00 – 10\.12\., 08:00/);
+  assert.match(text, /✅ Alles abgewehrt – nichts zu tun/);
+  assert.match(text, /1\.234 Anfragen abgewiesen/);
+  assert.match(text, /Skript-Einschleusung \(XSS\) 12/);
+  assert.match(text, /37 \(davon 3 Wiederholungstäter\)/);
+  assert.match(text, /5 echte Menschen gemeldet · 430 automatische Aufrufe/);
+  assert.match(tagesberichtText({ von: 0, bis: 0, anfragen: 1, dringend: 2 }), /⚠️ 2 dringende Fälle/);
+  assert.equal(tagesberichtFaellig(Date.parse("2026-12-10T07:05:00Z")), "2026-12-10", "08:05 Berlin");
+  assert.equal(tagesberichtFaellig(Date.parse("2026-12-10T09:05:00Z")), null, "10:05 Berlin");
 });

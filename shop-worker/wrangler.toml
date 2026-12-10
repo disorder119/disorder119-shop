@@ -40,7 +40,7 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 # Waechter-Telegram (waechter.js): "hart" = nur harte Angriffe (Angriffs-Programm,
 # SQL-Injection, XSS, Path-Traversal, Log4Shell). Scanner, Fluten und Wellen sperren
 # still (Admin-App -> Besucher -> Sicherheit). Leer = Standard, "alles" = jede Sperre.
-WAECHTER_TELEGRAM = "hart"
+WAECHTER_TELEGRAM = "dringend"
 # DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
 # freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
 DHL_STANDORTSUCHE = "an"
@@ -142,7 +142,7 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 # Waechter-Telegram (waechter.js): "hart" = nur harte Angriffe (Angriffs-Programm,
 # SQL-Injection, XSS, Path-Traversal, Log4Shell). Scanner, Fluten und Wellen sperren
 # still (Admin-App -> Besucher -> Sicherheit). Leer = Standard, "alles" = jede Sperre.
-WAECHTER_TELEGRAM = "hart"
+WAECHTER_TELEGRAM = "dringend"
 # DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
 # freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
 DHL_STANDORTSUCHE = "an"
