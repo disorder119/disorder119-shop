@@ -49,6 +49,7 @@ import { zahlungsMeldungenNachholen } from "./zahlung.js";
 import { SEITENAUFRUF_PFAD, besucherAufraeumen, entsperrtMelden, handleBesucher, istBesucherRoute } from "./besucher.js";
 import { sitzungenMelden } from "./besucher-zusammenfassung.js";
 import { wochenberichtSenden } from "./wochenbericht.js";
+import { tagesberichtSenden } from "./sicherheit-tagesbericht.js";
 import { geoGesperrt, geoSperrAntwort } from "./geo-sperre.js";
 import {
   handleWaechterAdmin,
@@ -689,6 +690,8 @@ const worker = {
     await runBackground(ctx, waechterPflegen(env, scheduledTime), "waechter_maintenance_failed", reqId);
     // Montags 08:00 Berlin: Wochenbericht (Besuche, Herkunft, Teile, Umsatz, Waechter).
     await runBackground(ctx, wochenberichtSenden(env, scheduledTime), "weekly_report_failed", reqId);
+    // Taeglich 08:00 Berlin: Sicherheits-Tagesbericht (abgewehrte Angriffe, still gefilterte Bots).
+    await runBackground(ctx, tagesberichtSenden(env, scheduledTime), "security_daily_report_failed", reqId);
     // Telegram-Meldungen, die beim ersten Versuch nicht ankamen (Zahlungen) bzw.
     // gedrosselt gesammelt wurden (Postfach), nachholen.
     await runBackground(ctx, zahlungsMeldungenNachholen(env, reqId, new Date(scheduledTime)), "payment_notice_retry_failed", reqId);

@@ -87,6 +87,15 @@ const AUS = ["aus", "false", "0", "off", "nein"];
 // Sperre sofort gebuendelt. Scanner, Fluten, Wellen und Kampagnen aus
 // Scanner-Pfaden sperren weiter, bleiben aber still (Admin-App -> Sicherheit).
 const KRITISCHE_GRUENDE = Object.freeze(["zu-viele-anfragen", "codes-durchprobiert", "kasse-fehlschlaege"]);
+// WAECHTER_TELEGRAM=dringend (10.12.2026, Inhaber: "nur bei dringenden Sachen,
+// die wirklich gefaehrlich sind, sofort - den Rest im Tagesbericht"): sofort
+// nur, wenn etwas Echtes auf dem Spiel steht - Codes/Gutscheine durchprobiert,
+// viele fehlgeschlagene Zahlungen (Kartentests), Anfrage-Flut, oder ein
+// Grossangriff (ab WELLE_DRINGEND Sperren in 15 Minuten). Abgewehrte XSS-,
+// SQL-, Scanner- und Path-Traversal-Versuche bleiben still und stehen im
+// Tagesbericht (sicherheit-tagesbericht.js).
+export const DRINGENDE_GRUENDE = Object.freeze(["codes-durchprobiert", "kasse-fehlschlaege", "zu-viele-anfragen"]);
+const WELLE_DRINGEND = 25;
 const KRITISCH_VERSUCHE = 10;
 const WELLE_MIN = 5;
 const WELLE_FENSTER = 15 * MINUTE;
@@ -94,6 +103,7 @@ const WELLE_FENSTER = 15 * MINUTE;
 export function telegramModus(env) {
   const wert = String(env?.WAECHTER_TELEGRAM ?? "").trim().toLowerCase();
   if (wert === "alles") return "alles";
+  if (["dringend", "notfall", "nur-dringend"].includes(wert)) return "dringend";
   if (["hart", "nur-hart", "angriffe"].includes(wert)) return "hart";
   return "standard";
 }
@@ -103,8 +113,13 @@ function telegramAlles(env) {
 }
 
 // Darf diese Sperre/Kampagne im aktuellen Modus per Telegram gemeldet werden?
-function meldbar(env, grund) {
-  return telegramModus(env) !== "hart" || HARTE_GRUENDE.includes(grund);
+// Im Modus "dringend" sind Sperren nur dann zum Melden vorgemerkt (sammeln=1),
+// wenn sperren() sie als dringend eingestuft hat (Grund oder Grossangriff);
+// Kampagnen (verteilt, aber abgewehrt) nur mit dringendem Grund.
+function meldbar(env, grund, { kampagne = false } = {}) {
+  const modus = telegramModus(env);
+  if (modus === "dringend") return !kampagne || DRINGENDE_GRUENDE.includes(grund);
+  return modus !== "hart" || HARTE_GRUENDE.includes(grund);
 }
 
 export function sperreKritisch({ grund, hart = false, wiederholt = false, kampagne = null, versuche = 1 } = {}) {
@@ -301,7 +316,7 @@ export async function waechterVorfall(env, ctx, vorfall, now = Date.now()) {
       // Hartnaeckig: ab KRITISCH_VERSUCHE Treffern wird eine bisher stille
       // Angriffs-Sperre doch gemeldet (eine Schreibung, dann sammeln=1).
       const gesamt = Number(laufend.versuche || 0) + (offeneVersuche.get(hash)?.n || 0);
-      if (hart && Number(laufend.sammeln) !== 1 && !laufend.gemeldet_zeit && gesamt >= KRITISCH_VERSUCHE) {
+      if (hart && telegramModus(env) !== "dringend" && Number(laufend.sammeln) !== 1 && !laufend.gemeldet_zeit && gesamt >= KRITISCH_VERSUCHE) {
         await env.DB.prepare("UPDATE waechter_sperren SET sammeln=1, sammeln_seit=? WHERE id=? AND sammeln=0").bind(zeit, laufend.id).run().catch(() => {});
         const wecker = weckerStellen(env, ctx, now + BUENDEL_WARTEN).catch(() => false);
         if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(wecker);
@@ -361,9 +376,12 @@ async function sperren(env, ctx, s) {
     .bind(hash, iso(now - TAG)).first())?.n || 1);
   // sammeln=1 heisst: in die naechste Telegram-Meldung. Eine noch nicht
   // gemeldete Sperre (sammeln=1) bleibt beim Verlaengern gemeldet.
-  let melden = telegramModus(env) === "hart"
-    ? HARTE_GRUENDE.includes(s.grund)
-    : telegramAlles(env) || sperreKritisch({ grund: s.grund, hart: s.hart, wiederholt, kampagne: s.kampagne, versuche });
+  const modus = telegramModus(env);
+  let melden = modus === "dringend"
+    ? DRINGENDE_GRUENDE.includes(s.grund)
+    : modus === "hart"
+      ? HARTE_GRUENDE.includes(s.grund)
+      : telegramAlles(env) || sperreKritisch({ grund: s.grund, hart: s.hart, wiederholt, kampagne: s.kampagne, versuche });
   await env.DB.prepare(`INSERT INTO waechter_sperren (anschluss, seit, bis, zuletzt, land, ua_kurz, grund, beispiel, versuche,
       sammeln, sammeln_seit, anzahl, selbst, asn, netz, kampagne, nr)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
@@ -380,10 +398,10 @@ async function sperren(env, ctx, s) {
   // Welle: ab WELLE_MIN Sperren in 15 Minuten werden alle noch stillen
   // Sperren dieser Welle gemeldet - viele Angreifer auf einmal sind
   // auffaellig, auch wenn jeder einzelne nur eine Probe war.
-  if (!melden && telegramModus(env) !== "hart") {
+  if (!melden && modus !== "hart") {
     const welle = await env.DB.prepare("SELECT COUNT(*) AS n FROM waechter_sperren WHERE seit>=? AND aufgehoben IS NULL")
       .bind(iso(now - WELLE_FENSTER)).first().catch(() => null);
-    if (Number(welle?.n || 0) >= WELLE_MIN) {
+    if (Number(welle?.n || 0) >= (modus === "dringend" ? WELLE_DRINGEND : WELLE_MIN)) {
       await env.DB.prepare("UPDATE waechter_sperren SET sammeln=1, sammeln_seit=COALESCE(sammeln_seit, ?) WHERE seit>=? AND aufgehoben IS NULL AND gemeldet_zeit IS NULL AND sammeln=0")
         .bind(zeit, iso(now - WELLE_FENSTER)).run().catch(() => {});
       melden = true;
@@ -516,18 +534,19 @@ export async function waechterBuendeln(env, now = Date.now()) {
     const zeit = iso(now);
     // Modus "hart": nicht meldbares (Scanner, Fluten ...) still als erledigt markieren.
     const sperrenMelden = sperren.filter(s => meldbar(env, s.grund));
-    const kampagnenMelden = kampagnen.filter(k => meldbar(env, k.grund));
+    const kampagnenMelden = kampagnen.filter(k => meldbar(env, k.grund, { kampagne: true }));
     const still = sperren.filter(s => !meldbar(env, s.grund)).map(s => s.id);
     for (let i = 0; i < still.length; i += 50) {
       const teil = still.slice(i, i + 50);
       await env.DB.prepare(`UPDATE waechter_sperren SET sammeln=0, gemeldet_zeit=? WHERE id IN (${teil.map(() => "?").join(",")})`)
         .bind(zeit, ...teil).run();
     }
-    for (const k of kampagnen.filter(k => !meldbar(env, k.grund) && !k.gemeldet_zeit)) {
+    for (const k of kampagnen.filter(k => !meldbar(env, k.grund, { kampagne: true }) && !k.gemeldet_zeit)) {
       await env.DB.prepare("UPDATE waechter_kampagnen SET gemeldet_zeit=?, gemeldet_anschluesse=anschluesse WHERE id=?").bind(zeit, k.id).run();
     }
     if (!sperrenMelden.length && !kampagnenMelden.some(k => !k.gemeldet_zeit)) return { gesendet: 0, still: still.length };
-    const ergebnis = await sendTelegramMessage(env, waechterBuendelText(sperrenMelden, kampagnenMelden));
+    const text = waechterBuendelText(sperrenMelden, kampagnenMelden);
+    const ergebnis = await sendTelegramMessage(env, telegramModus(env) === "dringend" ? `🚨 DRINGEND\n${text}` : text);
     if (!ergebnis?.sent) return { gesendet: 0, fehler: ergebnis?.reason || "failed" };
     const sperrIds = sperren.map(s => s.id);
     for (let i = 0; i < sperrIds.length; i += 50) {

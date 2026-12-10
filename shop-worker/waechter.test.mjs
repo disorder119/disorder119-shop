@@ -704,3 +704,32 @@ test("WAECHTER_TELEGRAM=hart: nur harte Angriffe melden - Scanner, Fluten und We
     assert.doesNotMatch(tg.nachrichten[0], /Scanner-Pfade/);
   } finally { tg.zurueck(); }
 });
+
+test("WAECHTER_TELEGRAM=dringend: abgewehrte Angriffe still (Tagesbericht), sofort nur Codes, Kasse, Flut und Grossangriff", async () => {
+  const db = d1(), tg = telegramFangen();
+  try {
+    const env = envMit(db, { WAECHTER_TELEGRAM: "dringend" });
+    assert.equal(telegramModus(env), "dringend");
+    // XSS, SQL-Injection und Scanner-Pfade: gesperrt, aber keine Sofort-Nachricht.
+    const x = await waechterVorfall(env, null, { ip: "192.0.2.80", ua: CHROME, land: "US", pfad: "/?q=<script>alert(1)</script>", art: "angriff", grund: "xss" }, T0);
+    assert.equal(x.gesperrt, true);
+    assert.equal(x.gemeldet, false);
+    const q = await waechterVorfall(env, null, { ip: "192.0.2.81", ua: "sqlmap/1.7", land: "CN", pfad: "/?id=1' OR '1'='1", art: "angriff", grund: "sql-injection" }, T0 + 1000);
+    assert.equal(q.gemeldet, false);
+    // Hartnaeckig (>= 10 Treffer) wird im Modus dringend nicht nachtraeglich gemeldet.
+    for (let i = 0; i < 12; i++) await waechterVorfall(env, null, { ip: "192.0.2.81", ua: "sqlmap/1.7", land: "CN", pfad: `/?id=${i}' OR 1=1`, art: "angriff", grund: "sql-injection" }, T0 + 2000 + i * 100);
+    for (let i = 1; i <= 3; i++) await waechterVorfall(env, null, { ip: "192.0.2.82", ua: CHROME, land: "BE", pfad: `/x${i}.php`, art: "probe", grund: "scanner-pfad" }, T0 + 5000 + i * 100);
+    assert.equal((await waechterBuendeln(env, T0 + 20 * MIN)).gesendet, 0);
+    assert.equal(tg.nachrichten.length, 0, "abgewehrte Angriffe nur im Tagesbericht");
+    // Gutschein-Codes durchprobiert: dringend, sofort.
+    const anfrage = new Request("https://api.disorder119.com/coupons/validate", { method: "POST", headers: { "CF-Connecting-IP": "192.0.2.83", "User-Agent": CHROME } });
+    const url = new URL("https://api.disorder119.com/coupons/validate");
+    for (let i = 1; i <= 13; i++) await waechterFehlversuch(anfrage, env, null, url, "enum", T0 + STD + i * 1000);
+    assert.equal(sperre(db, await anschlussHash(env, "192.0.2.83")).grund, "codes-durchprobiert");
+    assert.equal(sperre(db, await anschlussHash(env, "192.0.2.83")).sammeln, 1, "dringend vorgemerkt");
+    assert.equal((await waechterBuendeln(env, T0 + STD + 11 * MIN)).gesendet, 1);
+    assert.equal(tg.nachrichten.length, 1);
+    assert.match(tg.nachrichten[0], /^🚨 DRINGEND\n/);
+    assert.match(tg.nachrichten[0], /Codes durchprobiert/);
+  } finally { tg.zurueck(); }
+});

@@ -39,6 +39,27 @@ export function verdachtPunkte(s, lauf) {
   return Math.min(99, punkte);
 }
 
+// Menschliches Verhalten (10.12.2026, Inhaber: "nur Nachrichten, wenn es
+// wirklich ein echter Mensch ist, der sich menschlich verhaelt"). Am 09.12.
+// waren 464 von 465 gemeldeten Besuchen ein einziger Seitenaufruf ohne
+// Einwilligung - Windows-Chrome mit englischer Browsersprache aus wechselnden
+// Laendern, also Crawler ueber Privat-Anschluesse. Gemeldet wird deshalb nur:
+// Einwilligung (der Browser hat selbst Daten geschickt), In-App-Browser,
+// Shop-Passwort eingegeben, oder mindestens MENSCH_MIN_SEITEN Seiten ueber
+// mindestens MENSCH_MIN_DAUER_MS. Alles andere bleibt in der Admin-App und
+// zaehlt im Tagesbericht (meldung_grund "kein-mensch").
+export const MENSCH_MIN_SEITEN = 2;
+export const MENSCH_MIN_DAUER_MS = 10_000;
+
+export function menschlichesVerhalten(s, lauf) {
+  if (Number(lauf?.einwilligung) === 1 || s?.datenUmfang === "browser_detail") return true;
+  if (/-App$/.test(String(s?.browser || ""))) return true;
+  if (Number(lauf?.entsperrt) === 1) return true;
+  const seiten = (s?.schritte || []).filter(x => x.typ === "seite" || x.typ === "artikel");
+  const spanne = Date.parse(s?.ende || "") - Date.parse(s?.start || "");
+  return seiten.length >= MENSCH_MIN_SEITEN && Number.isFinite(spanne) && spanne >= MENSCH_MIN_DAUER_MS;
+}
+
 function ganzzahl(value, fallback, min, max) {
   const n = Number(value);
   if (!Number.isFinite(n) || String(value ?? "").trim() === "") return fallback;
@@ -257,6 +278,7 @@ export async function sitzungenMelden(env, now = Date.now(), { limit = 10 } = {}
         await env.DB.prepare("UPDATE besucher_sitzungen SET verdacht=? WHERE id=?").bind(verdacht, lauf.id).run().catch(() => {});
       }
       if (verdacht >= VERDACHT_GRENZE && telegramModus(env) !== "alles") { await abschliessen(env, lauf.id, 2, "bot", now); ergebnis.uebersprungen++; continue; }
+      if (!menschlichesVerhalten(s, lauf) && telegramModus(env) !== "alles") { await abschliessen(env, lauf.id, 2, "kein-mensch", now); ergebnis.uebersprungen++; continue; }
       if (!(await budgetFrei(env, now))) { await abschliessen(env, lauf.id, 2, "deckel", now); ergebnis.uebersprungen++; continue; }
       map ??= await katalogLaden(env);
       gesperrt ??= Boolean((await sperreLesen(env).catch(() => ({})))?.locked);
