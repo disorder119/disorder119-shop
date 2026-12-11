@@ -213,9 +213,48 @@ function artikelText(artikel) {
   return artikel.map(a => `${a.marke} – ${a.titel} – ${a.preis}\n${a.link}`).join("\n\n");
 }
 
-export function confirmMail(lang, link, artikel = []) {
+// Willkommensrabatt an/aus (11.12.2026: pausiert). NEWSLETTER_RABATT=aus
+// vergibt keine Codes mehr und nimmt die 10 % aus den Mails; schon vergebene
+// Codes bleiben gueltig. Gegenstueck im Browser: RABATT in assets/newsletter.js.
+const RABATT_AUS = ["aus", "false", "0", "off", "nein", "pausiert"];
+export function rabattAktiv(env) {
+  return !RABATT_AUS.includes(String(env?.NEWSLETTER_RABATT ?? "").trim().toLowerCase());
+}
+
+const OHNE_RABATT_TEXT = {
+  de: {
+    confirmBody: "Ein Klick noch: Bestätige deine Anmeldung zum DISORDER119-Newsletter. Danach erfährst du als Erste·r von neuen Stücken.",
+    confirmPreview: "Nur noch ein Klick – dann bist du dabei.",
+    welcomeSubject: "Willkommen bei DISORDER119",
+    welcomeTitle: "Du bist dabei",
+    welcomeBody: "Danke für deine Anmeldung. Ab jetzt erfährst du als Erste·r, wenn neue Stücke ins Archiv kommen.",
+    welcomePreview: "Willkommen – die neuesten Stücke im Archiv.",
+  },
+  en: {
+    confirmBody: "One more click: confirm your subscription to the DISORDER119 newsletter. Afterwards you'll be the first to hear about new pieces.",
+    confirmPreview: "One more click – and you're in.",
+    welcomeSubject: "Welcome to DISORDER119",
+    welcomeTitle: "You're in",
+    welcomeBody: "Thanks for subscribing. From now on you'll be the first to know when new pieces arrive in the archive.",
+    welcomePreview: "Welcome – the newest pieces in the archive.",
+  },
+  fr: {
+    confirmBody: "Encore un clic : confirme ton inscription à la newsletter DISORDER119. Ensuite, tu seras parmi les premiers informés des nouvelles pièces.",
+    confirmPreview: "Encore un clic – et tu es inscrit·e.",
+    welcomeSubject: "Bienvenue chez DISORDER119",
+    welcomeTitle: "Tu es inscrit·e",
+    welcomeBody: "Merci pour ton inscription. Désormais, tu sauras parmi les premiers quand de nouvelles pièces arrivent dans l'archive.",
+    welcomePreview: "Bienvenue – les nouvelles pièces de l'archive.",
+  },
+};
+
+function mailTexte(l, rabatt) {
+  return rabatt ? MAIL_TEXT[l] : { ...MAIL_TEXT[l], ...OHNE_RABATT_TEXT[l] };
+}
+
+export function confirmMail(lang, link, artikel = [], { rabatt = true } = {}) {
   const l = language(lang);
-  const t = MAIL_TEXT[l];
+  const t = mailTexte(l, rabatt);
   return {
     subject: t.confirmSubject,
     text: ["DISORDER119", "", t.confirmBody, "", link, "", t.confirmNote].join("\n"),
@@ -228,15 +267,15 @@ export function confirmMail(lang, link, artikel = []) {
 
 export function welcomeMail(lang, code, unsubscribeLink, artikel = []) {
   const l = language(lang);
-  const t = MAIL_TEXT[l];
+  const t = mailTexte(l, Boolean(code));
   return {
     subject: t.welcomeSubject,
-    text: ["DISORDER119", "", t.welcomeBody, "", code, "", shopHome(l),
+    text: ["DISORDER119", "", t.welcomeBody, ...(code ? ["", code] : []), "", shopHome(l),
       ...(artikel.length ? ["", t.newArrivals.toUpperCase(), "", artikelText(artikel)] : []),
       "", `${t.unsubscribe}: ${unsubscribeLink}`].join("\n"),
     html: mailRahmen({
       lang: l, titel: t.welcomeTitle, eyebrow: t.welcomeEyebrow, vorschau: t.welcomePreview, abmeldeLink: unsubscribeLink,
-      inhalt: absatz(t.welcomeBody) + codeBox(code, t.codeNote) + ABSTAND(32) + knopf(shopHome(l), t.welcomeShop) +
+      inhalt: absatz(t.welcomeBody) + (code ? codeBox(code, t.codeNote) : "") + ABSTAND(32) + knopf(shopHome(l), t.welcomeShop) +
         ABSTAND(44) + artikelRaster(artikel, t.newArrivals),
     }),
   };
@@ -395,7 +434,7 @@ export async function subscribe(env, input = {}, { reqId = crypto.randomUUID(), 
   }
 
   const link = `${pageUrl(lang)}?bestaetigen=${token}`;
-  const message = confirmMail(lang, link, await neuesteArtikel(3, lang));
+  const message = confirmMail(lang, link, await neuesteArtikel(3, lang), { rabatt: rabattAktiv(env) });
   const recipient = existing?.email_normalized || email;
   try {
     const delivery = await sendMail(env, { to: recipient, subject: message.subject, text: message.text, html: message.html, tag: "newsletter-bestaetigung" });
@@ -434,7 +473,8 @@ export async function confirm(env, rawToken, { reqId = crypto.randomUUID(), ip =
   let couponCode = "";
   let couponLimited = false;
   const current = await db.prepare("SELECT coupon_id FROM newsletter_subscribers WHERE id=?").bind(row.id).first();
-  if (!current?.coupon_id && ip) {
+  const rabatt = rabattAktiv(env);
+  if (rabatt && !current?.coupon_id && ip) {
     // Viele Adressen, ein Anschluss: nach CODES_PER_NETWORK Codes in 30 Tagen
     // bleibt die Anmeldung gueltig, aber ohne weiteren Rabatt.
     const since = new Date(now.getTime() - CODE_NETWORK_WINDOW_DAYS * 86_400_000).toISOString();
@@ -442,7 +482,7 @@ export async function confirm(env, rawToken, { reqId = crypto.randomUUID(), ip =
       WHERE confirm_ip_hash=? AND coupon_id IS NOT NULL AND confirmed_at>=? AND id<>?`).bind(ip, since, row.id).first();
     couponLimited = Number(issued?.n || 0) >= CODES_PER_NETWORK;
   }
-  if (!current?.coupon_id && !couponLimited) {
+  if (rabatt && !current?.coupon_id && !couponLimited) {
     const coupon = await issueRewardCoupon(db, { usernameKey: "newsletter" });
     const linked = await db.prepare(`UPDATE newsletter_subscribers SET coupon_id=?,coupon_hint=?,updated_at=?
       WHERE id=? AND coupon_id IS NULL`).bind(coupon.id, coupon.hint, nowIso, row.id).run();
@@ -463,7 +503,8 @@ export async function confirm(env, rawToken, { reqId = crypto.randomUUID(), ip =
 
   // Die Willkommensmail bringt den Code und einen eigenen Abmeldelink. Der
   // Abmelde-Token entsteht erst hier, weil er vorher nirgends verschickt wird.
-  if (couponCode) {
+  // Ohne Rabatt (pausiert): Willkommensmail ohne Code beim ersten Bestaetigen.
+  if (couponCode || (!rabatt && firstConfirm)) {
     const unsubscribeToken = randomToken();
     await db.prepare("UPDATE newsletter_subscribers SET unsubscribe_token_hash=? WHERE id=?")
       .bind(await sha256Hex(unsubscribeToken), row.id).run();
@@ -476,7 +517,8 @@ export async function confirm(env, rawToken, { reqId = crypto.randomUUID(), ip =
       logFailure("newsletter_welcome_mail_failed", reqId, err);
     }
   }
-  return { confirmed: true, lang: row.lang, couponCode, discountPercent: couponCode ? 10 : 0, ...(couponLimited ? { couponLimited: true } : {}) };
+  return { confirmed: true, lang: row.lang, couponCode, discountPercent: couponCode ? 10 : 0,
+    ...(couponLimited ? { couponLimited: true } : {}), ...(!rabatt ? { rabattPausiert: true } : {}) };
 }
 
 // ------------------------------------------------------------------ Codes in der Admin-App

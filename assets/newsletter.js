@@ -133,6 +133,42 @@
       abgemeldet: "Tu es désinscrit·e et ne recevras plus notre newsletter.",
     },
   };
+  // Willkommensrabatt (10 %) – pausiert seit 11.12.2026 (Inhaber). Zum
+  // Wiedereinschalten: RABATT = true UND im Shop-Worker NEWSLETTER_RABATT
+  // in wrangler.toml auf "an" (sonst verspricht die Seite einen Code, den
+  // der Server nicht vergibt). Schon vergebene Codes bleiben gueltig.
+  var RABATT = false;
+  if (!RABATT) {
+    var OHNE_RABATT = {
+      de: {
+        titel: "Neue Stücke zuerst sehen",
+        intro: "Melde dich an und erfahre als Erste·r, wenn neue Archiv-Stücke online gehen.",
+        bedingungen: "",
+        gesendet: "Fast geschafft: Wir haben dir eine Mail geschickt. Klick auf den Link darin, um deine Anmeldung zu bestätigen.",
+        ohneRabatt: "Deine Anmeldung ist bestätigt. Du erfährst als Erste·r von neuen Stücken.",
+        schonBestaetigt: "Deine Anmeldung war schon bestätigt.",
+      },
+      en: {
+        titel: "See new pieces first",
+        intro: "Subscribe and be the first to know when new archive pieces go online.",
+        bedingungen: "",
+        gesendet: "Almost done: we've sent you an email. Click the link in it to confirm your subscription.",
+        ohneRabatt: "Your subscription is confirmed. You'll be the first to hear about new pieces.",
+        schonBestaetigt: "Your subscription was already confirmed.",
+      },
+      fr: {
+        titel: "Découvre les nouvelles pièces en premier",
+        intro: "Inscris-toi et sois parmi les premiers à savoir quand de nouvelles pièces d'archive sont en ligne.",
+        bedingungen: "",
+        gesendet: "Presque fini : nous t'avons envoyé un e-mail. Clique sur le lien pour confirmer ton inscription.",
+        ohneRabatt: "Ton inscription est confirmée. Tu seras parmi les premiers informés des nouvelles pièces.",
+        schonBestaetigt: "Ton inscription était déjà confirmée.",
+      },
+    };
+    Object.keys(OHNE_RABATT).forEach(function (l) {
+      for (var k in OHNE_RABATT[l]) TEXTE[l][k] = OHNE_RABATT[l][k];
+    });
+  }
   var t = TEXTE[LANG];
 
   function el(tag, klasse, text) {
@@ -197,7 +233,7 @@
     kopf.appendChild(el("p", "d119-nl__title", t.titel));
     kopf.appendChild(el("p", "d119-nl__intro", t.intro));
     // Bedingungen direkt am Angebot, nicht erst in der Mail.
-    kopf.appendChild(el("p", "d119-nl__bedingungen", t.bedingungen));
+    if (t.bedingungen) kopf.appendChild(el("p", "d119-nl__bedingungen", t.bedingungen));
     form.appendChild(kopf);
 
     var zeile = el("div", "d119-nl__row");
@@ -358,7 +394,8 @@
           weiter.href = HOME;
           ziel.appendChild(weiter);
         } else {
-          text.textContent = data.alreadyConfirmed ? t.schonBestaetigt : data.couponLimited ? t.begrenzt : t.keinNeuerCode;
+          text.textContent = data.alreadyConfirmed ? t.schonBestaetigt : (data.rabattPausiert || !RABATT) ? (t.ohneRabatt || t.keinNeuerCode)
+            : data.couponLimited ? t.begrenzt : t.keinNeuerCode;
         }
       })
       .catch(function (err) {
