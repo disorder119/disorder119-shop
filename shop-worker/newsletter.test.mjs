@@ -452,3 +452,33 @@ test("Newsletter-Entwurf landet als Kampagne in Brevo", async () => {
     brevo.restore();
   }
 });
+
+test("NEWSLETTER_RABATT=aus: Anmeldung ohne 10 %, kein Code, Willkommensmail ohne Code", async () => {
+  const brevo = brevoStub();
+  try {
+    const e = env({ NEWSLETTER_LIST_ID: "7", NEWSLETTER_RABATT: "aus" });
+    let r = await call(post("/newsletter/subscribe", { email: "ohne@example.com", consent: true, lang: "de", source: "popup" }), e);
+    assert.equal(r.status, 200);
+    const [bestaetigung] = mails(brevo.calls);
+    assert.doesNotMatch(bestaetigung.body.textContent, /10 ?%/);
+    assert.match(bestaetigung.body.textContent, /neuen Stücken/);
+    r = await call(post("/newsletter/confirm", { token: tokenFrom(bestaetigung, "bestaetigen") }), e);
+    assert.equal(r.status, 200);
+    assert.equal(r.data.confirmed, true);
+    assert.equal(r.data.couponCode, "");
+    assert.equal(r.data.discountPercent, 0);
+    assert.equal(r.data.rabattPausiert, true);
+    assert.equal((await e.DB.prepare("SELECT COUNT(*) AS n FROM reward_coupons").first()).n, 0, "kein Code vergeben");
+    const willkommen = mails(brevo.calls)[1];
+    assert.ok(willkommen, "Willkommensmail kommt trotzdem");
+    assert.match(willkommen.body.subject, /^Willkommen bei DISORDER119$/);
+    assert.doesNotMatch(willkommen.body.textContent, /10 ?%|D119-10-/);
+    assert.ok(tokenFrom(willkommen, "abmelden"), "Abmeldelink in der Willkommensmail");
+    // Zweiter Klick: keine zweite Mail.
+    r = await call(post("/newsletter/confirm", { token: tokenFrom(bestaetigung, "bestaetigen") }), e);
+    assert.equal(r.data.alreadyConfirmed, true);
+    assert.equal(mails(brevo.calls).length, 2);
+  } finally {
+    brevo.restore();
+  }
+});

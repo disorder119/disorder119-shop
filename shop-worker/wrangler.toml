@@ -41,6 +41,8 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 # SQL-Injection, XSS, Path-Traversal, Log4Shell). Scanner, Fluten und Wellen sperren
 # still (Admin-App -> Besucher -> Sicherheit). Leer = Standard, "alles" = jede Sperre.
 WAECHTER_TELEGRAM = "dringend"
+# Newsletter-Willkommensrabatt 10 % pausiert (11.12.2026); "an" + RABATT=true in assets/newsletter.js schaltet ihn wieder ein.
+NEWSLETTER_RABATT = "aus"
 # DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
 # freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
 DHL_STANDORTSUCHE = "an"
@@ -143,6 +145,8 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 # SQL-Injection, XSS, Path-Traversal, Log4Shell). Scanner, Fluten und Wellen sperren
 # still (Admin-App -> Besucher -> Sicherheit). Leer = Standard, "alles" = jede Sperre.
 WAECHTER_TELEGRAM = "dringend"
+# Newsletter-Willkommensrabatt 10 % pausiert (11.12.2026); "an" + RABATT=true in assets/newsletter.js schaltet ihn wieder ein.
+NEWSLETTER_RABATT = "aus"
 # DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
 # freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
 DHL_STANDORTSUCHE = "an"

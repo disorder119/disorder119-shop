@@ -2035,11 +2035,11 @@ def build_account_pages():
 
 
 NEWSLETTER_TITLES = {
-    "de": ("Newsletter", "Neue Stücke zuerst sehen – und 10 % auf deine nächste Bestellung bei Disorder119.",
+    "de": ("Newsletter", "Neue Stücke zuerst sehen – der Newsletter von Disorder119.",
            "Für die Newsletter-Anmeldung braucht diese Seite JavaScript."),
-    "en": ("Newsletter", "See new pieces first – and get 10% off your next order at Disorder119.",
+    "en": ("Newsletter", "See new pieces first – the Disorder119 newsletter.",
            "This page needs JavaScript for the newsletter sign-up."),
-    "fr": ("Newsletter", "Découvre les nouvelles pièces en premier – et profite de 10 % sur ta prochaine commande chez Disorder119.",
+    "fr": ("Newsletter", "Découvre les nouvelles pièces en premier – la newsletter de Disorder119.",
            "Cette page a besoin de JavaScript pour l'inscription à la newsletter."),
 }
 
