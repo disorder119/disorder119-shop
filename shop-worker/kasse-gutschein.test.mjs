@@ -488,3 +488,65 @@ test("Aktionscode THANKS19 (Flyer): 19 % auf den Warenwert, fuer alle und mehrfa
     netz.restore();
   }
 });
+
+test("Aktionscode mit einmal: jede E-Mail-Adresse nur in einer bezahlten Bestellung, andere Adressen weiter", async () => {
+  versandCacheLeeren();
+  const netz = workerNetz();
+  const DB = sqliteD1(allMigrations());
+  const env = { DB, GITHUB_TOKEN: "gh-test", PAYPAL_CLIENT_ID: "id", PAYPAL_CLIENT_SECRET: "secret", AKTIONSCODES: "THANKS19:19:einmal" };
+  const anWorker = (ziel, init = {}) => worker.fetch(new Request(ziel, {
+    method: init.method || "GET", headers: { ...(init.headers || {}), Origin: "https://disorder119.com" }, body: init.body,
+  }), env);
+  const freigeben = () => {
+    DB.raw.prepare("UPDATE payments SET status='CANCELLED' WHERE status='CREATED'").run();
+    DB.raw.prepare("UPDATE commerce_orders SET status='CANCELLED' WHERE status='PAYMENT_PENDING'").run();
+    DB.raw.prepare("UPDATE reservations SET status='CANCELLED' WHERE status='RESERVED'").run();
+    DB.raw.prepare("UPDATE inventory SET status='CANCELLED',version=version+1 WHERE status IN ('RESERVED','PAYMENT_PENDING')").run();
+    DB.raw.prepare("UPDATE inventory SET status='AVAILABLE',version=version+1 WHERE status='CANCELLED'").run();
+  };
+  const bestellen = async (email) => {
+    const s = seite({ search: "?artikel=9428", store: { [CODE_KEY]: "THANKS19" }, felder: { ...KUNDIN, kEmail: email },
+      antworten: { "/data/catalog.json": json([STUECK]), "/versand/optionen": anWorker, "/create-order": anWorker, "/coupons/validate": anWorker } });
+    s.laden(PROMOS);
+    s.laden(KASSE);
+    await ruhe();
+    return s.kontext.zahlung.createOrder().then(id => ({ id }), fehler => ({ fehler }));
+  };
+  try {
+    // Erste Bestellung: 19 %. Abgebrochen zaehlt sie nicht - der Code geht noch einmal.
+    assert.ok((await bestellen("maria.mueller@gmail.com")).id);
+    freigeben();
+    assert.ok((await bestellen("maria.mueller@gmail.com")).id, "abgebrochene Bestellung sperrt nicht");
+    const bezahlt = DB.raw.prepare("SELECT id FROM commerce_orders WHERE status='PAYMENT_PENDING'").get();
+    DB.raw.prepare("UPDATE commerce_orders SET status='PAID' WHERE id=?").run(bezahlt.id);
+    freigeben(); // nur fuer den Test: dasselbe Stueck wieder frei
+    // Dieselbe Adresse (auch anders geschrieben): abgelehnt, Bestellung storniert, PayPal-Betrag unveraendert.
+    const patches = netz.patches.length;
+    const zweite = await bestellen("Maria.Mueller+flyer@googlemail.com");
+    assert.equal(zweite.fehler?.code, "COUPON_INVALID_OR_USED");
+    assert.equal(netz.patches.length, patches);
+    freigeben();
+    // Eine andere Adresse bekommt die 19 % weiter.
+    assert.ok((await bestellen("jemand.anderes@example.com")).id);
+    assert.equal(netz.patches.at(-1).breakdown ? netz.patches.at(-1).breakdown.item_total.value : netz.patches.at(-1).value, "121.50");
+    // Pruefen im Bag (ohne Adresse) bleibt gueltig.
+    const pruefung = await anWorker("https://api.disorder119.com/coupons/validate", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "THANKS19" }),
+    });
+    assert.deepEqual(await pruefung.json(), { valid: true, discountPercent: 19, oneTime: false });
+  } finally {
+    netz.restore();
+  }
+});
+
+test("Aktionscode: Enddatum bis=JJJJ-MM-TT (deutsche Zeit), ohne Enddatum unbegrenzt", async () => {
+  const { aktionscode } = await import("./game-rewards.js");
+  const env = { AKTIONSCODES: "THANKS19:19:bis=2027-03-31, SOMMER10:10:einmal" };
+  assert.equal(aktionscode(env, "thanks19", new Date("2027-03-31T21:59:00Z")).discount_bps, 1900, "31.03. 23:59 deutsche Zeit");
+  assert.equal(aktionscode(env, "THANKS19", new Date("2027-03-31T22:01:00Z")), null, "01.04. 00:01 deutsche Zeit");
+  assert.deepEqual({ ...aktionscode(env, "SOMMER10", new Date("2099-01-01")) },
+    { id: "aktion:SOMMER10", code: "SOMMER10", discount_bps: 1000, status: "ACTIVE", aktion: true, einmal: true, bis: "" });
+  assert.equal(aktionscode(env, "ANDERER1"), null);
+  assert.equal(aktionscode({ AKTIONSCODES: "aus" }, "THANKS19"), null);
+  assert.equal(aktionscode({}, "THANKS19"), null);
+});
