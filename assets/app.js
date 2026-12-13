@@ -1343,7 +1343,8 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
     // Anfrage per E-Mail/WhatsApp mehr im Bag - gekauft wird an der Kasse.
     // D119_BAG_OHNE_ANFRAGE
     var footHtml = sumHtml +
-      '<div class="cart-total"><span>' + t("cartTotal") + '</span><span>' + cartTotalDisplay(total + shipping, hasUnknownPrice) + "</span></div>";
+      '<div class="cart-total"><span>' + t("cartTotal") + '</span><span>' + cartTotalDisplay(total + shipping, hasUnknownPrice) + "</span></div>" +
+      ""; // Zeile endet mit "+" - scripts/apply_audit_perfection.py sucht den Block woertlich.
     foot.innerHTML = footHtml;
     cartKasseZeichnen(total, shipping, hasUnknownPrice);
 
