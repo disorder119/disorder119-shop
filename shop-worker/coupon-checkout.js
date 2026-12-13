@@ -148,10 +148,21 @@ async function orderSnapshot(env, orderId) {
 
 async function couponAlreadyAttached(env, orderId) {
   if (!env?.DB) return null;
-  return env.DB.prepare(`SELECT id,discount_bps,status
+  const row = await env.DB.prepare(`SELECT id,discount_bps,status
     FROM reward_coupons
     WHERE reserved_order_id=? OR redeemed_order_id=?
     ORDER BY created_at DESC LIMIT 1`).bind(String(orderId), String(orderId)).first();
+  if (row) return row;
+  // Aktionscodes (game-rewards.js aktionscode) stehen nicht in reward_coupons:
+  // schon angewendet, wenn die Bestellung ihren COUPON_RESERVED-Eintrag hat -
+  // sonst wuerde ein Wiederholungsaufruf den Rabatt ein zweites Mal abziehen.
+  const eintrag = await env.DB.prepare(`SELECT metadata_json FROM audit_events
+    WHERE entity_type='order' AND entity_id=? AND event_type='COUPON_RESERVED'
+    ORDER BY created_at DESC LIMIT 1`).bind(String(orderId)).first();
+  if (!eintrag) return null;
+  let m = {};
+  try { m = JSON.parse(eintrag.metadata_json || "{}"); } catch {}
+  return { id: String(m.couponId || ""), discount_bps: Number(m.discountBps || 0), status: "RESERVED" };
 }
 
 async function audit(env, orderId, requestId, eventType, metadata = {}) {
@@ -291,7 +302,7 @@ export async function applyCouponToCreatedOrder(env, code, createResult, request
       discountCents: claim.discountCents,
       originalTotalCents: originalTotal,
       discountedTotalCents: finalTotal,
-      code: claim.zeileId ? code : "",
+      code: claim.zeileId || claim.aktion ? code : "",
       codeHint: code.slice(-4),
       itemId: claim.itemId || null,
     });

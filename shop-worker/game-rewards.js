@@ -68,6 +68,69 @@ export function normalizeArtikelCode(value) {
   return /^[A-Z0-9]{6,32}$/.test(code) ? code : "";
 }
 
+// Aktionscodes (Flyer-QR https://disorder119.com/?code=THANKS19, Inhaber
+// 13.12.2026): ein Code fuer alle, mehrfach einloesbar, Prozent auf den
+// Warenwert. Nicht in reward_coupons - gepflegt in wrangler.toml:
+// AKTIONSCODES = "THANKS19:19:einmal" (mehrere mit Komma), "aus"/leer
+// schaltet alle ab. Je Eintrag Code:Prozent, dahinter optional
+//   einmal          - jede E-Mail-Adresse nur einmal (bezahlte Bestellungen,
+//                     Schreibweisen wie beim Newsletter zusammengefasst)
+//   bis=2027-03-31  - gilt bis einschliesslich diesem Tag (deutsche Zeit)
+// Liefert eine Zeile im Format von reward_coupons.
+export function aktionscode(env, value, jetzt = new Date()) {
+  const code = normalizeArtikelCode(value);
+  const liste = String(env?.AKTIONSCODES || "").trim();
+  if (!code || !liste || liste.toLowerCase() === "aus") return null;
+  for (const eintrag of liste.split(",")) {
+    const [name, prozent, ...optionen] = eintrag.split(":").map(teil => String(teil || "").trim());
+    const bps = Math.round(Number(String(prozent).replace(",", ".")) * 100);
+    if (normalizeArtikelCode(name) !== code || !Number.isFinite(bps) || bps <= 0 || bps >= 10000) continue;
+    const einmal = optionen.some(o => o.toLowerCase() === "einmal");
+    const bis = optionen.map(o => /^bis=(\d{4}-\d{2}-\d{2})$/i.exec(o)?.[1]).find(Boolean) || "";
+    if (bis && berlinerDatum(jetzt) > bis) return null;
+    return { id: `aktion:${code}`, code, discount_bps: bps, status: "ACTIVE", aktion: true, einmal, bis };
+  }
+  return null;
+}
+
+function berlinerDatum(datum) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(datum);
+}
+
+// Ein Postfach, eine Schreibweise (wie canonicalEmail in newsletter.js):
+// Plus-Anhang weg, bei Gmail zaehlen Punkte nicht, googlemail.com = gmail.com.
+function postfach(email) {
+  const [local = "", domain = ""] = String(email || "").trim().toLowerCase().split("@");
+  if (!local || !domain) return "";
+  const host = domain === "googlemail.com" ? "gmail.com" : domain;
+  let name = local.split("+")[0];
+  if (host === "gmail.com") name = name.replace(/\./g, "");
+  return `${name}@${host}`;
+}
+
+// "einmal": Hat dieselbe Adresse den Code schon in einer anderen, bezahlten
+// (auch spaeter erstatteten) Bestellung benutzt? Offene oder abgebrochene
+// Bestellungen zaehlen nicht - sonst sperrte ein geschlossenes PayPal-Fenster.
+async function aktionscodeSchonBenutzt(db, aktion, orderId) {
+  const eigene = await db.prepare(`SELECT COALESCE(NULLIF(s.email,''),NULLIF(o.guest_email,''),NULLIF(c.email_normalized,'')) AS email
+      FROM commerce_orders o
+      LEFT JOIN order_contact_snapshots s ON s.order_id=o.id
+      LEFT JOIN customers c ON c.id=o.customer_id
+      WHERE o.id=? LIMIT 1`).bind(String(orderId)).first();
+  const adresse = postfach(eigene?.email);
+  // Ohne Adresse keine Pruefung moeglich: dann nicht einloesen.
+  if (!adresse) return true;
+  const frueher = (await db.prepare(`SELECT COALESCE(NULLIF(s.email,''),NULLIF(o.guest_email,''),NULLIF(c.email_normalized,'')) AS email
+      FROM audit_events a
+      JOIN commerce_orders o ON o.id=a.entity_id
+      LEFT JOIN order_contact_snapshots s ON s.order_id=o.id
+      LEFT JOIN customers c ON c.id=o.customer_id
+      WHERE a.entity_type='order' AND a.event_type='COUPON_RESERVED' AND a.entity_id<>?
+        AND json_extract(a.metadata_json,'$.code')=?
+        AND o.status NOT IN ('RESERVED','PAYMENT_PENDING','CANCELLED')`).bind(String(orderId), aktion.code).all()).results || [];
+  return frueher.some(zeile => postfach(zeile.email) === adresse);
+}
+
 // Alles, was die Kasse einloesen kann: Spiel-/Newsletter-Code oder Artikel-Code.
 export function normalizeEinloesbarerCode(value) {
   return normalizeCouponCode(value) || normalizeArtikelCode(value);
@@ -392,6 +455,8 @@ async function getLeaderboard(request, env, url, origin) {
 }
 
 export async function findValidCoupon(env, value) {
+  const aktion = aktionscode(env, value);
+  if (aktion) return aktion;
   const code = normalizeEinloesbarerCode(value);
   if (!code) return null;
   const db = requireDb(env);
@@ -444,10 +509,18 @@ async function validateCoupon(request, env, origin) {
       fixedPriceCents: Number(row.fixed_price_cents), itemLabel: String(row.item_label || ""),
     }, 200, origin);
   }
-  return json({ valid: true, discountPercent: row.discount_bps / 100, oneTime: true }, 200, origin);
+  return json({ valid: true, discountPercent: row.discount_bps / 100, oneTime: !row.aktion }, 200, origin);
 }
 
 export async function claimCouponForOrder(env, value, orderId, subtotalCents) {
+  // Aktionscode: nichts zu reservieren, er bleibt fuer alle einloesbar.
+  const aktion = aktionscode(env, value);
+  if (aktion) {
+    if (aktion.einmal && await aktionscodeSchonBenutzt(requireDb(env), aktion, orderId)) {
+      throw new GameRewardError("COUPON_INVALID_OR_USED", 409);
+    }
+    return { couponId: aktion.id, orderId: String(orderId), aktion: true, ...discountForSubtotal(subtotalCents, aktion.discount_bps) };
+  }
   const code = normalizeEinloesbarerCode(value);
   if (!code) return null;
   const db = requireDb(env);

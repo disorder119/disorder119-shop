@@ -43,6 +43,10 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 WAECHTER_TELEGRAM = "dringend"
 # Newsletter-Willkommensrabatt 10 % pausiert (11.12.2026); "an" + RABATT=true in assets/newsletter.js schaltet ihn wieder ein.
 NEWSLETTER_RABATT = "aus"
+# Aktionscodes fuer alle (game-rewards.js aktionscode): Code:Prozent[:einmal][:bis=JJJJ-MM-TT],
+# mehrere mit Komma; "einmal" = jede E-Mail-Adresse nur einmal, "aus" schaltet ab.
+# THANKS19 = Flyer-QR https://disorder119.com/?code=THANKS19 - Inhaber 13.12.2026: 1x pro Kunde, unbegrenzt.
+AKTIONSCODES = "THANKS19:19:einmal"
 # DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
 # freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
 DHL_STANDORTSUCHE = "an"
@@ -147,6 +151,10 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 WAECHTER_TELEGRAM = "dringend"
 # Newsletter-Willkommensrabatt 10 % pausiert (11.12.2026); "an" + RABATT=true in assets/newsletter.js schaltet ihn wieder ein.
 NEWSLETTER_RABATT = "aus"
+# Aktionscodes fuer alle (game-rewards.js aktionscode): Code:Prozent[:einmal][:bis=JJJJ-MM-TT],
+# mehrere mit Komma; "einmal" = jede E-Mail-Adresse nur einmal, "aus" schaltet ab.
+# THANKS19 = Flyer-QR https://disorder119.com/?code=THANKS19 - Inhaber 13.12.2026: 1x pro Kunde, unbegrenzt.
+AKTIONSCODES = "THANKS19:19:einmal"
 # DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
 # freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
 DHL_STANDORTSUCHE = "an"
