@@ -19,7 +19,7 @@
 
   var TEXTE = {
     de: {
-      titel: "Kasse", zurueck: "Warenkorb", stuecke: "Deine Stücke", adresse: "Lieferadresse", versand: "Versand",
+      titel: "Kasse", zurueck: "Shopping Bag", stuecke: "Deine Stücke", adresse: "Lieferadresse", versand: "Versand",
       uebersicht: "Übersicht", email: "E-Mail-Adresse für Bestellung und Rechnung", kontoAnlegen: "Kostenloses Kundenkonto erstellen (optional). Nach der Zahlung erhältst du einen Anmeldelink.",
       fehltEmail: "Bitte gib eine gültige E-Mail-Adresse an.", appleCoupon: "Mit Gutschein bitte PayPal wählen; der Rabatt wird dort vor der Zahlung geprüft.",
       vorname: "Vorname", nachname: "Nachname", plz: "PLZ", ort: "Ort", strasse: "Straße",
@@ -92,7 +92,7 @@
       lieferungAn: "Lieferung an"
     },
     en: {
-      titel: "Checkout", zurueck: "Cart", stuecke: "Your pieces", adresse: "Delivery address", versand: "Shipping",
+      titel: "Checkout", zurueck: "Shopping Bag", stuecke: "Your pieces", adresse: "Delivery address", versand: "Shipping",
       uebersicht: "Summary", email: "Email address for order and invoice", kontoAnlegen: "Create a free customer account (optional). We will email a sign-in link after payment.",
       fehltEmail: "Please enter a valid email address.", appleCoupon: "For coupons, please choose PayPal; the discount is checked before payment.",
       vorname: "First name", nachname: "Last name", plz: "Postcode", ort: "Town", strasse: "Street",
@@ -165,7 +165,7 @@
       lieferungAn: "Deliver to"
     },
     fr: {
-      titel: "Commande", zurueck: "Panier", stuecke: "Tes pièces", adresse: "Adresse de livraison", versand: "Livraison",
+      titel: "Commande", zurueck: "Shopping Bag", stuecke: "Tes pièces", adresse: "Adresse de livraison", versand: "Livraison",
       uebersicht: "Récapitulatif", email: "Adresse e-mail pour la commande et la facture", kontoAnlegen: "Créer un compte client gratuit (facultatif). Un lien de connexion sera envoyé après le paiement.",
       fehltEmail: "Saisis une adresse e-mail valide.", appleCoupon: "Pour utiliser un bon, choisis PayPal ; la réduction est vérifiée avant le paiement.",
       vorname: "Prénom", nachname: "Nom", plz: "Code postal", ort: "Ville", strasse: "Rue",

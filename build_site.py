@@ -115,7 +115,7 @@ DESKTOP_CSS_MEDIA = "(min-width: 861px)"
 # interne Verlinkung/Routing-Stelle verdoppelt, ohne einen SEO-Vorteil
 # gegenueber dem Sprachpraefix allein zu bringen.
 SPECIAL_PAGES = {
-    "cart": {"de": "Warenkorb", "en": "Cart", "fr": "Panier"},
+    "cart": {"de": "Shopping Bag", "en": "Shopping Bag", "fr": "Shopping Bag"},
     "impressum": {"de": "Impressum", "en": "Legal Notice", "fr": "Mentions légales"},
     "agb": {"de": "AGB", "en": "Terms & Conditions", "fr": "CGV"},
     "datenschutz": {"de": "Datenschutz", "en": "Privacy Policy", "fr": "Politique de confidentialité"},
@@ -608,7 +608,7 @@ def facts_html(it, lang):
 # damit beim Start nichts springt; Deutsch ist unveraendert.
 ARTIKEL_UI = {
     "de": {
-        "langGroupAria": "Sprache wählen", "backToArchive": "← Zum Archiv", "cartLink": "Warenkorb",
+        "langGroupAria": "Sprache wählen", "backToArchive": "← Zum Archiv", "cartLink": "Shopping Bag",
         "prevPhotoAria": "Vorheriges Foto", "nextPhotoAria": "Nächstes Foto", "closeAria": "Schließen",
         "priceOnRequest": "Preis auf Anfrage", "priceEstimatedPrefix": "ca. ", "priceEstimatedBadge": "Preis wird geprüft",
         "soldNote": "Dieses Stück ist bereits verkauft und bleibt als Teil des Disorder119-Archivs sichtbar.",
@@ -619,7 +619,7 @@ ARTIKEL_UI = {
         "footerFullArchive": "Zum vollständigen Archiv", "noBrand": "Ohne Marke",
     },
     "en": {
-        "langGroupAria": "Choose language", "backToArchive": "← To the archive", "cartLink": "Cart",
+        "langGroupAria": "Choose language", "backToArchive": "← To the archive", "cartLink": "Shopping Bag",
         "prevPhotoAria": "Previous photo", "nextPhotoAria": "Next photo", "closeAria": "Close",
         "priceOnRequest": "Price on request", "priceEstimatedPrefix": "approx. ", "priceEstimatedBadge": "Price being confirmed",
         "soldNote": "This piece has already been sold and remains visible as part of the Disorder119 archive.",
@@ -630,7 +630,7 @@ ARTIKEL_UI = {
         "footerFullArchive": "To the full archive", "noBrand": "No brand",
     },
     "fr": {
-        "langGroupAria": "Choisir la langue", "backToArchive": "← Vers l'archive", "cartLink": "Panier",
+        "langGroupAria": "Choisir la langue", "backToArchive": "← Vers l'archive", "cartLink": "Shopping Bag",
         "prevPhotoAria": "Photo précédente", "nextPhotoAria": "Photo suivante", "closeAria": "Fermer",
         "priceOnRequest": "Prix sur demande", "priceEstimatedPrefix": "env. ", "priceEstimatedBadge": "Prix en cours de vérification",
         "soldNote": "Cette pièce est déjà vendue et reste visible comme partie de l'archive Disorder119.",

@@ -46,7 +46,7 @@
 
   var I18N = {
     de: {
-      langGroupAria: "Sprache wählen", backToArchive: "← Zum Archiv", cartLink: "Warenkorb",
+      langGroupAria: "Sprache wählen", backToArchive: "← Zum Archiv", cartLink: "Shopping Bag",
       prevPhotoAria: "Vorheriges Foto", nextPhotoAria: "Nächstes Foto", closeAria: "Schließen",
       factCategory: "Kategorie", factSize: "Größe", factColor: "Farbe", factCondition: "Zustand",
       factArticleNo: "Artikelnummer",
@@ -91,7 +91,7 @@
       paypalError: "Da ist leider etwas schiefgelaufen. Bitte versuch es gleich nochmal oder schreib uns."
     },
     en: {
-      langGroupAria: "Choose language", backToArchive: "← To the archive", cartLink: "Cart",
+      langGroupAria: "Choose language", backToArchive: "← To the archive", cartLink: "Shopping Bag",
       prevPhotoAria: "Previous photo", nextPhotoAria: "Next photo", closeAria: "Close",
       factCategory: "Category", factSize: "Size", factColor: "Colour", factCondition: "Condition",
       factArticleNo: "Item number",
@@ -136,7 +136,7 @@
       paypalError: "Something went wrong. Please try again in a moment or write to us."
     },
     fr: {
-      langGroupAria: "Choisir la langue", backToArchive: "← Vers l'archive", cartLink: "Panier",
+      langGroupAria: "Choisir la langue", backToArchive: "← Vers l'archive", cartLink: "Shopping Bag",
       prevPhotoAria: "Photo précédente", nextPhotoAria: "Photo suivante", closeAria: "Fermer",
       factCategory: "Catégorie", factSize: "Taille", factColor: "Couleur", factCondition: "État",
       factArticleNo: "N° d'article",

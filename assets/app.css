@@ -3948,3 +3948,88 @@ img[data-d119-image-protected] {
    Freigabe DHL Group Brand Services: unveraendert, min. 100 px, Schutzzone >= 1/7 Breite (18 px). */
 .fuss-dhl { flex-basis: 100%; display: flex; justify-content: inherit; padding: 18px 18px 18px 2px; }
 .kasse-fuss .fuss-dhl { padding: 18px; }
+/* ===== Shopping Bag (Inhaber 11.12.2026 abgenommen, 13.12.2026 eingebaut) =====
+   Zentriertes Fenster, Titel "SHOPPING BAG" mit hochgestellter Anzahl, die
+   Kassenleiste ist die Glitch-Tuete selbst (Griff + 3 versetzte Baender).
+   Symbol ist nur die Original-Glitch-Tuete. Keine Animation beim Hinzufuegen,
+   kein DHL-Logo im Bag. Farben nur aus den Seiten-Variablen. */
+
+/* --- schwebender Knopf: Glitch-Tuete mit Zahl --- */
+#cartToggle .cart-bag__badge { display: none !important; }
+.cart-bag svg.gk { width: 35px; height: 35px; overflow: visible; }
+.cart-bag .gk g { stroke: none; }
+.gk .teil { fill: currentColor; }
+.gk .griff { fill: none; stroke: currentColor !important; stroke-width: 4; stroke-linecap: round; }
+.gk .zahl { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 800; }
+@media (max-width: 760px) { .cart-bag svg.gk { width: 32px; height: 32px; } }
+
+/* --- Fenster mittig statt Schublade --- */
+.cart-backdrop { justify-content: center; align-items: center; padding: 28px; background: rgba(0, 0, 0, .78); }
+html:root[data-theme="hell"] .cart-backdrop { background: rgba(255, 255, 255, .86); }
+.cart-drawer { width: min(640px, 100%); height: auto; max-height: calc(100vh - 56px); background: var(--ink); border: 1px solid var(--rule-strong); }
+.cart-drawer__head { background: var(--ink); padding: 22px 26px 18px; border-bottom: 1px solid var(--rule-strong); }
+.cart-drawer__brand { gap: 14px; }
+.gb-kopf { color: var(--text); }
+.gb-kopf .gk { width: 30px; height: 30px; display: block; }
+.cart-drawer__head h2.gb-titel { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; line-height: 1; }
+.gb-titel sup { font-size: 12px; font-weight: 800; letter-spacing: .04em; vertical-align: top; margin-left: 4px; color: var(--text-muted); }
+.gb-titel sup:empty { display: none; }
+.cart-drawer__head .modal__close { width: 38px; height: 38px; }
+
+/* --- Teile --- */
+.cart-drawer__body { padding: 0 26px; }
+.cart-line { display: grid; grid-template-columns: 92px 1fr; gap: 18px; padding: 18px 0; }
+.cart-line:last-child { border-bottom: 0; }
+.cart-line__frame { width: 92px; height: auto; aspect-ratio: 3/4; background: var(--mount); outline: 1px solid var(--rule); display: flex; align-items: flex-end; }
+.cart-line__frame img { padding: 0; }
+.cart-line__body { position: relative; padding-right: 110px; gap: 0; }
+.cart-line__brand { order: 1; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--text); }
+.cart-line__title { order: 2; margin-top: 4px; font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--text-muted); }
+.cart-line__meta { order: 3; margin-top: 8px; font-size: 10px; letter-spacing: .16em; font-weight: 700; text-transform: uppercase; color: var(--text); }
+.cart-line__row { order: 4; margin-top: 14px; display: block; }
+.cart-line__price { position: absolute; top: 0; right: 0; font-size: 16px; font-weight: 800; }
+.cart-line__remove { padding: 0; font-size: 10px; letter-spacing: .18em; font-weight: 700; text-transform: uppercase; text-underline-offset: 4px; }
+.cart-line__remove:hover { color: var(--text); }
+
+/* --- leer --- */
+.gb-leer { padding: 40px 0 0; text-align: center; }
+.gb-leer .gk { width: 96px; height: 96px; margin: 0 auto; display: block; color: var(--text); opacity: .28; }
+.cart-empty { padding: 18px 0 0; font-size: 12px; letter-spacing: .2em; font-weight: 800; text-transform: uppercase; color: var(--text); }
+.cart-empty__weiter { text-align: center; padding-bottom: 36px; }
+.cart-empty__weiter a { display: inline-block; border: 1px solid var(--rule-strong); color: var(--text); padding: 12px 18px; font-size: 10px; letter-spacing: .2em; font-weight: 800; text-transform: uppercase; text-decoration: none; }
+
+/* --- Versand / Gutschein / Nachricht: ruhig --- */
+.cart-drawer__foot { padding: 16px 26px; border-top: 1px solid var(--rule-strong); }
+
+/* --- Kasse = die Glitch-Tuete: Griff + 3 versetzte Baender --- */
+.cart-drawer__kasse { display: block; background: var(--ink); padding: 16px 26px calc(22px + env(safe-area-inset-bottom, 0px)); }
+.gb-griff { display: block; width: 92px; height: 32px; margin: 0 0 -1px calc(50% - 50px); color: var(--text); }
+.gb-b1, .cart-kasse__summe, .cart-kasse__btn { background: var(--text); color: var(--ink); width: calc(100% - 22px); box-sizing: border-box; }
+.gb-b1 { margin-left: 8px; padding: 9px 14px; display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .16em; font-weight: 800; text-transform: uppercase; }
+.gb-b1 span:last-child { opacity: .55; }
+.cart-kasse__summe { margin: 5px 0 0 22px; padding: 14px 14px 13px; display: flex !important; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.cart-kasse__summe span { color: var(--ink) !important; font-size: 10px !important; letter-spacing: .18em !important; font-weight: 800; }
+.cart-kasse__summe small { opacity: .6; letter-spacing: .04em; text-transform: none; font-weight: 600; margin-left: 4px; }
+.cart-kasse__summe strong { font-size: 34px !important; font-weight: 800; letter-spacing: -.02em; line-height: .9; white-space: nowrap; }
+.cart-kasse__btn { margin-top: 5px; display: flex; justify-content: space-between; align-items: center; padding: 15px 14px; border: 0; border-radius: 0 0 7px 7px; font-size: 12px; letter-spacing: .22em; font-weight: 800; }
+.cart-kasse__btn:hover { filter: brightness(.9); }
+.cart-kasse__btn .gb-pfeil { width: 22px; height: 12px; }
+.cart-kasse__vertrauen { margin-top: 12px; justify-content: center; text-align: left; align-items: center; }
+
+@media (max-width: 760px) {
+  .cart-backdrop { padding: 0; }
+  .cart-drawer { width: 100%; height: 100%; max-height: none; border: 0; }
+  .cart-drawer__head { padding: 16px 16px 14px; }
+  .cart-drawer__head h2.gb-titel { font-size: 24px; }
+  .cart-drawer__body { padding: 0 16px; }
+  .cart-line { grid-template-columns: 76px 1fr; gap: 12px; padding: 14px 0; }
+  .cart-line__frame { width: 76px; }
+  .cart-line__body { padding-right: 84px; }
+  .cart-line__title { font-size: 12px; }
+  .cart-line__price { font-size: 14px; }
+  .cart-drawer__foot { padding: 12px 16px; }
+  .cart-drawer__kasse { padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .cart-kasse__summe strong { font-size: 28px !important; }
+  .cart-kasse__vertrauen { flex-wrap: wrap; row-gap: 8px; }
+  .cart-kasse__vertrauen > span:last-child { flex: 1 1 100%; text-align: center; font-size: 11px; }
+}
