@@ -55,9 +55,9 @@
   }
   function copy() {
     var all = {
-      de: { label: "GUTSCHEINCODE", placeholder: "Code eingeben", apply: "PRÜFEN", valid: "10 % Rabatt aktiv", invalid: "Code ist nicht gültig oder bereits benutzt.", preview: "10 % vorgemerkt · wird beim Checkout serverseitig geprüft.", offline: "Code gespeichert · Prüfung erfolgt beim Checkout.", artikel: "{label} für {preis} € – der Code gilt nur für dieses Teil.", artikelFehlt: "Der Code gilt nur für {label} – leg das Teil in den Warenkorb.", zeile: "Gutschein {code}" },
-      en: { label: "COUPON CODE", placeholder: "Enter code", apply: "APPLY", valid: "10% discount active", invalid: "Code is invalid or has already been used.", preview: "10% queued · server validation happens at checkout.", offline: "Code saved · validation happens at checkout.", artikel: "{label} for €{preis} – this code is valid for this piece only.", artikelFehlt: "This code is only valid for {label} – add that piece to your cart.", zeile: "Coupon {code}" },
-      fr: { label: "CODE PROMO", placeholder: "Saisir le code", apply: "VÉRIFIER", valid: "Réduction de 10 % active", invalid: "Code invalide ou déjà utilisé.", preview: "10 % enregistré · validation serveur au paiement.", offline: "Code enregistré · validation au paiement.", artikel: "{label} à {preis} € – ce code est valable uniquement pour cette pièce.", artikelFehlt: "Ce code n'est valable que pour {label} – ajoute cette pièce au panier.", zeile: "Bon {code}" }
+      de: { label: "GUTSCHEINCODE", placeholder: "Code eingeben", apply: "PRÜFEN", valid: "{p} % Rabatt aktiv", invalid: "Code ist nicht gültig oder bereits benutzt.", preview: "{p} % vorgemerkt · wird beim Checkout serverseitig geprüft.", offline: "Code gespeichert · Prüfung erfolgt beim Checkout.", artikel: "{label} für {preis} € – der Code gilt nur für dieses Teil.", artikelFehlt: "Der Code gilt nur für {label} – leg das Teil in den Warenkorb.", zeile: "Gutschein {code}" },
+      en: { label: "COUPON CODE", placeholder: "Enter code", apply: "APPLY", valid: "{p}% discount active", invalid: "Code is invalid or has already been used.", preview: "{p}% queued · server validation happens at checkout.", offline: "Code saved · validation happens at checkout.", artikel: "{label} for €{preis} – this code is valid for this piece only.", artikelFehlt: "This code is only valid for {label} – add that piece to your cart.", zeile: "Coupon {code}" },
+      fr: { label: "CODE PROMO", placeholder: "Saisir le code", apply: "VÉRIFIER", valid: "Réduction de {p} % active", invalid: "Code invalide ou déjà utilisé.", preview: "{p} % enregistré · validation serveur au paiement.", offline: "Code enregistré · validation au paiement.", artikel: "{label} à {preis} € – ce code est valable uniquement pour cette pièce.", artikelFehlt: "Ce code n'est valable que pour {label} – ajoute cette pièce au panier.", zeile: "Bon {code}" }
     };
     return all[language()];
   }
@@ -112,7 +112,8 @@
     button.disabled = false;
     bestaetigt = result.valid === true ? Object.assign({ code: code }, result) : null;
     if (result.valid === true && result.fixedPriceCents) setStatus(form, "valid", artikelText(c, result));
-    else if (result.valid === true) setStatus(form, "valid", result.preview ? c.preview : c.valid);
+    // Prozent vom Server (Spiel/Newsletter 10 %, Flyer-Code THANKS19 19 %).
+    else if (result.valid === true) setStatus(form, "valid", (result.preview ? c.preview : c.valid).replace("{p}", String(Number(result.discountPercent) || 10).replace(".", language() === "en" ? "." : ",")));
     else if (result.valid === false) setStatus(form, "invalid", c.invalid);
     else setStatus(form, "saved", c.offline);
     abzugZeigen();
