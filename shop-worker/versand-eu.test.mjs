@@ -118,7 +118,7 @@ test("GET /versand/optionen?land=: Preise fuer das Lieferland, unbelieferte Laen
     return { status: res.status, data: await res.json() };
   };
   const de = await abfrage("artikel=9428");
-  assert.deepEqual(de.data.optionen.map(o => [o.id, o.preisCents]), [["fest-dhl-S", 0]], "ab 99 EUR in DE kostenlos");
+  assert.deepEqual(de.data.optionen.map(o => [o.id, o.preisCents]), [["fest-dhl-S", 0]], "ab 119 EUR in DE kostenlos");
   assert.equal(de.data.land, "DE");
   const fr = await abfrage("artikel=9428&land=FR");
   assert.deepEqual(fr.data.optionen.map(o => [o.id, o.preisCents, o.abholstation]), [["fest-dhl-eu-S", 1449, false]]);
@@ -307,7 +307,7 @@ test("Anzeige-Katalog kommt von GitHub (main), disorder119.com nur als Rueckfall
   try {
     versandCacheLeeren();
     const daten = await abfrage();
-    // Mantel ueber 99 EUR: Klasse M, Gratisversand - nur mit echtem Katalog richtig.
+    // Mantel ueber 119 EUR: Klasse M, Gratisversand - nur mit echtem Katalog richtig.
     assert.deepEqual([daten.paket, daten.optionen[0].preisCents, daten.frei?.erreicht], ["M", 0, true]);
     assert.deepEqual(abrufe, ["raw.githubusercontent.com"]);
     versandCacheLeeren();

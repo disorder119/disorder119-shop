@@ -376,7 +376,7 @@ test("item code: lowercase word code sets exactly this piece to the fixed price"
     for (let i = 0; i < 100 && !zeilen().some(r => r[0] === "Gutschein CLOSERWITHNYLON"); i++) await ruhe();
     const summe = zeilen();
     assert.ok(summe.some(r => r.join(" | ") === "Gutschein CLOSERWITHNYLON | − 60,00 €"), JSON.stringify(summe));
-    // Mit Code liegt der Warenwert (90 €) unter 99 € - der Versand (6,19 €) kommt dazu (Inhaber 04.11.2026).
+    // Mit Code liegt der Warenwert (90 €) unter 119 € - der Versand (6,19 €) kommt dazu (Inhaber 04.11./13.12.2026).
     assert.ok(summe.some(r => r.join(" | ") === "Versand · DHL Paket | 6,19 €"), JSON.stringify(summe));
     assert.ok(summe.some(r => r.join(" | ") === "Gesamt | 96,19 €"), JSON.stringify(summe));
     assert.equal(await s.kontext.zahlung.createOrder(), "PAYPAL-1");

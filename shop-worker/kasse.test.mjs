@@ -163,7 +163,7 @@ test("checkout with two pieces: one PayPal order with the checkout address, both
     assert.equal(ohneAdresse.data.error, "ADRESSE_UNVOLLSTAENDIG");
     assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM reservations").get().n, 0);
     // Zwei Teile brauchen mindestens das mittlere Paket (Nachbau: DPD 5,59
-    // EUR). Ab 99 EUR Warenwert uebernimmt der Shop den guenstigsten Standard.
+    // EUR). Ab 119 EUR Warenwert uebernimmt der Shop den guenstigsten Standard.
     const angelegt = await post(env, "/create-order",
       { itemIds: [9428, 9427], adresse: ADRESSE, versand: "pl-S-20425", versandPreisCents: 0 }, "k-kasse-00000000001");
     assert.equal(angelegt.status, 200, JSON.stringify(angelegt.data));
@@ -376,7 +376,7 @@ test("create-order: nur DHL zu festen Preisen, auch an Packstation; Hoeherversic
     const haustuer = await post({ ...env, DB: sqliteD1(allMigrations()) }, "/create-order",
       { itemIds: [9428], adresse: ADRESSE, versand: "fest-dhl-S", versandPreisCents: 0 }, "k-privat-00000000004");
     assert.equal(haustuer.status, 200, JSON.stringify(haustuer.data));
-    assert.equal(haustuer.data.shipping, "0.00", "ab 99 EUR uebernimmt der Shop den guenstigsten Versand");
+    assert.equal(haustuer.data.shipping, "0.00", "ab 119 EUR uebernimmt der Shop den guenstigsten Versand");
   } finally {
     netz.restore();
   }

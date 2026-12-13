@@ -224,7 +224,7 @@ async function kaufUndBestaetigung(sprache, adresse) {
   const env = { VERSAND_QUELLE: "fest", DB, GITHUB_TOKEN: "gh", PAYPAL_CLIENT_ID: "id", PAYPAL_CLIENT_SECRET: "s",
     MAIL_API_KEY: "test-key", MAIL_FROM: "kontakt@disorder119.com" };
   try {
-    // DE: Standard ab 99 EUR frei (150 EUR Warenwert); FR: DHL Paket EU 14,49.
+    // DE: Standard ab 119 EUR frei (150 EUR Warenwert); FR: DHL Paket EU 14,49.
     const inland = String(adresse.land || "DE").toUpperCase() === "DE";
     const created = await post(env, "/create-order",
       { itemIds: [9428], adresse, email: "kundin@example.com",

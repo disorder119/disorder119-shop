@@ -4033,3 +4033,33 @@ html:root[data-theme="hell"] .cart-backdrop { background: rgba(255, 255, 255, .8
   .cart-kasse__vertrauen { flex-wrap: wrap; row-gap: 8px; }
   .cart-kasse__vertrauen > span:last-child { flex: 1 1 100%; text-align: center; font-size: 11px; }
 }
+
+/* ===== Shopping Bag Feinschliff (Inhaber 13.12.2026) =====
+   Minimieren statt X, die ganze Tuete fuehrt zur Kasse, Versand mit
+   sichtbarer Paketklasse, keine Kundennachricht/Anfrage mehr. */
+.cart-drawer__head .modal__close.gb-minimieren { display: flex; align-items: center; justify-content: center; font-size: 0; color: var(--text); }
+.gb-minimieren svg { width: 18px; height: 18px; display: block; }
+
+/* Minimieren: der Bag schrumpft in den Tueten-Knopf unten rechts. */
+.cart-backdrop { transition: background-color .24s ease; }
+.cart-backdrop .cart-drawer { transform-origin: calc(100% + 40px) calc(100% + 60px); transition: transform .24s cubic-bezier(.5, 0, .75, 0), opacity .24s ease; }
+.cart-backdrop.cart-backdrop--minimieren { background: transparent; }
+html:root[data-theme] .cart-backdrop.cart-backdrop--minimieren { background: transparent; }
+.cart-backdrop--minimieren .cart-drawer { transform: scale(.06); opacity: 0; pointer-events: none; }
+@media (max-width: 760px) { .cart-backdrop .cart-drawer { transform-origin: calc(100% - 38px) calc(100% - 38px); } }
+@media (prefers-reduced-motion: reduce) { .cart-backdrop, .cart-backdrop .cart-drawer { transition: none; } }
+
+/* Die ganze Tuete ist ein Link zur Kasse. */
+.gb-tuete { display: block; color: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gb-tuete .gb-b1, .gb-tuete .cart-kasse__summe, .gb-tuete .cart-kasse__btn { transition: filter .15s ease, transform .15s ease; }
+.gb-tuete:hover .gb-b1, .gb-tuete:hover .cart-kasse__summe, .gb-tuete:hover .cart-kasse__btn { filter: brightness(.92); }
+.gb-tuete:active .cart-kasse__btn { transform: translateY(1px); }
+.gb-tuete:hover .gb-pfeil { transform: translateX(3px); }
+.gb-pfeil { transition: transform .15s ease; }
+.gb-tuete:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+
+/* Versand: Paketklassen, die passende hervorgehoben. */
+.gb-pakete { display: flex; gap: 6px; margin: 2px 0 8px; }
+.gb-paket { flex: 1 1 0; min-width: 0; text-align: center; padding: 7px 2px; border: 1px solid var(--rule-strong); color: var(--text-muted); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.gb-paket.is-aktiv { background: var(--text); border-color: var(--text); color: var(--ink); }
+.gb-paket-info { margin: 0 0 6px; font-size: 11px; line-height: 1.45; color: var(--text-muted); }

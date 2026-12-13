@@ -45,7 +45,7 @@ test("feste Tarife: nur DHL zu Privatpreisen je Gewichtsklasse, Hoeherversicheru
   assert.equal(versandQuelle({ VERSAND_QUELLE: "packlink" }), "packlink");
 });
 
-test("feste Tarife brauchen kein Packlink; ab 99 EUR kostet der guenstigste Versand nichts", async () => {
+test("feste Tarife brauchen kein Packlink; ab 119 EUR kostet der guenstigste Versand nichts", async () => {
   versandCacheLeeren();
   const original = globalThis.fetch;
   globalThis.fetch = async url => { throw new Error(`kein Netz erwartet: ${url}`); };
@@ -55,14 +55,18 @@ test("feste Tarife brauchen kein Packlink; ab 99 EUR kostet der guenstigste Vers
     // 150 EUR: DHL kostenlos, keine Hoeherversicherung (erst ueber 500 EUR).
     const frei = versandkostenfreiAnwenden(ergebnis, 15000);
     assert.deepEqual(frei.optionen.map(o => [o.id, o.preisCents]), [["fest-dhl-M", 0]]);
-    const unter = versandkostenfreiAnwenden(ergebnis, 9899);
-    assert.deepEqual(unter.optionen.map(o => o.preisCents), [769]);
+    // Grenze seit 13.12.2026: 119 EUR (Inhaber) - 99 und 118,99 EUR zahlen den DHL-Preis.
+    for (const wert of [9899, 9900, 11899]) {
+      const unter = versandkostenfreiAnwenden(ergebnis, wert);
+      assert.deepEqual(unter.optionen.map(o => o.preisCents), [769], `${wert} Cent zahlt Versand`);
+    }
+    assert.deepEqual(versandkostenfreiAnwenden(ergebnis, 11900).optionen.map(o => o.preisCents), [0], "genau 119 EUR ist kostenlos");
     // 600 EUR: Hoeherversicherung waehlbar, kostet nur den Aufpreis.
     const teuer = versandkostenfreiAnwenden(ergebnis, 60000);
     assert.deepEqual(teuer.optionen.map(o => [o.id, o.preisCents, o.versichertBisCents]), [["fest-dhl-M", 0, 50000], ["fest-dhl-versichert-M", preiseZum(VERSAND.tarife.find(t => t.id === "dhl-versichert")).M - preiseZum(VERSAND.tarife.find(t => t.id === "dhl")).M, 250000]]);
     assert.deepEqual(versandkostenfreiAnwenden(ergebnis, 50000).optionen.length, 1, "genau 500 EUR deckt die normale Haftung");
     // Die Kasse zeigt "versichert bis 500 €", Packstation geht.
-    const kasse = oeffentlicheOptionen(unter, new Date("2026-10-08T10:00:00Z"));
+    const kasse = oeffentlicheOptionen(versandkostenfreiAnwenden(ergebnis, 9899), new Date("2026-10-08T10:00:00Z"));
     assert.deepEqual(kasse.optionen.map(o => [o.carrier, o.abholstation, o.versichertBisCents, o.tage]),
       [["DHL", true, 50000, 2]]);
     assert.equal(kasse.paketName, "bis 5 kg");
