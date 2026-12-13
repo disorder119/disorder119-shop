@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import worker from "./worker-entry.js";
-import { assertCouponUsable, CouponCheckoutError } from "./coupon-checkout.js";
+import { applyCouponToCreatedOrder, assertCouponUsable, CouponCheckoutError } from "./coupon-checkout.js";
 import { bestellGutschein, formatOrderConfirmation, loadOrderForConfirmation } from "./customer-mail.js";
 import { renderInvoice } from "./tax-invoice.js";
 import { claimCouponForOrder, issueRewardCoupon } from "./game-rewards.js";
@@ -433,6 +433,57 @@ test("item code for a piece that is not in the order: order cancelled, code free
     assert.deepEqual({ ...DB.raw.prepare("SELECT status,reserved_order_id FROM reward_coupons").get() },
       { status: "ACTIVE", reserved_order_id: null });
     assert.equal(netz.patches.length, 0, "PayPal-Betrag nie veraendert");
+  } finally {
+    netz.restore();
+  }
+});
+
+test("Aktionscode THANKS19 (Flyer): 19 % auf den Warenwert, fuer alle und mehrfach einloesbar", async () => {
+  versandCacheLeeren();
+  const netz = workerNetz();
+  const DB = sqliteD1(allMigrations());
+  const env = { DB, GITHUB_TOKEN: "gh-test", PAYPAL_CLIENT_ID: "id", PAYPAL_CLIENT_SECRET: "secret", AKTIONSCODES: "THANKS19:19" };
+  const anWorker = (ziel, init = {}) => worker.fetch(new Request(ziel, {
+    method: init.method || "GET", headers: { ...(init.headers || {}), Origin: "https://disorder119.com" }, body: init.body,
+  }), env);
+  try {
+    const pruefung = await anWorker("https://api.disorder119.com/coupons/validate", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: " thanks19 " }),
+    });
+    assert.deepEqual(await pruefung.json(), { valid: true, discountPercent: 19, oneTime: false });
+    // Zwei Bestellungen nacheinander: beide bekommen 19 %, der Code bleibt gueltig.
+    for (let runde = 1; runde <= 2; runde++) {
+      const s = seite({ search: "?artikel=9428", store: { [CODE_KEY]: "THANKS19" }, felder: KUNDIN,
+        antworten: { "/data/catalog.json": json([STUECK]), "/versand/optionen": anWorker, "/create-order": anWorker, "/coupons/validate": anWorker } });
+      s.laden(PROMOS);
+      s.laden(KASSE);
+      await ruhe();
+      assert.equal(await s.kontext.zahlung.createOrder(), `PAYPAL-${runde}`);
+      const betrag = netz.patches.at(-1);
+      assert.equal(betrag.breakdown ? betrag.breakdown.item_total.value : betrag.value, "121.50", "150 EUR -> 121,50 EUR");
+      // Wiederholter create-order-Aufruf derselben Bestellung: kein zweiter Abzug.
+      const offen = DB.raw.prepare("SELECT id FROM commerce_orders WHERE status='PAYMENT_PENDING'").get();
+      const nochmal = await applyCouponToCreatedOrder(env, "THANKS19", { orderId: offen.id });
+      assert.equal(nochmal.discountPercent, 19);
+      assert.equal(DB.raw.prepare("SELECT subtotal_cents FROM commerce_orders WHERE id=?").get(offen.id).subtotal_cents, 12150);
+      assert.equal(netz.patches.length, runde, "PayPal nur einmal je Bestellung angepasst");
+      // Wie nach abgebrochener Zahlung: Stueck wieder frei fuer die naechste Runde.
+      DB.raw.prepare("UPDATE payments SET status='CANCELLED' WHERE status='CREATED'").run();
+      DB.raw.prepare("UPDATE commerce_orders SET status='CANCELLED' WHERE status='PAYMENT_PENDING'").run();
+      DB.raw.prepare("UPDATE reservations SET status='CANCELLED' WHERE status='RESERVED'").run();
+      DB.raw.prepare("UPDATE inventory SET status='CANCELLED',version=version+1 WHERE status IN ('RESERVED','PAYMENT_PENDING')").run();
+      DB.raw.prepare("UPDATE inventory SET status='AVAILABLE',version=version+1 WHERE status='CANCELLED'").run();
+    }
+    const bestellungen = DB.raw.prepare("SELECT id,subtotal_cents FROM commerce_orders ORDER BY created_at").all();
+    assert.equal(bestellungen.length, 2);
+    assert.ok(bestellungen.every(b => b.subtotal_cents === 12150), JSON.stringify(bestellungen));
+    assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM reward_coupons").get().n, 0, "kein Eintrag in reward_coupons");
+    assert.deepEqual(await bestellGutschein(env, bestellungen[0].id), { cents: 2850, code: "THANKS19", hint: "KS19", itemId: null });
+    // Ohne AKTIONSCODES (oder "aus") gilt der Code nicht.
+    const aus = await worker.fetch(new Request("https://api.disorder119.com/coupons/validate", {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: "https://disorder119.com" }, body: JSON.stringify({ code: "THANKS19" }),
+    }), { ...env, AKTIONSCODES: "aus" });
+    assert.deepEqual(await aus.json(), { valid: false });
   } finally {
     netz.restore();
   }

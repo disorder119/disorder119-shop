@@ -43,6 +43,9 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 WAECHTER_TELEGRAM = "dringend"
 # Newsletter-Willkommensrabatt 10 % pausiert (11.12.2026); "an" + RABATT=true in assets/newsletter.js schaltet ihn wieder ein.
 NEWSLETTER_RABATT = "aus"
+# Aktionscodes fuer alle, mehrfach einloesbar (game-rewards.js aktionscode): Code:Prozent,
+# mehrere mit Komma. THANKS19 = Flyer-QR https://disorder119.com/?code=THANKS19 (13.12.2026). "aus" schaltet ab.
+AKTIONSCODES = "THANKS19:19"
 # DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
 # freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
 DHL_STANDORTSUCHE = "an"
@@ -147,6 +150,9 @@ GEO_SPERRE_LAENDER = "RU,BY,IN,KP,IR"
 WAECHTER_TELEGRAM = "dringend"
 # Newsletter-Willkommensrabatt 10 % pausiert (11.12.2026); "an" + RABATT=true in assets/newsletter.js schaltet ihn wieder ein.
 NEWSLETTER_RABATT = "aus"
+# Aktionscodes fuer alle, mehrfach einloesbar (game-rewards.js aktionscode): Code:Prozent,
+# mehrere mit Komma. THANKS19 = Flyer-QR https://disorder119.com/?code=THANKS19 (13.12.2026). "aus" schaltet ab.
+AKTIONSCODES = "THANKS19:19"
 # DHL Unified Location Finder in der Kasse (abholorte.js): schriftlich von DHL
 # freigegeben am 03.12.2026 (Ticket 330984), nur DHL-Standorte.
 DHL_STANDORTSUCHE = "an"

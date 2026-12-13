@@ -68,6 +68,25 @@ export function normalizeArtikelCode(value) {
   return /^[A-Z0-9]{6,32}$/.test(code) ? code : "";
 }
 
+// Aktionscodes (Flyer-QR https://disorder119.com/?code=THANKS19, Inhaber
+// 13.12.2026): ein Code fuer alle, mehrfach einloesbar, Prozent auf den
+// Warenwert. Nicht in reward_coupons - gepflegt in wrangler.toml:
+// AKTIONSCODES = "THANKS19:19" (Code:Prozent, mehrere mit Komma), "aus"/leer
+// schaltet alle ab. Liefert eine Zeile im Format von reward_coupons.
+export function aktionscode(env, value) {
+  const code = normalizeArtikelCode(value);
+  const liste = String(env?.AKTIONSCODES || "").trim();
+  if (!code || !liste || liste.toLowerCase() === "aus") return null;
+  for (const eintrag of liste.split(",")) {
+    const [name, prozent] = eintrag.split(":").map(teil => String(teil || "").trim());
+    const bps = Math.round(Number(String(prozent).replace(",", ".")) * 100);
+    if (normalizeArtikelCode(name) === code && Number.isFinite(bps) && bps > 0 && bps < 10000) {
+      return { id: `aktion:${code}`, code, discount_bps: bps, status: "ACTIVE", aktion: true };
+    }
+  }
+  return null;
+}
+
 // Alles, was die Kasse einloesen kann: Spiel-/Newsletter-Code oder Artikel-Code.
 export function normalizeEinloesbarerCode(value) {
   return normalizeCouponCode(value) || normalizeArtikelCode(value);
@@ -392,6 +411,8 @@ async function getLeaderboard(request, env, url, origin) {
 }
 
 export async function findValidCoupon(env, value) {
+  const aktion = aktionscode(env, value);
+  if (aktion) return aktion;
   const code = normalizeEinloesbarerCode(value);
   if (!code) return null;
   const db = requireDb(env);
@@ -444,10 +465,13 @@ async function validateCoupon(request, env, origin) {
       fixedPriceCents: Number(row.fixed_price_cents), itemLabel: String(row.item_label || ""),
     }, 200, origin);
   }
-  return json({ valid: true, discountPercent: row.discount_bps / 100, oneTime: true }, 200, origin);
+  return json({ valid: true, discountPercent: row.discount_bps / 100, oneTime: !row.aktion }, 200, origin);
 }
 
 export async function claimCouponForOrder(env, value, orderId, subtotalCents) {
+  // Aktionscode: nichts zu reservieren, er bleibt fuer alle einloesbar.
+  const aktion = aktionscode(env, value);
+  if (aktion) return { couponId: aktion.id, orderId: String(orderId), aktion: true, ...discountForSubtotal(subtotalCents, aktion.discount_bps) };
   const code = normalizeEinloesbarerCode(value);
   if (!code) return null;
   const db = requireDb(env);
