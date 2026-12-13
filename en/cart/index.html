@@ -7,7 +7,7 @@
      Google-Daten (ItemList). Je nachdem, ob der Browser das Bild vor oder nach dem ersten Parse-Schritt
      anforderte, rechnete Lighthouse am Handy bis zu 1,1 s Wartezeit dazu (Startseite 86-98 Punkte). -->
 
-<link rel="stylesheet" href="/assets/app.css?v=9030d1c2ef">
+<link rel="stylesheet" href="/assets/app.css?v=95d28cc08e">
 <meta name="theme-color" content="#000000">
 <meta name="application-name" content="Disorder119">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,20 +30,20 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="fr_FR">
-<meta property="og:title" content="Cart | Disorder119">
+<meta property="og:title" content="Shopping Bag | Disorder119">
 <meta property="og:description" content="Vintage archive shop for pre-owned designer fashion: Prada, Dior, Jean Paul Gaultier, Yves Saint Laurent, Y-3 and more. Each piece available only once, individually photographed.">
 <meta property="og:url" content="https://disorder119.com/en/cart/">
 <meta property="og:image" content="https://disorder119.com/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Cart | Disorder119">
+<meta property="og:image:alt" content="Shopping Bag | Disorder119">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cart | Disorder119">
+<meta name="twitter:title" content="Shopping Bag | Disorder119">
 <meta name="twitter:description" content="Vintage archive shop for pre-owned designer fashion: Prada, Dior, Jean Paul Gaultier, Yves Saint Laurent, Y-3 and more. Each piece available only once, individually photographed.">
 <meta name="twitter:image" content="https://disorder119.com/assets/og-image.png">
-<meta name="twitter:image:alt" content="Cart | Disorder119">
+<meta name="twitter:image:alt" content="Shopping Bag | Disorder119">
 
-<title>Cart | Disorder119</title>
+<title>Shopping Bag | Disorder119</title>
 <!-- theme.css traegt fast nur die weisse Ansicht: am Handy nach dem ersten Bild, bei weisser Ansicht sofort (spaet-lader.js). -->
 <link rel="d119-spaet" href="/assets/theme.css?v=bdbcc20f17" data-sofort-bei-hell>
 <link rel="stylesheet" href="/assets/theme.css?v=bdbcc20f17" media="(min-width: 861px)">
@@ -227,16 +227,8 @@ html.ui-kopf .masthead__index { margin-top: 8px; }
      Warenkorb liegt (wie eine Benachrichtigung), bleibt aber ueber allen
      Ansichten sichtbar (eigenstaendiges Element ausserhalb von #modeRail
      und #appShell, daher von deren hidden-Zustand unberuehrt). -->
-<a class="cart-bag" id="cartToggle" href="/cart/" data-i18n-aria="cartOpenAria" aria-label="Warenkorb öffnen">
-  <svg viewBox="0 0 240 300" role="img" aria-hidden="true">
-    <title>Disorder119 Warenkorb</title>
-    <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M28 20H126C181 20 214 56 214 111V189C214 244 181 280 126 280H28Z"/>
-      <path d="M77 106L93 86H147L163 106V220C163 230 155 238 145 238H95C85 238 77 230 77 220Z"/>
-      <path d="M96 87V68C96 54 107 43 120 43C133 43 144 54 144 68V87"/>
-      <circle cx="120" cy="110" r="6"/>
-    </g>
-  </svg>
+<a class="cart-bag" id="cartToggle" href="/cart/" data-i18n-aria="cartOpenAria" aria-label="Shopping Bag öffnen">
+  <svg class="gk" viewBox="0 0 64 64" aria-hidden="true"><g class="oben"><path class="griff" d="M24 21V16A8 8 0 0 1 40 16V21"/><rect class="teil" x="13" y="21" width="36" height="7"/></g><g class="mitte"><rect class="teil" x="18" y="30.5" width="36" height="20"/></g><g class="unten"><path class="teil" d="M10 53H46V57.5Q46 59.5 44 59.5H12Q10 59.5 10 57.5Z"/></g></svg>
   <span class="cart-bag__badge" id="cartCountNav" aria-hidden="true">0</span>
 </a>
 
@@ -476,21 +468,11 @@ html.ui-kopf .masthead__index { margin-top: 8px; }
 </div>
 
 <div class="cart-backdrop" id="cartBackdrop">
-  <div class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" data-i18n-aria="cartAria" aria-label="Warenkorb">
+  <div class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" data-i18n-aria="cartAria" aria-label="Shopping Bag">
     <div class="cart-drawer__head">
       <div class="cart-drawer__brand">
-        <svg class="cart-drawer__brand-icon" viewBox="0 0 240 300" role="img" aria-hidden="true">
-          <title>Disorder119 Warenkorb</title>
-          <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M28 20H126C181 20 214 56 214 111V189C214 244 181 280 126 280H28Z"/>
-            <path d="M77 106L93 86H147L163 106V220C163 230 155 238 145 238H95C85 238 77 230 77 220Z"/>
-            <path d="M96 87V68C96 54 107 43 120 43C133 43 144 54 144 68V87"/>
-            <circle cx="120" cy="110" r="6"/>
-          </g>
-          <circle cx="120" cy="166" r="28" fill="currentColor"/>
-          <text id="cartCountDrawer" x="120" y="176" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800" style="fill: var(--surface);">0</text>
-        </svg>
-        <h2 data-i18n="cartHeading">Warenkorb</h2>
+        <span class="gb-kopf"><svg class="gk" viewBox="0 0 64 64" aria-hidden="true"><g class="oben"><path class="griff" d="M24 21V16A8 8 0 0 1 40 16V21"/><rect class="teil" x="13" y="21" width="36" height="7"/></g><g class="mitte"><rect class="teil" x="18" y="30.5" width="36" height="20"/></g><g class="unten"><path class="teil" d="M10 53H46V57.5Q46 59.5 44 59.5H12Q10 59.5 10 57.5Z"/></g></svg></span>
+        <h2 class="gb-titel" id="cartTitle"><span data-i18n="cartHeading">Shopping Bag</span><sup id="cartCountDrawer"></sup></h2>
       </div>
       <button class="modal__close" id="cartClose" type="button" data-i18n-aria="closeAria" aria-label="Schließen">✕</button>
     </div>
@@ -502,7 +484,7 @@ html.ui-kopf .masthead__index { margin-top: 8px; }
 
 <script>window.SHOP_CONFIG = {"whatsappNumber": "", "email": "disorder119shop@gmail.com", "paypalClientId": "BAAcvD8X1aHIk42UUDAMZkYZ2i5gKLPCXZDBzbWjsh-axJ_6551l-FXgDdboqGtmZSidZbGWon2cQ_SuaI", "shopWorkerUrl": "https://api.disorder119.com", "turnstileSiteKey": "0x4AAAAAAFHqI2j_AitAYIKF", "instagram": "https://www.instagram.com/disorder119_/", "environment": "live", "features": {"paypalCheckout": true, "customerAccounts": true}};</script>
 <script src="/assets/pwa.js?v=188add6d6a"></script>
-<script src="/assets/app.js?v=5bd550d4dd"></script>
+<script src="/assets/app.js?v=0f5394d563"></script>
 <script src="/assets/catalog-filter-simplify.js"></script>
 <script src="/assets/archiv-navigation.js?v=3faa0e5ca7"></script>
 <script src="/assets/rental-v2.js"></script>
