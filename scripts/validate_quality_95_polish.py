@@ -44,7 +44,9 @@ def main() -> None:
     require("Interne Artikelnummern bleiben in ARTICLE_ITEM/Anfragen erhalten" in build, "interne Artikelnummern wurden aus Produktdaten entfernt")
 
     # Purchase enquiry completeness, including an optional customer note.
-    require("QUALITY95_CART_MESSAGE" in app and "QUALITY95_CART_LINK_REFRESH" in app, "optionale Kundennachricht im Warenkorb fehlt")
+    # Shopping Bag (Inhaber 13.12.2026): keine Kundennachricht/Anfrage mehr im Bag,
+    # gekauft wird an der Kasse. Die Anfrage-Bausteine (buildOrderText) bleiben.
+    require("D119_BAG_OHNE_ANFRAGE" in app and 'id="cartOrderMessage"' not in app, "Shopping Bag zeigt wieder Kundennachricht/Anfrage")
     require("cartOrderMessage.trim()" in app and "purchaseMessageLabel()" in app, "Kundennachricht wird nicht in Kaufanfrage übernommen")
     require('rows.push("URL: " + location.origin + langHome(LANG) + "artikel/" + (it.url_slug || it.id) + "/")' in app, "Produkt-URL fehlt in Warenkorbanfrage")
     require('it.article || it.id' in app, "interne Artikelnummer fehlt in Warenkorbanfrage")

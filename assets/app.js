@@ -187,7 +187,7 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
 
   var I18N = {
     de: {
-      langGroupAria: "Sprache wählen", cartOpenAria: "Shopping Bag öffnen",
+      langGroupAria: "Sprache wählen", cartOpenAria: "Shopping Bag öffnen", cartMinimize: "Shopping Bag minimieren",
       eyebrow: "Designer-, Vintage- und Contemporary-Pieces mit Fokus auf Qualität, Authentizität und Zeitlosigkeit",
       wordmarkKicker: "Das kuratierte Archiv von",
       metaTotalLabel: "Objekte im Archiv", metaAvailableLabel: "Verfügbar", metaBrandsLabel: "Marken",
@@ -247,7 +247,7 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
       shipFree: "kostenlos", shipFreeMissing: "Noch {betrag} bis zum kostenlosen Versand",
       shipArrives: "Heute bestellt – voraussichtlich bei dir zwischen {von} und {bis}.",
       cartTrust: "Versand innerhalb Deutschlands · gesetzliches Widerrufsrecht (14 Tage)",
-      shipParcelS: "bis 2 kg", shipParcelM: "bis 5 kg", shipParcelL: "bis 10 kg", shipParcelXL: "bis 20 kg", shipParcelXXL: "bis 31,5 kg",
+      shipParcelFor: "{n} · DHL Paket {paket} · nach Deutschland, EU-Länder an der Kasse", shipParcelS: "bis 2 kg", shipParcelM: "bis 5 kg", shipParcelL: "bis 10 kg", shipParcelXL: "bis 20 kg", shipParcelXXL: "bis 31,5 kg",
       cartWhatsapp: "Anfrage per WhatsApp senden", cartEmail: "Anfrage per E-Mail",
       cartMailApp: "Mail-App öffnen", cartGmail: "Gmail im Browser öffnen",
       cartEmailHint: "Wähle, wo du die vorbereitete Anfrage öffnen möchtest. Du kannst sie dort bearbeiten und selbst absenden.",
@@ -331,7 +331,7 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
       legalDatenschutzHtml: window.D119Legal.de.legalDatenschutzHtml
     },
     en: {
-      langGroupAria: "Choose language", cartOpenAria: "Open shopping bag",
+      langGroupAria: "Choose language", cartOpenAria: "Open shopping bag", cartMinimize: "Minimize shopping bag",
       eyebrow: "Designer, vintage and contemporary pieces with a focus on quality, authenticity and timelessness",
       wordmarkKicker: "The curated archive of",
       metaTotalLabel: "Pieces in the archive", metaAvailableLabel: "Available", metaBrandsLabel: "Brands",
@@ -391,7 +391,7 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
       shipFree: "free", shipFreeMissing: "{betrag} more for free shipping",
       shipArrives: "Order today – expected to arrive between {von} and {bis}.",
       cartTrust: "Shipping within Germany · statutory 14-day right of withdrawal",
-      shipParcelS: "up to 2 kg", shipParcelM: "up to 5 kg", shipParcelL: "up to 10 kg", shipParcelXL: "up to 20 kg", shipParcelXXL: "up to 31.5 kg",
+      shipParcelFor: "{n} · DHL parcel {paket} · to Germany, EU countries at checkout", shipParcelS: "up to 2 kg", shipParcelM: "up to 5 kg", shipParcelL: "up to 10 kg", shipParcelXL: "up to 20 kg", shipParcelXXL: "up to 31.5 kg",
       cartWhatsapp: "Send request via WhatsApp", cartEmail: "Request by email",
       cartMailApp: "Open email app", cartGmail: "Open Gmail in browser",
       cartEmailHint: "Choose where to open your prepared request. You can edit it there and send it yourself.",
@@ -475,7 +475,7 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
       legalDatenschutzHtml: window.D119Legal.en.legalDatenschutzHtml
     },
     fr: {
-      langGroupAria: "Choisir la langue", cartOpenAria: "Ouvrir le Shopping Bag",
+      langGroupAria: "Choisir la langue", cartOpenAria: "Ouvrir le Shopping Bag", cartMinimize: "Réduire le Shopping Bag",
       eyebrow: "Pièces de créateurs, vintage et contemporaines, avec un accent sur la qualité, l'authenticité et l'intemporalité",
       wordmarkKicker: "L'archive sélectionnée de",
       metaTotalLabel: "Objets dans l'archive", metaAvailableLabel: "Disponibles", metaBrandsLabel: "Marques",
@@ -535,7 +535,7 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
       shipFree: "gratuite", shipFreeMissing: "Plus que {betrag} pour la livraison gratuite",
       shipArrives: "Commande aujourd’hui – livraison prévue entre le {von} et le {bis}.",
       cartTrust: "Livraison en Allemagne · droit légal de rétractation (14 jours)",
-      shipParcelS: "jusqu’à 2 kg", shipParcelM: "jusqu’à 5 kg", shipParcelL: "jusqu’à 10 kg", shipParcelXL: "jusqu’à 20 kg", shipParcelXXL: "jusqu’à 31,5 kg",
+      shipParcelFor: "{n} · colis DHL {paket} · vers l’Allemagne, pays de l’UE à la commande", shipParcelS: "jusqu’à 2 kg", shipParcelM: "jusqu’à 5 kg", shipParcelL: "jusqu’à 10 kg", shipParcelXL: "jusqu’à 20 kg", shipParcelXXL: "jusqu’à 31,5 kg",
       cartWhatsapp: "Envoyer la demande par WhatsApp", cartEmail: "Demande par e-mail",
       cartMailApp: "Ouvrir l’application e-mail", cartGmail: "Ouvrir Gmail dans le navigateur",
       cartEmailHint: "Choisis où ouvrir ta demande préparée. Tu pourras la modifier et l’envoyer toi-même.",
@@ -1128,14 +1128,29 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
   }
   // Im Warenkorb nur eine Zeile: der guenstigste Versand ("ab", wenn es
   // mehrere Arten gibt). Gewaehlt wird an der Kasse.
+  // Paketklassen wie an der Kasse (config/shop-config.json versand.pakete).
+  // Welche passt, rechnet der Worker aus Gewicht und Volumen der Stuecke.
+  var VERSAND_PAKETE = ["S", "M", "L", "XL", "XXL"];
   function cartVersandHtml() {
     var d = cartVersand.daten;
     var o = cartVersandOption();
-    var label = t("shipLine") + (d ? " (" + [o && o.carrier, t("shipParcel") + " " + versandPaketName(d)].filter(Boolean).join(", ") + ")" : "");
+    var label = t("shipLine") + (o && o.carrier ? " · " + o.carrier : "");
     var wert = o
       ? (o.preisCents === 0 ? t("shipFree") : (d.optionen.length > 1 ? t("shipFrom") + " " : "") + fmtPrice(o.preisCents / 100))
       : (cartVersand.laedt ? t("shipLoading") : t("shipLater"));
     var html = '<div class="cart-total cart-total--line cart-versand"><span>' + escapeHtml(label) + "</span><span>" + escapeHtml(wert) + "</span></div>";
+    // Paketgroesse sichtbar "angekreuzt" (Inhaber 13.12.2026): alle Klassen,
+    // die passende hervorgehoben - bei mehreren Teilen z. B. "bis 5 kg".
+    if (d && d.paket && VERSAND_PAKETE.indexOf(d.paket) !== -1) {
+      var n = cart.filter(function (id) { return !!findItem(id); }).length;
+      html += '<div class="gb-pakete" aria-hidden="true">' + VERSAND_PAKETE.map(function (k) {
+        var kg = (/(\d[\d.,]*\s*kg)/.exec(t("shipParcel" + k)) || [t("shipParcel" + k)])[0];
+        return '<span class="gb-paket' + (k === d.paket ? " is-aktiv" : "") + '">' + escapeHtml(kg) + "</span>";
+      }).join("") + "</div>" +
+        '<p class="gb-paket-info">' + escapeHtml(tFormat("shipParcelFor", {
+          n: n + " " + t(n === 1 ? "cartPiece" : "cartPieces"), paket: versandPaketName(d)
+        })) + "</p>";
+    }
     // Ab 99 € kostenlos (Grenze vom Worker): wie viel noch fehlt, mit Balken.
     var frei = d && d.frei;
     if (frei && !frei.erreicht && frei.fehltCents > 0 && frei.abCents > 0) {
@@ -1159,12 +1174,15 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
     var n = cart.filter(function (id) { return !!findItem(id); }).length;
     // "zzgl. Versand" nur, solange kein Versandpreis bekannt ist - ab 99 €
     // ist er 0 und trotzdem schon in der Summe.
-    bar.innerHTML = '<svg class="gb-griff" viewBox="0 0 64 22" aria-hidden="true"><path d="M14 22V14A18 12 0 0 1 50 14V22" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>' +
-      '<div class="gb-b1"><span>' + n + " " + escapeHtml(t(n === 1 ? "cartPiece" : "cartPieces")) + "</span><span>DISORDER119</span></div>" +
-      '<div class="cart-kasse__summe"><span>' + escapeHtml(t("cartTotal")) +
-      (cartVersandOption() ? "" : ' <small>' + escapeHtml(t("cartPlusShipping")) + "</small>") + "</span><strong>" + escapeHtml(betrag) + "</strong></div>" +
-      '<a class="cart-kasse__btn" href="' + langHome(LANG) + 'kasse/"><span>' + escapeHtml(t("cartCheckout")) + "</span>" +
-      '<svg class="gb-pfeil" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6H20M15 1L20 6L15 11" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>' +
+    // Die ganze Tuete ist der Weg zur Kasse (Inhaber 13.12.2026): ein Link
+    // ueber Griff und alle drei Baender.
+    bar.innerHTML = '<a class="gb-tuete" href="' + langHome(LANG) + 'kasse/">' +
+      '<svg class="gb-griff" viewBox="0 0 64 22" aria-hidden="true"><path d="M14 22V14A18 12 0 0 1 50 14V22" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>' +
+      '<span class="gb-b1"><span>' + n + " " + escapeHtml(t(n === 1 ? "cartPiece" : "cartPieces")) + "</span><span>DISORDER119</span></span>" +
+      '<span class="cart-kasse__summe"><span>' + escapeHtml(t("cartTotal")) +
+      (cartVersandOption() ? "" : ' <small>' + escapeHtml(t("cartPlusShipping")) + "</small>") + "</span><strong>" + escapeHtml(betrag) + "</strong></span>" +
+      '<span class="cart-kasse__btn"><span>' + escapeHtml(t("cartCheckout")) + "</span>" +
+      '<svg class="gb-pfeil" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6H20M15 1L20 6L15 11" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span></a>' +
       // Zahlungsmittel und Lieferbeschraenkung zu Beginn des Bestellvorgangs (§ 312j Abs. 1 BGB).
       '<p class="cart-kasse__vertrauen">' + zahlartLogos() + "<span>" + escapeHtml(t("cartTrust")) + "</span></p>";
     bar.hidden = false;
@@ -1312,8 +1330,6 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
       });
     });
 
-    var hasWhatsapp = !!SHOP_CONFIG.whatsappNumber;
-    var hasEmail = !!SHOP_CONFIG.email;
     // Versand als eigene Auswahl: der Gesamtpreis inklusive Versand muss vor
     // der Bestellung sichtbar sein, nicht erst bei PayPal.
     cartVersandLaden();
@@ -1323,22 +1339,11 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
       sumHtml += '<div class="cart-total cart-total--line"><span>' + t("cartSubtotal") + '</span><span>' + fmtPrice(total) + "</span></div>";
     }
     sumHtml += cartVersandHtml();
+    // Shopping Bag (Inhaber 13.12.2026): keine Kundennachricht und keine
+    // Anfrage per E-Mail/WhatsApp mehr im Bag - gekauft wird an der Kasse.
+    // D119_BAG_OHNE_ANFRAGE
     var footHtml = sumHtml +
-      '<div class="cart-total"><span>' + t("cartTotal") + '</span><span>' + cartTotalDisplay(total + shipping, hasUnknownPrice) + "</span></div>" +
-      '<label class="cart-order-message"><span>' + purchaseMessageLabel() + ' <small>(' + (LANG === "de" ? "optional" : LANG === "fr" ? "facultatif" : "optional") + ')</small></span>' +
-      '<textarea id="cartOrderMessage" maxlength="500" placeholder="' + escapeHtml(purchaseMessagePlaceholder()) + '">' + escapeHtml(cartOrderMessage) + '</textarea></label>';
-    // Bezahlt wird an der Kasse (/kasse/) - hier nur die unverbindliche Anfrage.
-    if (hasWhatsapp) {
-      footHtml += '<a class="cart-checkout-btn cart-checkout-btn--whatsapp" data-cart-inquiry="whatsapp" target="_blank" rel="noopener" href="#">' + t("cartWhatsapp") + '</a>';
-    }
-    if (hasEmail) {
-      footHtml += '<button type="button" class="cart-checkout-btn cart-checkout-btn--email" data-cart-email-open aria-haspopup="dialog" aria-controls="cartEmailDialog">' + t("cartEmail") + '</button>';
-      ensureCartEmailDialog();
-    }
-    if (!hasWhatsapp && !hasEmail) {
-      footHtml += '<p class="cart-config-warning">' + t("cartConfigWarning") + '</p>';
-    }
-    footHtml += '<p class="cart-note">' + t("cartNote") + '</p>';
+      '<div class="cart-total"><span>' + t("cartTotal") + '</span><span>' + cartTotalDisplay(total + shipping, hasUnknownPrice) + "</span></div>";
     foot.innerHTML = footHtml;
     cartKasseZeichnen(total, shipping, hasUnknownPrice);
 
@@ -1388,6 +1393,8 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
 
   var cartLastFocusEl = null;
   function showCartUI() {
+    clearTimeout(cartMinimierenTimer);
+    document.getElementById("cartBackdrop").classList.remove("cart-backdrop--minimieren");
     renderCartDrawer(true);
     cartLastFocusEl = document.activeElement;
     document.getElementById("cartBackdrop").classList.add("open");
@@ -1395,11 +1402,22 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
     document.getElementById("cartClose").focus();
   }
 
+  // Minimieren (Inhaber 13.12.2026): der Bag schrumpft in den schwebenden
+  // Tueten-Knopf unten rechts, statt weggeschoben zu werden.
+  var cartMinimierenTimer = 0;
   function hideCartUI() {
     if (cartEmailDialog && cartEmailDialog.open) cartEmailDialog.close();
-    document.getElementById("cartBackdrop").classList.remove("open");
-    document.body.style.overflow = "";
-    if (cartLastFocusEl && typeof cartLastFocusEl.focus === "function") cartLastFocusEl.focus();
+    var backdrop = document.getElementById("cartBackdrop");
+    var fertig = function () {
+      backdrop.classList.remove("open", "cart-backdrop--minimieren");
+      document.body.style.overflow = "";
+      if (cartLastFocusEl && typeof cartLastFocusEl.focus === "function") cartLastFocusEl.focus();
+    };
+    clearTimeout(cartMinimierenTimer);
+    var ruhig = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!backdrop.classList.contains("open") || ruhig) { fertig(); return; }
+    backdrop.classList.add("cart-backdrop--minimieren");
+    cartMinimierenTimer = setTimeout(fertig, 240);
   }
   bindFocusTrap(
     document.getElementById("cartDrawer"),
@@ -1418,8 +1436,14 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
     // in der Tab-Historie u.U. gar keinen eigenen vorherigen Eintrag mehr -
     // "Zurueck" wuerde dann auf eine fremde Seite oder eine leere Seite
     // fuehren statt auf disorder119.com. Immer gezielt zur Sprach-Startseite.
-    if (location.pathname === CART_PATH) location.href = langHome(LANG);
-    else hideCartUI();
+    // Minimieren statt Neuladen (Inhaber 13.12.2026): per Klick geoeffnet ->
+    // ein Schritt zurueck (popstate schliesst); direkt aufgerufen -> Adresse
+    // ohne Neuladen auf die Startseite setzen. Die Seite dahinter bleibt stehen.
+    if (location.pathname === CART_PATH) {
+      if (history.state && history.state.cart) { history.back(); return; }
+      history.replaceState(null, "", langHome(LANG));
+    }
+    hideCartUI();
   }
 
   window.addEventListener("popstate", function () {
