@@ -658,7 +658,7 @@
       if (!daten) return;
       if (daten.valid === true) gutscheinInfo = Object.assign({ code: code }, daten);
       summeZeichnen();
-      // Versandkostenfrei gilt ab 99 € nach Abzug des Codes: Versand im Hintergrund neu laden.
+      // Versandkostenfrei gilt ab 119 € nach Abzug des Codes: Versand im Hintergrund neu laden.
       versandLaden(true);
     }).catch(function () { /* ohne Vorschau: der Abzug kommt bei PayPal */ });
   }

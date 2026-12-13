@@ -267,7 +267,7 @@ function versandBezeichnung(order, sprache = "de") {
   return `${wort} · ${art}${carrier ? ` (${carrier})` : ""}`;
 }
 
-// Ab 99 € Warenwert uebernimmt der Shop den Standardversand: dann
+// Ab der Grenze (119 € Warenwert) uebernimmt der Shop den Standardversand: dann
 // "kostenlos" statt "0,00 €" (versand.js, versandkostenfrei).
 function versandBetrag(cents, currency, sprache = "de") {
   return Number(cents) === 0 ? allgemein(sprache).kostenlos : euroAmount(cents, currency, sprache);

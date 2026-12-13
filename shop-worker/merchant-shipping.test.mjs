@@ -23,7 +23,7 @@ test('Merchant shipping lists every checkout country with the checkout price and
   const { festeOptionen, versandkostenfreiAnwenden } = await import('./versand.js');
   const { lieferlaender, zoneFuerLand } = await import('./versand-config.js');
   const items = ['T-Shirt', 'Coat', 'Boots', 'Bag'].flatMap(product_type =>
-    [20, 99, 600, 1500].map(price => ({product_type, price, title: product_type === 'Coat' ? 'Leder Mantel' : 'Cotton sample'})));
+    [20, 119, 600, 1500].map(price => ({product_type, price, title: product_type === 'Coat' ? 'Leder Mantel' : 'Cotton sample'})));
   const script = `import json,sys;from merchant_shipping import merchant_shipping_entries;from pathlib import Path;c=json.loads(Path('config/shop-config.json').read_text(encoding='utf-8'));print(json.dumps([merchant_shipping_entries(i,c) for i in json.loads(sys.stdin.read())]))`;
   const cwd = fileURLToPath(new URL('../', import.meta.url));
   const actual = JSON.parse(execFileSync(process.env.PYTHON || 'python', ['-c',script], {cwd,input:JSON.stringify(items),encoding:'utf8'}));
@@ -40,7 +40,7 @@ test('Merchant shipping lists every checkout country with the checkout price and
       expected, `${item.product_type} ${item.price}`);
     for (const e of actual[index]) assert.deepEqual([e.min_handling_time, e.max_handling_time], [1, 3]);
   });
-  // Deutschland ab 99 EUR kostenlos, die EU zahlt immer den DHL-Preis.
+  // Deutschland ab 119 EUR kostenlos, die EU zahlt immer den DHL-Preis.
   assert.equal(actual[1].find(e => e.country === 'DE').cents, 0);
   assert.ok(actual[1].find(e => e.country === 'FR').cents > 0);
 });

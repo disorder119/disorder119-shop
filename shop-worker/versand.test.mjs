@@ -47,7 +47,7 @@ const ITEMS = [
   { id: 9428, article: "9428", brand: "Jean Paul Gaultier", title: "Jean Paul Gaultier T-Shirt mit Print Damen Blau", price: 150, public_status: "AVAILABLE", category: "Tops", taxonomy_category: "Tops", product_type: "T-Shirt" },
   { id: 9401, article: "9401", brand: "Prada", title: "Prada Boots Damen Schwarz", price: 390, public_status: "AVAILABLE", category: "Shoes", taxonomy_category: "Shoes", product_type: "Boots" },
   { id: 9402, article: "9402", brand: "Dior", title: "Dior Jacke Herren Schwarz", price: 480, public_status: "AVAILABLE", category: "Jackets", taxonomy_category: "Jackets", product_type: "Jacket" },
-  // Unter der Grenze fuer versandkostenfrei (99 EUR).
+  // Unter der Grenze fuer versandkostenfrei (119 EUR).
   { id: 9403, article: "9403", brand: "Y-3", title: "Y-3 Logo-Shirt Schwarz", price: 60, public_status: "AVAILABLE", category: "Tops", taxonomy_category: "Tops", product_type: "T-Shirt" },
 ];
 
@@ -249,7 +249,7 @@ test("the server checks option and price at checkout", async () => {
     // Preis im Browser manipuliert oder bei Packlink geaendert.
     await assert.rejects(versandFuerBestellung(PACKLINK, [ITEMS[0]], "pl-S-20425", 1), err => err.code === "VERSAND_PREIS_GEAENDERT");
 
-    // Ab 99 EUR Warenwert: der guenstigste Standard kostet nichts, die
+    // Ab 119 EUR Warenwert: der guenstigste Standard kostet nichts, die
     // anderen Dienste nur den Aufpreis.
     const frei = await versandFuerBestellung(PACKLINK, [ITEMS[0]], "pl-S-20425", 0, 15000);
     assert.equal(frei.preisCents, 0);
@@ -259,7 +259,7 @@ test("the server checks option and price at checkout", async () => {
     // Wer den alten Preis gesehen hat, bekommt die neue Liste.
     await assert.rejects(versandFuerBestellung(PACKLINK, [ITEMS[0]], "pl-S-20425", 559, 15000), err => {
       assert.equal(err.code, "VERSAND_PREIS_GEAENDERT");
-      assert.deepEqual(err.versand.frei, { abCents: 9900, warenwertCents: 15000, erreicht: true, fehltCents: 0 });
+      assert.deepEqual(err.versand.frei, { abCents: 11900, warenwertCents: 15000, erreicht: true, fehltCents: 0 });
       return true;
     });
     // Knapp darunter: voller Preis, 0 Cent wird abgelehnt.
@@ -290,7 +290,7 @@ test("versandkostenfrei: only the cheapest standard is free, the rest costs the 
   const ersatz = versandkostenfreiAnwenden({ paket: "S", quelle: "ersatz", optionen: [{ id: "ersatz-S", art: "standard", preisCents: 590 }] }, 12000, konfig);
   assert.equal(ersatz.optionen[0].preisCents, 0);
   // Die echte Konfiguration: ab 99 Euro (seit 04.11.2026 nach Abzug eines Codes), nur in Deutschland (EU zahlt den DHL-Preis).
-  assert.deepEqual(VERSAND.versandkostenfrei, { abCents: 9900, zonen: ["DE"] });
+  assert.deepEqual(VERSAND.versandkostenfrei, { abCents: 11900, zonen: ["DE"] });
   const kaputt = structuredClone(shopConfig);
   kaputt.versand.versandkostenfrei = { abCents: "99" };
   assert.throws(() => versandKonfigurationPruefen(kaputt), /VERSAND_VERSANDKOSTENFREI_UNGUELTIG/);
@@ -326,7 +326,7 @@ test("GET /versand/optionen: size from the catalog, CORS only for the shop, stri
     assert.equal(eins.data.paketName, "bis 2 kg");
     // 150 EUR: der guenstigste Standard ist kostenlos, der Rest kostet den Aufpreis.
     assert.deepEqual(eins.data.optionen.map(o => [o.id, o.titel, o.preis, o.carrier]), [["pl-S-20425", "Standard", "0.00", "DPD"], ["pl-S-66666", "Standard", "1.40", "GLS"], ["pl-S-55555", "Express", "14.31", "DPD"]]);
-    assert.deepEqual(eins.data.frei, { abCents: 9900, warenwertCents: 15000, erreicht: true, fehltCents: 0 });
+    assert.deepEqual(eins.data.frei, { abCents: 11900, warenwertCents: 15000, erreicht: true, fehltCents: 0 });
     assert.match(eins.data.optionen[0].lieferung.von, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(eins.data.optionen[0].lieferung.von < eins.data.optionen[0].lieferung.bis);
     // Keine internen Felder nach draussen.
@@ -336,7 +336,7 @@ test("GET /versand/optionen: size from the catalog, CORS only for the shop, stri
     // 60 EUR: volle Preise und wie viel bis zur Grenze fehlt.
     const guenstig = await abfrage("?artikel=9403");
     assert.deepEqual(guenstig.data.optionen.map(o => o.preis), ["5.59", "6.99", "19.90"]);
-    assert.deepEqual(guenstig.data.frei, { abCents: 9900, warenwertCents: 6000, erreicht: false, fehltCents: 3900 });
+    assert.deepEqual(guenstig.data.frei, { abCents: 11900, warenwertCents: 6000, erreicht: false, fehltCents: 5900 });
     // Zwei Stuecke zusammen ueber der Grenze.
     assert.equal((await abfrage("?artikel=9403,9428")).data.frei.erreicht, true);
 
@@ -374,7 +374,7 @@ test("create-order: chosen shipping goes into PayPal and the order, tampering is
   };
   try {
     // Preis stimmt nicht: 409 mit aktueller Liste, nichts reserviert. Ab
-    // 99 EUR kostet Express nur den Aufpreis zum Standard (19,90 - 5,59).
+    // 119 EUR kostet Express nur den Aufpreis zum Standard (19,90 - 5,59).
     const falsch = await bestellen({ itemId: 9428, versand: "pl-S-55555", versandPreisCents: 1990 }, "k-falsch-0000000001");
     assert.equal(falsch.status, 409);
     assert.equal(falsch.data.error, "VERSAND_PREIS_GEAENDERT");
@@ -419,7 +419,7 @@ test("create-order: chosen shipping goes into PayPal and the order, tampering is
   }
 });
 
-test("create-order: from 99 EUR the cheapest standard costs nothing, below it the full price", async () => {
+test("create-order: from 119 EUR the cheapest standard costs nothing, below it the full price", async () => {
   versandCacheLeeren();
   const netz = fakeNetz();
   const DB = sqliteD1(allMigrations());
@@ -438,7 +438,7 @@ test("create-order: from 99 EUR the cheapest standard costs nothing, below it th
     const darunter = await bestellen({ itemId: 9403, versand: "pl-S-20425", versandPreisCents: 0 }, "k-frei-unter-000001");
     assert.equal(darunter.status, 409);
     assert.equal(darunter.data.error, "VERSAND_PREIS_GEAENDERT");
-    assert.equal(darunter.data.versand.frei.fehltCents, 3900);
+    assert.equal(darunter.data.versand.frei.fehltCents, 5900);
 
     const frei = await bestellen({ itemId: 9428, versand: "pl-S-20425", versandPreisCents: 0 }, "k-frei-ueber-000001");
     assert.equal(frei.status, 200, JSON.stringify(frei.data));

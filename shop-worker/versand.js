@@ -17,7 +17,7 @@
 //      manipulierte Anfrage), gibt es 409 samt frischer Liste statt eines
 //      stillschweigend anderen Betrags bei PayPal.
 //   4. Ab einem Warenwert (config/shop-config.json versand.versandkostenfrei,
-//      99 Euro) uebernimmt der Shop den guenstigsten Standard: Die Kundschaft
+//      seit 13.12.2026: 119 Euro) uebernimmt der Shop den guenstigsten Standard: Die Kundschaft
 //      zahlt dafuer 0 Cent, fuer andere Dienste nur den Aufpreis. Jede Option
 //      traegt ausserdem das voraussichtliche Lieferfenster (lieferzeit.js).
 //
