@@ -115,6 +115,46 @@ test("rejected coupon (COUPON_INVALID_OR_USED) is forgotten in both keys, the ne
   assert.equal(Object.hasOwn(s.anfragen[1].body, "couponCode"), false);
 });
 
+// Inhaber-Bag, Durchsicht 25.12.2026: Jedes Neuzeichnen legt das Codefeld neu
+// an. Ein vertippter Code darf dabei nur einmal als Fehlversuch zaehlen.
+test("redrawing the bag checks a code only once; every check and clearing is announced to app.js", async () => {
+  const s = seite({ store: { [CODE_KEY]: "FALSCH123" }, antworten: { "/coupons/validate": json({ valid: false }) } });
+  const formulare = [], beobachter = [], gemeldet = [];
+  s.document.createElement = tag => {
+    const el = element(tag);
+    if (tag === "form") {
+      const teile = { input: element("input"), button: element("button"), "[data-coupon-status]": element("p") };
+      el.querySelector = q => teile[q] || null;
+      el.addEventListener = (_, f) => { el.absenden = () => f({ preventDefault() {} }); };
+      formulare.push(el);
+    }
+    return el;
+  };
+  s.document.dispatchEvent = e => { gemeldet.push(e.type); return true; };
+  s.document.getElementById("cartFoot").children.push(element("div"));
+  Object.assign(s.kontext, {
+    setTimeout: f => { f(); return 0; },
+    CustomEvent: class { constructor(type) { this.type = type; } },
+    MutationObserver: class { constructor(f) { beobachter.push(f); } observe() {} disconnect() {} },
+  });
+  const pruefungen = () => s.anfragen.filter(a => a.ziel.endsWith("/coupons/validate")).length;
+  s.laden(PROMOS);
+  await ruhe();
+  assert.equal(pruefungen(), 1);
+  beobachter[0](); await ruhe();
+  beobachter[0](); await ruhe();
+  assert.equal(formulare.length, 3, "das Feld wurde wirklich neu angelegt");
+  assert.equal(pruefungen(), 1, "Neuzeichnen fragt nicht erneut");
+  formulare[2].absenden(); await ruhe();
+  assert.equal(pruefungen(), 2, "PRÜFEN fragt immer frisch");
+  const vorher = gemeldet.length;
+  formulare[2].querySelector("input").value = "";
+  formulare[2].absenden(); await ruhe();
+  assert.equal(pruefungen(), 2);
+  assert.equal(s.speicher.has(CODE_KEY), false);
+  assert.deepEqual(gemeldet.slice(vorher), ["d119:coupon-geprueft"], "geleerter Code: Versand neu rechnen");
+});
+
 test("other checkout errors keep the coupon, also COUPON_RESERVED (held by an open order)", async () => {
   let createAntwort = json({ error: "ITEM_UNAVAILABLE" }, 409);
   const s = seite({

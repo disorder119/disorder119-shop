@@ -53,7 +53,7 @@
       priceOnRequest: "Preis auf Anfrage", priceEstimatedPrefix: "ca. ", priceEstimatedBadge: "Preis wird geprüft",
       soldBadge: "SOLD — DISORDER119 ARCHIVE",
       soldNote: "Dieses Stück ist bereits verkauft und bleibt als Teil des Disorder119-Archivs sichtbar.",
-      addToCart: "In den Warenkorb", inCartRemove: "Im Warenkorb ✓ — entfernen", buyNow: "Jetzt kaufen",
+      addToCart: "In den Shopping Bag", inCartRemove: "Im Shopping Bag ✓ — entfernen", buyNow: "Jetzt kaufen",
       paypalSoon: "Bald verfügbar", paypalSoonAria: "Bezahlen mit PayPal – bald verfügbar",
       inquireWhatsapp: "Anfrage per WhatsApp", inquireEmail: "Anfrage per E-Mail",
       rentalTeaser: "Auch mietbar – Für Miete anfragen",
@@ -98,7 +98,7 @@
       priceOnRequest: "Price on request", priceEstimatedPrefix: "approx. ", priceEstimatedBadge: "Price being confirmed",
       soldBadge: "SOLD — DISORDER119 ARCHIVE",
       soldNote: "This piece has already been sold and remains visible as part of the Disorder119 archive.",
-      addToCart: "Add to cart", inCartRemove: "In cart ✓ — remove", buyNow: "Buy now",
+      addToCart: "Add to Shopping Bag", inCartRemove: "In Shopping Bag ✓ — remove", buyNow: "Buy now",
       paypalSoon: "Coming soon", paypalSoonAria: "Pay with PayPal – coming soon",
       inquireWhatsapp: "Enquire via WhatsApp", inquireEmail: "Enquire via e-mail",
       rentalTeaser: "Also rentable – Request to rent",
@@ -143,7 +143,7 @@
       priceOnRequest: "Prix sur demande", priceEstimatedPrefix: "env. ", priceEstimatedBadge: "Prix en cours de vérification",
       soldBadge: "SOLD — DISORDER119 ARCHIVE",
       soldNote: "Cette pièce est déjà vendue et reste visible comme partie de l'archive Disorder119.",
-      addToCart: "Ajouter au panier", inCartRemove: "Dans le panier ✓ — retirer", buyNow: "Acheter",
+      addToCart: "Ajouter au Shopping Bag", inCartRemove: "Dans le Shopping Bag ✓ — retirer", buyNow: "Acheter",
       paypalSoon: "Bientôt disponible", paypalSoonAria: "Payer avec PayPal – bientôt disponible",
       inquireWhatsapp: "Demande par WhatsApp", inquireEmail: "Demande par e-mail",
       rentalTeaser: "Également louable – Demander la location",
@@ -539,7 +539,7 @@
   function versandPaket(d) {
     return d ? t("shipParcel") + " " + (t("shipParcel" + d.paket) || d.paketName) : "";
   }
-  // Ab 99 € Warenwert uebernimmt der Shop den guenstigsten Standard (Worker,
+  // Ab 119 € Warenwert uebernimmt der Shop den guenstigsten Standard (Worker,
   // versand.versandkostenfrei): dann "kostenlos" statt "0,00 €".
   function versandPreisText(cents) {
     return cents === 0 ? t("shipFree") : fmtPrice(cents / 100);

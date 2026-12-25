@@ -35,7 +35,7 @@ BESCHREIBUNG_MAX = 160
 TEXTE = {
     "de": {
         "suffix": "Second Hand & Vintage", "suffix_kurz": "Second Hand",
-        "archiv": "Archiv", "marken": "Marken", "warenkorb": "Warenkorb", "menue": "Archiv öffnen",
+        "archiv": "Archiv", "marken": "Marken", "warenkorb": "Shopping Bag", "menue": "Archiv öffnen",
         "sprache": "Sprache wählen", "pfad": "Brotkrumen",
         "zahl": "{n} Teile verfügbar",
         "verkauft_h2": "Bereits verkauft", "verkauft": "Verkauft",
@@ -64,7 +64,7 @@ TEXTE = {
     },
     "en": {
         "suffix": "Pre-Owned & Vintage", "suffix_kurz": "Pre-Owned",
-        "archiv": "Archive", "marken": "Brands", "warenkorb": "Cart", "menue": "Open archive",
+        "archiv": "Archive", "marken": "Brands", "warenkorb": "Shopping Bag", "menue": "Open archive",
         "sprache": "Choose language", "pfad": "Breadcrumb",
         "zahl": "{n} pieces available",
         "verkauft_h2": "Already sold", "verkauft": "Sold",
@@ -92,7 +92,7 @@ TEXTE = {
     },
     "fr": {
         "suffix": "Seconde Main & Vintage", "suffix_kurz": "Seconde Main",
-        "archiv": "Archive", "marken": "Marques", "warenkorb": "Panier", "menue": "Ouvrir l’archive",
+        "archiv": "Archive", "marken": "Marques", "warenkorb": "Shopping Bag", "menue": "Ouvrir l’archive",
         "sprache": "Choisir la langue", "pfad": "Fil d’Ariane",
         "zahl": "{n} pièces disponibles",
         "verkauft_h2": "Déjà vendu", "verkauft": "Vendu",

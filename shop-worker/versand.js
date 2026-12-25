@@ -32,7 +32,7 @@ import { findValidCoupon, normalizeEinloesbarerCode, rabattierterWarenwert } fro
 
 const CACHE_MS = 10 * 60 * 1000;
 const KATALOG_CACHE_MS = 5 * 60 * 1000;
-// Oeffentlicher Katalog fuer Anzeige-Preise (Paketklasse, "ab 99 € frei").
+// Oeffentlicher Katalog fuer Anzeige-Preise (Paketklasse, "ab 119 € frei").
 // Seit der Shop aus Cloudflare ausgeliefert wird, landet ein Abruf von
 // disorder119.com aus diesem Worker (gleiche Zone) beim alten Ursprung und
 // endet nach ~39 s mit 522 - deshalb zuerst die gebaute Datei auf main
@@ -220,7 +220,7 @@ export async function versandOptionen(env, paket, land = "DE") {
 // Versandkostenfrei ab einem Warenwert: Den guenstigsten Standard uebernimmt
 // der Shop. Fuer einen anderen Paketdienst oder Express zahlt die Kundschaft
 // nur den Aufpreis - so kostet den Shop jede Bestellung hoechstens den
-// guenstigsten Standard. Massgeblich ist der Warenwert vor einem Gutschein:
+// guenstigsten Standard. Massgeblich ist der Warenwert nach Abzug eines Gutscheins:
 // Der Gutschein wird erst nach dem Anlegen der Bestellung verrechnet und
 // aendert den Versand nicht (coupon-checkout.js).
 export function versandkostenfreiAnwenden(roh, warenwertCents, konfig = VERSAND) {
@@ -285,7 +285,7 @@ export function oeffentlicheOptionen(ergebnis, jetzt = new Date()) {
         lieferung: lieferfenster(tage, jetzt, tageBis),
       };
     }),
-    // "Ab 99 € versandkostenfrei" - fuer "Noch 9,00 € bis zum kostenlosen Versand".
+    // "Ab 119 € versandkostenfrei" - fuer "Noch 9,00 € bis zum kostenlosen Versand".
     ...(frei ? { frei: { ...frei, fehltCents: Math.max(0, frei.abCents - frei.warenwertCents) } } : {}),
   };
 }
