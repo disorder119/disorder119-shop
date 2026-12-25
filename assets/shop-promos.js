@@ -7,6 +7,10 @@
   var CODE_KEY = "d119_coupon_code";
   var REWARD_KEY = "d119_reward_coupon";
   var observer = null;
+  // app.js zeichnet den Bag oft neu, das Codefeld entsteht dabei jedes Mal
+  // frisch. Ohne Merker ging jedes Mal eine Pruefung an den Server - ein
+  // vertippter Code zaehlte so mehrfach als Fehlversuch beim Waechter.
+  var letztePruefung = null;
   var nativeFetch = window.fetch.bind(window);
 
   function shopConfig() { return window.SHOP_CONFIG || window.ARTICLE_SHOP_CONFIG || {}; }
@@ -43,6 +47,7 @@
   function forgetCode(code) {
     var used = cleanCode(code);
     if (!used) return;
+    letztePruefung = null;
     try {
       if (cleanCode(localStorage.getItem(CODE_KEY)) === used) localStorage.removeItem(CODE_KEY);
       var reward = earnedReward();
@@ -55,9 +60,9 @@
   }
   function copy() {
     var all = {
-      de: { label: "GUTSCHEINCODE", placeholder: "Code eingeben", apply: "PRÜFEN", valid: "{p} % Rabatt aktiv", invalid: "Code ist nicht gültig oder bereits benutzt.", preview: "{p} % vorgemerkt · wird beim Checkout serverseitig geprüft.", offline: "Code gespeichert · Prüfung erfolgt beim Checkout.", artikel: "{label} für {preis} € – der Code gilt nur für dieses Teil.", artikelFehlt: "Der Code gilt nur für {label} – leg das Teil in den Warenkorb.", zeile: "Gutschein {code}" },
-      en: { label: "COUPON CODE", placeholder: "Enter code", apply: "APPLY", valid: "{p}% discount active", invalid: "Code is invalid or has already been used.", preview: "{p}% queued · server validation happens at checkout.", offline: "Code saved · validation happens at checkout.", artikel: "{label} for €{preis} – this code is valid for this piece only.", artikelFehlt: "This code is only valid for {label} – add that piece to your cart.", zeile: "Coupon {code}" },
-      fr: { label: "CODE PROMO", placeholder: "Saisir le code", apply: "VÉRIFIER", valid: "Réduction de {p} % active", invalid: "Code invalide ou déjà utilisé.", preview: "{p} % enregistré · validation serveur au paiement.", offline: "Code enregistré · validation au paiement.", artikel: "{label} à {preis} € – ce code est valable uniquement pour cette pièce.", artikelFehlt: "Ce code n'est valable que pour {label} – ajoute cette pièce au panier.", zeile: "Bon {code}" }
+      de: { label: "GUTSCHEINCODE", placeholder: "Code eingeben", apply: "PRÜFEN", valid: "{p} % Rabatt aktiv", invalid: "Code ist nicht gültig oder bereits benutzt.", preview: "{p} % vorgemerkt · wird beim Checkout serverseitig geprüft.", offline: "Code gespeichert · Prüfung erfolgt beim Checkout.", artikel: "{label} für {preis} € – der Code gilt nur für dieses Teil.", artikelFehlt: "Der Code gilt nur für {label} – leg das Teil in den Shopping Bag.", zeile: "Gutschein {code}" },
+      en: { label: "COUPON CODE", placeholder: "Enter code", apply: "APPLY", valid: "{p}% discount active", invalid: "Code is invalid or has already been used.", preview: "{p}% queued · server validation happens at checkout.", offline: "Code saved · validation happens at checkout.", artikel: "{label} for €{preis} – this code is valid for this piece only.", artikelFehlt: "This code is only valid for {label} – add that piece to your Shopping Bag.", zeile: "Coupon {code}" },
+      fr: { label: "CODE PROMO", placeholder: "Saisir le code", apply: "VÉRIFIER", valid: "Réduction de {p} % active", invalid: "Code invalide ou déjà utilisé.", preview: "{p} % enregistré · validation serveur au paiement.", offline: "Code enregistré · validation au paiement.", artikel: "{label} à {preis} € – ce code est valable uniquement pour cette pièce.", artikelFehlt: "Ce code n'est valable que pour {label} – ajoute cette pièce au Shopping Bag.", zeile: "Bon {code}" }
     };
     return all[language()];
   }
@@ -99,16 +104,23 @@
     status.textContent = text || "";
   }
 
-  async function apply(form) {
+  function gemeldet() {
+    try { document.dispatchEvent(new CustomEvent("d119:coupon-geprueft")); } catch (_) {}
+  }
+
+  // selbst: automatisch nach dem Neuzeichnen, nicht vom Kunden ausgeloest.
+  async function apply(form, selbst) {
     var input = form.querySelector("input");
     var button = form.querySelector("button");
     var code = saveCode(input.value);
     input.value = code;
-    if (!code) { setStatus(form, "", ""); return; }
+    if (!code) { bestaetigt = null; setStatus(form, "", ""); abzugZeigen(); gemeldet(); return; }
     button.disabled = true;
     var c = copy();
     setStatus(form, "pending", "…");
-    var result = await validateCoupon(code);
+    var gemerkt = selbst && letztePruefung && letztePruefung.code === code && Date.now() - letztePruefung.zeit < 60000;
+    var result = gemerkt ? letztePruefung.result : await validateCoupon(code);
+    if (!gemerkt) letztePruefung = result.valid === null ? null : { code: code, result: result, zeit: Date.now() };
     button.disabled = false;
     bestaetigt = result.valid === true ? Object.assign({ code: code }, result) : null;
     if (result.valid === true && result.fixedPriceCents) setStatus(form, "valid", artikelText(c, result));
@@ -117,6 +129,7 @@
     else if (result.valid === false) setStatus(form, "invalid", c.invalid);
     else setStatus(form, "saved", c.offline);
     abzugZeigen();
+    gemeldet();
   }
 
   // ---- Abzug sofort im Warenkorb: Zeile "Gutschein CODE  − 50,00 €" unter dem
@@ -209,7 +222,7 @@
     if (!existing && reward && reward.code) existing = saveCode(reward.code);
     form.querySelector("input").value = existing;
     form.addEventListener("submit", function (event) { event.preventDefault(); apply(form); });
-    if (existing) window.setTimeout(function () { apply(form); }, 20);
+    if (existing) window.setTimeout(function () { apply(form, true); }, 20);
     return form;
   }
 

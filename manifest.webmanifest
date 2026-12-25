@@ -43,8 +43,8 @@
       "url": "/mieten/"
     },
     {
-      "name": "Warenkorb",
-      "short_name": "Warenkorb",
+      "name": "Shopping Bag",
+      "short_name": "Shopping Bag",
       "url": "/cart/"
     }
   ],

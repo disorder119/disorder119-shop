@@ -1380,7 +1380,7 @@ export default {
         // bevor etwas reserviert wird. Ab dem Warenwert in
         // versand.versandkostenfrei kostet der Standard 0 Cent (nur DE) -
         // seit 04.11.2026 zaehlt der Warenwert NACH Abzug eines Codes (Inhaber:
-        // unter 99 € zahlt die Kundschaft den Versand, auch mit Rabatt).
+        // unter der Grenze (119 €) zahlt die Kundschaft den Versand, auch mit Rabatt).
         let warenwertCents = cents;
         try {
           const codeFuerVersand = normalizeEinloesbarerCode(String(body.couponCode || "").trim());

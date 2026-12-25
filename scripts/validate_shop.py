@@ -452,7 +452,7 @@ def validate_english_pages() -> None:
     items = read_json(ITEMS_PATH)
     catalog = {int(row["id"]): row for row in read_json(CATALOG_PATH)}
     h1_re = re.compile(r"<h1>(.*?)</h1>", re.S)
-    deutsch = re.compile(r"\b(Damen|Herren|In den Warenkorb|Jetzt kaufen|Zum Archiv|Ohne Marke)\b")
+    deutsch = re.compile(r"\b(Damen|Herren|In den Warenkorb|In den Shopping Bag|Jetzt kaufen|Zum Archiv|Ohne Marke)\b")
     rueckfall, seiten = [], 0
     for item in items:
         if item.get("public_status") == "DRAFT" or is_internal_product(item):
@@ -484,7 +484,7 @@ def validate_english_pages() -> None:
                 treffer = deutsch.search(re.sub(r"<script[^>]*>.*?</script>", "", sichtbar, flags=re.S))
                 if treffer:
                     fail(f"{page.relative_to(BASE)}: deutscher Text im englischen Shop: {treffer.group(0)}")
-                if 'id="addToCartBtn"' in text and 'data-i18n="addToCart">Add to cart<' not in text:
+                if 'id="addToCartBtn"' in text and 'data-i18n="addToCart">Add to Shopping Bag<' not in text:
                     fail(f"{page.relative_to(BASE)}: Warenkorb-Knopf nicht englisch")
                 if 'id="buyNowBtn"' in text and 'data-i18n="buyNow">Buy now<' not in text:
                     fail(f"{page.relative_to(BASE)}: Kaufen-Knopf nicht englisch")

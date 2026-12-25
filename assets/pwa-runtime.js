@@ -123,7 +123,7 @@
         nextAria: "Zum nächsten Artikel",
         navAria: "Artikelnavigation",
         menuAria: "Archiv öffnen",
-        cartAria: "Warenkorb öffnen"
+        cartAria: "Shopping Bag öffnen"
       },
       en: {
         prev: "← Previous",
@@ -134,7 +134,7 @@
         nextAria: "Go to next item",
         navAria: "Item navigation",
         menuAria: "Open archive",
-        cartAria: "Open cart"
+        cartAria: "Open shopping bag"
       },
       fr: {
         prev: "← Précédent",
@@ -145,7 +145,7 @@
         nextAria: "Voir l’article suivant",
         navAria: "Navigation des articles",
         menuAria: "Ouvrir l’archive",
-        cartAria: "Ouvrir le panier"
+        cartAria: "Ouvrir le Shopping Bag"
       }
     };
     return labels[lang] || labels.de;

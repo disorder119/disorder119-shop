@@ -32,7 +32,7 @@ import { findValidCoupon, normalizeEinloesbarerCode, rabattierterWarenwert } fro
 
 const CACHE_MS = 10 * 60 * 1000;
 const KATALOG_CACHE_MS = 5 * 60 * 1000;
-// Oeffentlicher Katalog fuer Anzeige-Preise (Paketklasse, "ab 99 € frei").
+// Oeffentlicher Katalog fuer Anzeige-Preise (Paketklasse, "ab 119 € frei").
 // Seit der Shop aus Cloudflare ausgeliefert wird, landet ein Abruf von
 // disorder119.com aus diesem Worker (gleiche Zone) beim alten Ursprung und
 // endet nach ~39 s mit 522 - deshalb zuerst die gebaute Datei auf main
@@ -285,7 +285,7 @@ export function oeffentlicheOptionen(ergebnis, jetzt = new Date()) {
         lieferung: lieferfenster(tage, jetzt, tageBis),
       };
     }),
-    // "Ab 99 € versandkostenfrei" - fuer "Noch 9,00 € bis zum kostenlosen Versand".
+    // "Ab 119 € versandkostenfrei" - fuer "Noch 9,00 € bis zum kostenlosen Versand".
     ...(frei ? { frei: { ...frei, fehltCents: Math.max(0, frei.abCents - frei.warenwertCents) } } : {}),
   };
 }

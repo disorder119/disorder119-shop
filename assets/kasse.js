@@ -31,7 +31,7 @@
       nurDeAbhol: "Packstation und Filiale gibt es nur in Deutschland.", paypalAdresse: "PayPal hat die Lieferadresse nicht angenommen. Bitte prüf PLZ, Ort und Straße – oder schreib uns, dann klären wir die Bestellung per E-Mail.", freiNurDe: "Kostenloser Versand ab {grenze} gilt innerhalb Deutschlands. In die EU zahlst du den DHL-Preis für dein Paket – ohne Zoll.",
       agb: "AGB & Widerruf", datenschutz: "Datenschutz", impressum: "Impressum", widerruf: "Vertrag widerrufen",
       rueckgabe: "14 Tage gesetzliches Widerrufsrecht ab Warenerhalt; bei getrennten Lieferungen einer Bestellung ab Erhalt der letzten Ware. Den Rückversand beim Widerruf zahlst du selbst. Wir erstatten unverzüglich, spätestens 14 Tage nach Eingang deines Widerrufs; bis zum Warenerhalt oder Versandnachweis dürfen wir die Rückzahlung zurückhalten. Keine freiwillige verlängerte Rückgabefrist. Gesetzliche Mängelrechte bleiben unberührt.",
-      laedt: "Wird geladen …", leer: "Dein Warenkorb ist leer.", zumArchiv: "Zum Archiv",
+      laedt: "Wird geladen …", leer: "Dein Shopping Bag ist leer.", zumArchiv: "Zum Archiv",
       nichtMehr: "Nicht mehr verfügbar – wird nicht mitbestellt:", groesse: "Größe", paket: "Paket",
       paketS: "bis 2 kg", paketM: "bis 5 kg", paketL: "bis 10 kg", paketXL: "bis 20 kg", paketXXL: "bis 31,5 kg", paketXXLeu: "bis 30 kg", tag1: "1 Werktag", tageN: "{n} Werktage",
       versandLaedt: "Versand wird berechnet …", versandFehlt: "Der Versandpreis ist gerade nicht abrufbar. Bitte lade die Seite gleich neu.",
@@ -104,7 +104,7 @@
       nurDeAbhol: "Packstations and post offices are only available in Germany.", paypalAdresse: "PayPal did not accept the delivery address. Please check postcode, town and street – or message us and we will arrange the order by e-mail.", freiNurDe: "Free shipping from {grenze} applies within Germany. To the EU you pay DHL's price for your parcel – no customs.",
       agb: "Terms & withdrawal", datenschutz: "Privacy", impressum: "Legal notice", widerruf: "Withdraw from contract here",
       rueckgabe: "Statutory 14-day withdrawal period from receipt of the goods; for separate deliveries of one order, from receipt of the last item. You pay the direct cost of returning goods after withdrawal. We reimburse without undue delay, no later than 14 days after receiving your withdrawal; reimbursement may be withheld until we receive the goods or evidence of their return. No additional voluntary return period. Statutory rights for defective goods remain unaffected.",
-      laedt: "Loading …", leer: "Your cart is empty.", zumArchiv: "To the archive",
+      laedt: "Loading …", leer: "Your Shopping Bag is empty.", zumArchiv: "To the archive",
       nichtMehr: "No longer available – not included:", groesse: "Size", paket: "parcel",
       paketS: "up to 2 kg", paketM: "up to 5 kg", paketL: "up to 10 kg", paketXL: "up to 20 kg", paketXXL: "up to 31.5 kg", paketXXLeu: "up to 30 kg", tag1: "1 working day", tageN: "{n} working days",
       versandLaedt: "Calculating shipping …", versandFehlt: "The shipping price is not available right now. Please reload the page in a moment.",
@@ -177,7 +177,7 @@
       nurDeAbhol: "Les Packstations et bureaux de poste n’existent qu’en Allemagne.", paypalAdresse: "PayPal n’a pas accepté l’adresse de livraison. Vérifie le code postal, la ville et la rue – ou écris-nous, nous réglerons la commande par e-mail.", freiNurDe: "La livraison gratuite dès {grenze} s’applique en Allemagne. Vers l’UE, tu paies le tarif DHL de ton colis – sans douane.",
       agb: "CGV & rétractation", datenschutz: "Confidentialité", impressum: "Mentions légales", widerruf: "Se rétracter du contrat ici",
       rueckgabe: "Délai légal de rétractation de 14 jours à compter de la réception des biens ; pour une commande livrée séparément, de la réception du dernier article. Les frais directs de renvoi après rétractation sont à ta charge. Remboursement sans retard excessif, au plus tard 14 jours après réception de ta rétractation ; il peut être différé jusqu'à réception des biens ou d'une preuve de leur renvoi. Aucun délai de retour volontaire supplémentaire. Les droits légaux en cas de défaut restent inchangés.",
-      laedt: "Chargement …", leer: "Ton panier est vide.", zumArchiv: "Vers l'archive",
+      laedt: "Chargement …", leer: "Ton Shopping Bag est vide.", zumArchiv: "Vers l'archive",
       nichtMehr: "Plus disponible – non inclus :", groesse: "Taille", paket: "colis",
       paketS: "jusqu’à 2 kg", paketM: "jusqu’à 5 kg", paketL: "jusqu’à 10 kg", paketXL: "jusqu’à 20 kg", paketXXL: "jusqu’à 31,5 kg", paketXXLeu: "jusqu’à 30 kg", tag1: "1 jour ouvré", tageN: "{n} jours ouvrés",
       versandLaedt: "Calcul de la livraison …", versandFehlt: "Le prix de livraison n'est pas disponible pour le moment. Recharge la page dans un instant.",
@@ -469,7 +469,7 @@
   function tage(o) { return !o || !o.tage ? "" : tf("tageN", { n: (o.tage + 1) + "–" + ((o.tageBis || o.tage) + VERSAND_TAGE) }); }
   // International hoechstens 30 kg je Paket (DHL), im Inland 31,5 kg.
   function paketName(d) { return d ? t("paket") + " " + (t("paket" + d.paket + (d.zone === "EU" && d.paket === "XXL" ? "eu" : "")) || d.paketName) : ""; }
-  // Ab 99 € Warenwert uebernimmt der Shop den guenstigsten Standard (Worker) -
+  // Ab 119 € Warenwert uebernimmt der Shop den guenstigsten Standard (Worker) -
   // nur in Deutschland. Die Grenze merkt sich die Kasse aus der deutschen Antwort.
   var FREI_AB_CENTS = 0;
   function preisText(cents) { return Number(cents) === 0 ? t("kostenlos") : geld(cents); }
