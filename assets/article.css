@@ -778,7 +778,8 @@ img[data-d119-image-protected] {
 :root[data-theme="hell"] .dhl-zd--dunkel { display: none; }
 :root[data-theme="hell"] .dhl-zd--hell { display: block; }
 .footer__versand { margin-left: -18px; }
-.dhl-logo--info { margin: 2px 0 0 -18px; }
+/* Gleiche order wie der Preis (product-page-v4.css): ohne sie rutscht das Logo ueber die Marke. */
+.info > .dhl-logo--info { order: 3; margin: -6px 0 -4px -18px; }
 @media (min-width: 900px) {
   #appShell .footer {
     grid-template-areas:

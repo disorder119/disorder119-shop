@@ -29,7 +29,7 @@ test('confirmation contains full terms and withdrawal form in HTML and plain tex
   // Seit 04.11.2026 liegen AGB und Widerrufsbelehrung als PDF bei (Textform); die Mail nennt
   // Fassung, Verkaeufer und den Anhang - der Vertragstext selbst steht im Anhang.
   for(const body of [mail.text,mail.html]) {
-    assert.match(body,/2026-12-13-1/);assert.match(body,/\+49 152 0829 7741/);assert.match(body,/office@example.test/);
+    assert.match(body,/2026-12-25-1/);assert.match(body,/\+49 152 0829 7741/);assert.match(body,/office@example.test/);
     assert.match(body,/als PDF bei/);
     assert.doesNotMatch(body,/\{email\}/);
   }
@@ -61,11 +61,15 @@ test('withdrawal keeps the statutory period, return costs and refund proof in al
 
 test('privacy policy names the visit summary, the visit count in browser storage, regional blocking and the 24-hour attack blocks in all languages',()=>{
   const source=JSON.parse(fs.readFileSync(new URL('../config/legal-content.json',import.meta.url),'utf8'));
-  assert.equal(source.version,'2026-12-13-1');
+  assert.equal(source.version,'2026-12-25-1');
+  // Seit PR 464 fragt die Abholort-Suche bei DHL an - der Text sagte bis 25.12.2026 das Gegenteil.
+  const datenschutz=source.legal.legalDatenschutzHtml;
+  assert.match(datenschutz.de,/bei DHL \(Deutsche Post AG, Bonn\) ab/);assert.match(datenschutz.en,/asks DHL \(Deutsche Post AG, Bonn\)/);assert.match(datenschutz.fr,/demande à DHL \(Deutsche Post AG, Bonn\)/);
+  assert.doesNotMatch(datenschutz.de+datenschutz.en+datenschutz.fr,/bei keinem Paketdienst|no carrier is queried|aucun transporteur n’est interrogé/);
   for(const [lang,stand,zusammenfassung,sperre,waechter] of [
-    ['de',/Stand: 28\. Oktober 2026/,/Zusammenfassung per Telegram/,/Länder-Sperre/,/für 24 Stunden/],
-    ['en',/Updated 28 October 2026/,/Telegram summary/,/Regional blocking/,/for 24 hours/],
-    ['fr',/Mise à jour : 28 octobre 2026/,/résumé Telegram/,/Blocage régional/,/pendant 24 heures/],
+    ['de',/Stand: 25\. Dezember 2026/,/Zusammenfassung per Telegram/,/Länder-Sperre/,/für 24 Stunden/],
+    ['en',/Updated 25 December 2026/,/Telegram summary/,/Regional blocking/,/for 24 hours/],
+    ['fr',/Mise à jour : 25 décembre 2026/,/résumé Telegram/,/Blocage régional/,/pendant 24 heures/],
   ]) {
     const text=source.legal.legalDatenschutzHtml[lang];
     for(const rule of [stand,zusammenfassung,sperre,waechter,/d119_besuche_v1/,/utm_source/])assert.match(text,rule,lang);

@@ -84,7 +84,7 @@
       abholPlzOrt: "PLZ der Packstation oder Filiale", abholDhlFinder: "Nummer nicht zur Hand? In der DHL-Standortsuche nachsehen ↗",
       abholOsmVor: "Abholorte:", abholOsmLink: "© OpenStreetMap-Mitwirkende",
       abholOsmHinweis: "(ODbL). Die Liste kann unvollständig sein – fehlt deine Packstation oder Filiale, gib die Nummer selbst ein. Entfernung ab der Mitte des PLZ-Gebiets.",
-      abholDhlVermerk: "Standortdaten: DHL", abholRund: "rund um die Uhr", abholHeute: "heute {z}", abholHeuteZu: "heute geschlossen",
+      abholDhlVermerk: "Standortdaten: DHL", abholRund: "rund um die Uhr", abholHeute: "heute {z}", abholHeuteZu: "heute geschlossen", abholFeiertag: "Feiertag – Zeiten können abweichen",
       postnummer: "DHL-Postnummer", optional: "optional", postnummerHinweisP: "Pflicht an der Packstation: deine 6- bis 10-stellige Postnummer aus der DHL-App. Vor- und Nachname müssen zu deinem DHL-Konto passen.",
       postnummerHinweisF: "Pflicht auch an der Filiale: deine 6- bis 10-stellige Postnummer aus der DHL-App. Abholen kannst du mit Ausweis.", fehltPostnummer: "Bitte gib deine DHL-Postnummer an (6 bis 10 Ziffern).",
       postnummerUngueltig: "Die Postnummer hat 6 bis 10 Ziffern.", abholNurDhl: "An Packstation und Filiale liefert nur DHL. Bitte wähle DHL oder die Lieferung an deine Adresse.",
@@ -157,7 +157,7 @@
       abholPlzOrt: "Postcode of the Packstation or post office", abholDhlFinder: "Don’t know the number? Look it up in the DHL location finder ↗",
       abholOsmVor: "Pickup points:", abholOsmLink: "© OpenStreetMap contributors",
       abholOsmHinweis: "(ODbL). The list may be incomplete – if your Packstation or post office is missing, enter the number yourself. Distance from the centre of the postcode area.",
-      abholDhlVermerk: "Location data: DHL", abholRund: "open 24/7", abholHeute: "today {z}", abholHeuteZu: "closed today",
+      abholDhlVermerk: "Location data: DHL", abholRund: "open 24/7", abholHeute: "today {z}", abholHeuteZu: "closed today", abholFeiertag: "public holiday – hours may differ",
       optional: "optional", postnummerHinweisP: "Required for a Packstation: your 6 to 10 digit Postnummer from the DHL app. First and last name must match your DHL account.",
       postnummerHinweisF: "Required for a post office too: your 6 to 10 digit Postnummer from the DHL app. Bring your ID to collect.", fehltPostnummer: "Please enter your DHL Postnummer (6 to 10 digits).",
       postnummerUngueltig: "The Postnummer has 6 to 10 digits.", abholNurDhl: "Only DHL delivers to Packstations and post offices. Please choose DHL or delivery to your address.",
@@ -231,7 +231,7 @@
       abholPlzOrt: "Code postal de la Packstation ou du bureau de poste", abholDhlFinder: "Numéro inconnu ? Cherche-le dans la recherche de points DHL ↗",
       abholOsmVor: "Points de retrait :", abholOsmLink: "© les contributeurs d’OpenStreetMap",
       abholOsmHinweis: "(ODbL). La liste peut être incomplète – si ta Packstation ou ton bureau de poste manque, saisis le numéro toi-même. Distance depuis le centre du code postal.",
-      abholDhlVermerk: "Données de localisation : DHL", abholRund: "ouvert 24 h/24", abholHeute: "aujourd’hui {z}", abholHeuteZu: "fermé aujourd’hui",
+      abholDhlVermerk: "Données de localisation : DHL", abholRund: "ouvert 24 h/24", abholHeute: "aujourd’hui {z}", abholHeuteZu: "fermé aujourd’hui", abholFeiertag: "jour férié – horaires variables",
       postnummerHinweisP: "Obligatoire pour une Packstation : ta Postnummer de 6 à 10 chiffres de l’app DHL. Prénom et nom doivent correspondre à ton compte DHL.",
       postnummerHinweisF: "Obligatoire aussi au bureau de poste : ta Postnummer de 6 à 10 chiffres de l’app DHL. Retrait avec une pièce d’identité.", fehltPostnummer: "Saisis ta Postnummer DHL (6 à 10 chiffres).",
       postnummerUngueltig: "La Postnummer compte 6 à 10 chiffres.", abholNurDhl: "Seul DHL livre en Packstation et en bureau de poste. Choisis DHL ou la livraison à ton adresse.",
@@ -791,10 +791,10 @@
   Object.keys(f).forEach(function (k) { f[k].addEventListener("input", function () { if (k !== "plz") feldFehler(f[k], ""); }); });
 
   // ---- Zustellung: DHL liefert auch an Packstation oder Filiale. Die Orte
-  // kommen vom Shop-Server (shop-worker/abholorte.js): im Normalfall aus den
-  // dort eingelesenen OpenStreetMap-Daten (abholorte-osm.js, quelle "osm" -
-  // dann steht der Quellenvermerk unter Liste und Karte), die Suche verlaesst
-  // den Server nicht. Die Karte laedt OpenStreetMap-Kacheln erst nach
+  // kommen vom Shop-Server (shop-worker/abholorte.js): im Normalfall aus dem
+  // DHL Location Finder (quelle "dhl", PLZ und Strasse gehen an DHL), sonst aus
+  // eingelesenen OpenStreetMap-Daten (abholorte-osm.js, quelle "osm"). Der
+  // Quellenvermerk steht unter Liste und Karte. Die Karte laedt OpenStreetMap-Kacheln erst nach
   // einem Klick (Datenschutz) und kommt ohne Bibliothek aus.
   // luftbild: { land, quelle } - amtliche Luftbilder des Bundeslands (shop-worker/karte.js) oder null;
   // ebene: "luftbild" oder "karte" (Strassenkarte von OpenStreetMap); quelle: "osm" oder "".
@@ -924,8 +924,26 @@
       return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(w);
     } catch (e) { return (new Date().getDay() + 6) % 7; }
   }
+  // DHL liefert nur die ueblichen Wochenzeiten. An bundesweiten Feiertagen stimmen
+  // sie bei Filialen oft nicht (regionale Feiertage kennt die Kasse nicht).
+  function istFeiertag(tag) {
+    var teile = tag.split("-").map(Number), jahr = teile[0];
+    if (["01-01", "05-01", "10-03", "12-25", "12-26"].indexOf(tag.slice(5)) !== -1) return true;
+    // Ostersonntag nach Meeus/Jones/Butcher, wie shop-worker/lieferzeit.js.
+    var a = jahr % 19, b = Math.floor(jahr / 100), c = jahr % 100, d = Math.floor(b / 4), e = b % 4;
+    var g = Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    var l = (32 + 2 * e + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var n = h + l - 7 * m + 114;
+    var abstand = Math.round((Date.UTC(jahr, teile[1] - 1, teile[2]) - Date.UTC(jahr, Math.floor(n / 31) - 1, n % 31 + 1)) / 86400000);
+    // Karfreitag, Ostermontag, Christi Himmelfahrt, Pfingstmontag.
+    return [-2, 1, 39, 50].indexOf(abstand) !== -1;
+  }
+  function heuteDatum() {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch (e) { return ""; }
+  }
   function zeitText(o) {
     if (o.rund === true) return t("abholRund");
+    if (o.typ !== "packstation" && istFeiertag(heuteDatum())) return t("abholFeiertag");
     if (!Array.isArray(o.zeiten) || o.zeiten.length !== 7) return "";
     var i = heuteIndex();
     if (i < 0) return "";

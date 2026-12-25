@@ -790,9 +790,6 @@ def cta_html(it, shop_config, home, lang):
     parts.append(product_data_gap_html(it, lang))
     if not shop_config["whatsappNumber"] and not shop_config["email"]:
         parts.append('<p class="info__config-warning" data-i18n="configWarning">' + esc(ui(lang, "configWarning")) + '</p>')
-    # DHL-Logo (Freigabe DHL Group Brand Services 19.11.2026) - nach dem Block, den
-    # scripts/apply_focus_three_hardening.py als Anker erwartet.
-    parts.append(dhl_logo_html("dhl-logo dhl-logo--info"))
     return "".join(parts)
 
 
@@ -1199,7 +1196,7 @@ def build_page(it, shop_config, lang):
   <div class="info">
     <a class="info__brand" href="{esc(marken_link(it, lang))}">{esc(it.get("brand") or ui(lang, "noBrand"))}</a>
     <h1>{esc(item_title(it, lang))}</h1>
-    <div id="priceBlock">{price_block_html(it, lang)}</div>
+    <div id="priceBlock">{price_block_html(it, lang)}</div>{dhl_logo_info_html(it)}
     {caption_html}
     {hook_html}
     {cta_html(it, shop_config, home, lang)}
@@ -2182,6 +2179,12 @@ def dhl_logo_html(klasse="dhl-logo", breite=120):
         f'width="{breite}" height="{hoehe}" loading="lazy" decoding="async">'
         '</div>'
     )
+
+
+def dhl_logo_info_html(it):
+    """Artikelseite: Logo unter Preis und Versandangaben (Inhaber 25.12.2026). Den
+    Versandhinweis setzt assets/article.js direkt hinter den Preisblock, also davor."""
+    return "" if it.get("public_status") == "SOLD" else dhl_logo_html("dhl-logo dhl-logo--info")
 
 
 def instagram_link_html(lang):

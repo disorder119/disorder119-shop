@@ -3,12 +3,12 @@
 //
 //   GET /versand/abholorte?plz=63739&strasse=Nelseestrasse%2025
 //
-// Quelle im Normalfall: OpenStreetMap (abholorte-osm.js, ODbL) - eingelesen
-// vom Cron, die Suche selbst fragt nur D1 (Mitte der PLZ, naechste Orte; die
-// Strasse bleibt dabei unbenutzt). Die Antwort traegt dann quelle: "osm" und
-// den Quellenvermerk, den die Kasse unter Liste und Karte zeigt. Den DHL
-// Unified Location Finder fragt die Suche nur mit DHL_STANDORTSUCHE = "an"
-// (siehe unten); ohne beides: ABHOLORTE_NICHT_EINGERICHTET.
+// Quelle im Normalfall: DHL Unified Location Finder, seit 04.12.2026 mit
+// DHL_STANDORTSUCHE = "an" (siehe unten). Sonst OpenStreetMap
+// (abholorte-osm.js, ODbL) - eingelesen vom Cron, die Suche fragt dann nur D1
+// (Mitte der PLZ, naechste Orte; die Strasse bleibt unbenutzt). Die Antwort
+// traegt quelle: "dhl" oder "osm" und den Quellenvermerk, den die Kasse unter
+// Liste und Karte zeigt. Ohne beides: ABHOLORTE_NICHT_EINGERICHTET.
 //
 // Der Schluessel (DHL_PRIVAT_API_KEY, App "Disorder119 Shop") bleibt auf dem
 // Server. An DHL gehen nur PLZ und Strasse, nie Name oder E-Mail der Kundin.
