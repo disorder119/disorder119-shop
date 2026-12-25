@@ -18,9 +18,8 @@
 - Artikelnummer = Pfad: https://disorder119.com/artikel/<nummer>/ (Englisch /en/artikel/<nummer>/, Französisch /fr/artikel/<nummer>/).
 - Impressum und Rechtstexte sind für Menschen auf der Seite erreichbar und werden bewusst nicht indexiert.
 
-## Verfügbare Teile (194)
+## Verfügbare Teile (191)
 - [A.F. Vandevorst Cardigan mit Muster Damen](https://disorder119.com/artikel/191/): 190 € · Größe S · Grau
-- [A.F. Vandevorst Bluse Damen Blau](https://disorder119.com/artikel/192/): 175 € · Größe 42 · Blau
 - [Adidas Originals Sample-Parka Unisex Schwarz](https://disorder119.com/artikel/108/): 280 € · Größe M · Schwarz
 - [Alexander McQueen Jeansjacke Damen Grau](https://disorder119.com/artikel/120/): 130 € · Größe 46 · Grau
 - [Ann Demeulemeester Schnürstiefel Damen Schwarz](https://disorder119.com/artikel/110/): 350 € · Größe 38 · Schwarz
@@ -99,8 +98,6 @@
 - [Jean Paul Gaultier Maille Lounge-Set Unisex](https://disorder119.com/artikel/130/): 70 € · Größe Universal · Marineblau
 - [Jil Sander Sweet Angel Wende-Top Damen Schwarz](https://disorder119.com/artikel/176/): 140 € · Größe XL · Schwarz
 - [Jil Sander Mantel mit Reverskragen Damen Schwarz](https://disorder119.com/artikel/255/): 90 € · Größe 42 · Schwarz
-- [Jil Sander Bluse mit Blumenprint Damen](https://disorder119.com/artikel/285/): 55 € · Größe 36 · Rose, Grau, Creme
-- [Jil Sander Blazer Damen Schwarz](https://disorder119.com/artikel/163/): 50 € · Größe 38 · Schwarz
 - [Just Cavalli Jacke Damen Schwarz](https://disorder119.com/artikel/167/): 350 € · Größe 42 · Schwarz
 - [Just Cavalli Steppmantel mit Herz-Logo Damen Schwarz](https://disorder119.com/artikel/243/): 130 € · Größe IT 42 · Schwarz
 - [Kiko Kostadinov Weste Herren Braun](https://disorder119.com/artikel/99/): 300 € · Größe 46 · Braun
@@ -114,7 +111,6 @@
 - [Moose Knuckles Parka mit Lederdetails Herren Schwarz](https://disorder119.com/artikel/168/): 700 € · Größe M · Schwarz
 - [Neil Barrett Feldjacke mit Kapuze Herren Braun](https://disorder119.com/artikel/246/): 250 € · Größe M · Braun
 - [Neil Barrett Pullover mit Netzstrick-Streifen Herren Schwarz Weiß](https://disorder119.com/artikel/288/): 130 € · Größe XL · Schwarz, Weiß
-- [Neil Barrett Jeans mit Zier-Reißverschluss Herren Grau](https://disorder119.com/artikel/289/): 90 € · Größe 31 · Grau
 - [Ottolinger Mesh-Top mit Print Damen](https://disorder119.com/artikel/60/): 80 € · Größe XS / 34 / 6 · Rot, Blau
 - [Porsche Design Blouson Herren Schwarz](https://disorder119.com/artikel/260/): 100 € · Größe 48 · Schwarz
 - [Prada Kapuzenjacke mit Strand-Print Damen](https://disorder119.com/artikel/109/): 500 € · Größe M / 38 / 10 · Flieder
@@ -184,6 +180,7 @@
 - [Y-3 Strohhut](https://disorder119.com/artikel/181/): 140 € · Größe S · Schwarz
 - [Y-3 Wattierte Jacke mit Propaganda-Futterprint Herren Braun](https://disorder119.com/artikel/281/): 140 € · Größe M · Braun
 - [Y-3 Yohji Skull Zip-Hoodie Herren Schwarz](https://disorder119.com/artikel/241/): 130 € · Größe S · Schwarz
+- [Y-3 Sport Uniform Cargohose Herren Schwarz](https://disorder119.com/artikel/280/): 120 € · Größe M · Schwarz
 - [Y-3 Kapuzenjacke Herren Schwarz](https://disorder119.com/artikel/8/): 110 € · Größe M · Schwarz
 - [Y-3 Zip-Hoodie Damen Schwarz](https://disorder119.com/artikel/42/): 110 € · Größe XS / 34 / 6 · Schwarz
 - [Y-3 Zip-Weste Damen Schwarz](https://disorder119.com/artikel/33/): 110 € · Größe S / 36 / 8 · Schwarz
@@ -225,13 +222,11 @@
 - [Dsquared2 Second Hand & Vintage](https://disorder119.com/marke/dsquared2/)
 - [Maison Margiela Second Hand & Vintage](https://disorder119.com/marke/maison-margiela/)
 - [Yohji Yamamoto Second Hand & Vintage](https://disorder119.com/marke/yohji-yamamoto/)
-- [Jil Sander Second Hand & Vintage](https://disorder119.com/marke/jil-sander/)
 - [Rundholz Second Hand & Vintage](https://disorder119.com/marke/rundholz/)
 - [Balenciaga Second Hand & Vintage](https://disorder119.com/marke/balenciaga/)
 - [Giorgio Brato Second Hand & Vintage](https://disorder119.com/marke/giorgio-brato/)
 - [Helmut Lang Second Hand & Vintage](https://disorder119.com/marke/helmut-lang/)
 - [Isaac Sellam Second Hand & Vintage](https://disorder119.com/marke/isaac-sellam/)
-- [Neil Barrett Second Hand & Vintage](https://disorder119.com/marke/neil-barrett/)
 - [Yves Saint Laurent Second Hand & Vintage](https://disorder119.com/marke/yves-saint-laurent/)
 
 ## Kategorien
@@ -275,7 +270,6 @@
 - [Braune Designer Tops & Hemden – Second Hand & Vintage](https://disorder119.com/designer/braune-tops/)
 - [Graue Designer Jacken – Second Hand & Vintage](https://disorder119.com/designer/graue-jacken/)
 - [Graue Designer Tops & Hemden – Second Hand & Vintage](https://disorder119.com/designer/graue-tops/)
-- [Graue Designer Hosen – Second Hand & Vintage](https://disorder119.com/designer/graue-hosen/)
 - [Blaue Designer Jacken – Second Hand & Vintage](https://disorder119.com/designer/blaue-jacken/)
 - [Blaue Designer Tops & Hemden – Second Hand & Vintage](https://disorder119.com/designer/blaue-tops/)
 - [Blaue Designer Hosen – Second Hand & Vintage](https://disorder119.com/designer/blaue-hosen/)
@@ -301,4 +295,4 @@
 - [Yohji Yamamoto Accessoires – Second Hand & Vintage](https://disorder119.com/marke/yohji-yamamoto/accessoires/)
 - [Giorgio Brato Jacken – Second Hand & Vintage](https://disorder119.com/marke/giorgio-brato/jacken/)
 
-Weitere 91 Teile im Archiv sind verkauft und bleiben als Referenz sichtbar.
+Weitere 94 Teile im Archiv sind verkauft und bleiben als Referenz sichtbar.
