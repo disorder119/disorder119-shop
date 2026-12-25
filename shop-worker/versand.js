@@ -220,7 +220,7 @@ export async function versandOptionen(env, paket, land = "DE") {
 // Versandkostenfrei ab einem Warenwert: Den guenstigsten Standard uebernimmt
 // der Shop. Fuer einen anderen Paketdienst oder Express zahlt die Kundschaft
 // nur den Aufpreis - so kostet den Shop jede Bestellung hoechstens den
-// guenstigsten Standard. Massgeblich ist der Warenwert vor einem Gutschein:
+// guenstigsten Standard. Massgeblich ist der Warenwert nach Abzug eines Gutscheins:
 // Der Gutschein wird erst nach dem Anlegen der Bestellung verrechnet und
 // aendert den Versand nicht (coupon-checkout.js).
 export function versandkostenfreiAnwenden(roh, warenwertCents, konfig = VERSAND) {
