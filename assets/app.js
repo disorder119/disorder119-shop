@@ -1556,6 +1556,7 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
     b.setAttribute("aria-pressed", opt.key === state.status ? "true" : "false");
     b.addEventListener("click", function () {
       state.status = opt.key;
+      sucheHatUmgeschaltet = false;
       state.catalogLabelKey = opt.i18n;
       state.catalogLabelCategory = "";
       state.catalogLabelText = "";
@@ -1904,17 +1905,44 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
     });
   }
 
+  // "Größe 38", "jacke gr. m", "size 38", "taille s": Das Wort selbst steht in
+  // keinem Artikel und liess die Suche leer. Die Angabe dahinter muss als ganze
+  // Groesse passen - als loses Wort traefe "m" fast jeden Artikel.
+  function groesseAusSuche(q) {
+    var wert = "";
+    var rest = q.replace(/(^|\s)(?:groesse|gro(?:ß|ss)e|gr|size|taille)[\s.:]+((?:(?:eu|it|fr|us|uk)\s+)?(?:\d+(?:[.,]\d+)?|x{0,3}[sl]|m))(?=\s|$)/,
+      function (_, davor, angabe) { wert = angabe.replace(/\s+/g, " ").replace(",", "."); return davor; });
+    // Noch nicht zu Ende getippt ("jacke größe"): das Wort zaehlt nicht mit.
+    if (!wert && !/(^|\s)one size$/.test(rest)) rest = rest.replace(/(^|\s)(?:groesse|gro(?:ß|ss)e|gr\.?|size|taille)$/, "");
+    return { wert: wert, rest: rest.replace(/\s+/g, " ").trim() };
+  }
+  function passtZurGroesse(it, wert) {
+    var angaben = [it.size, it.size_normalized].map(normalizeText).join(" / ").replace(/[^a-z0-9.]+/g, " ");
+    return (" " + angaben + " ").indexOf(" " + wert + " ") !== -1;
+  }
+
   // ---- Search + sort ----
   var searchInputEl = document.getElementById("searchInput");
+  var sucheHatUmgeschaltet = false;
   searchInputEl.addEventListener("input", function (e) {
     state.query = normalizeText(e.target.value.trim());
     // Die Suche umfasst auch bereits verkaufte Archivstücke. Sonst kann
     // ein vorgeschlagener Markenname im Standardfilter ohne Treffer enden.
     if (state.query && state.status === "Verfügbar") {
       state.status = "all";
+      sucheHatUmgeschaltet = true;
       Array.prototype.forEach.call(statusChipsEl.children, function (chip) {
         chip.setAttribute("aria-pressed", chip.getAttribute("data-i18n") === "statusAll" ? "true" : "false");
       });
+    } else if (!state.query && sucheHatUmgeschaltet) {
+      // Suche geleert: zurueck zu "Verfügbar", sonst blieben Verkaufte stehen.
+      sucheHatUmgeschaltet = false;
+      if (state.status === "all") {
+        state.status = "Verfügbar";
+        Array.prototype.forEach.call(statusChipsEl.children, function (chip) {
+          chip.setAttribute("aria-pressed", chip.getAttribute("data-i18n") === "statusAvailable" ? "true" : "false");
+        });
+      }
     }
     render();
   });
@@ -2001,7 +2029,9 @@ window.D119Legal = {"de": {"legalImpressumHtml": "<h2>Impressum</h2><p>Angaben g
         it.title, it.brand, browseCategory, it.product_type, it.department,
         it.size, it.size_normalized, it.article, String(it.id || "")
       ].map(normalizeText).join(" ");
-      if (!queryMatchesHay(hay, state.query)) return false;
+      var gesucht = groesseAusSuche(state.query);
+      if (gesucht.wert && !passtZurGroesse(it, gesucht.wert)) return false;
+      if (gesucht.rest && !queryMatchesHay(hay, gesucht.rest)) return false;
     }
     return true;
   }

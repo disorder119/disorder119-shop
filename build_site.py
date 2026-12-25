@@ -2709,7 +2709,7 @@ def build_llms_txt():
         "- Artikelnummer = Pfad: " + site + "/artikel/<nummer>/ (Englisch /en/artikel/<nummer>/, Französisch /fr/artikel/<nummer>/).",
         "- Impressum und Rechtstexte sind für Menschen auf der Seite erreichbar und werden bewusst nicht indexiert.",
         "",
-        f"## Verfügbare Teile ({len(verfuegbar)})",
+        "## Verfügbare Teile",
     ]
     for it in verfuegbar:
         url = site + lang_home("de") + "artikel/" + str(it.get("url_slug", it["id"])) + "/"

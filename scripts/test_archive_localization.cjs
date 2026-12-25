@@ -44,3 +44,31 @@ test('missing or mismatched translations preserve data without assigning the wro
   assert.equal(app.trColor('Schwarz, Weiß'), 'Schwarz, Weiß');
   assert.equal(app.trColor(''), '');
 });
+
+// Suche "Größe 38": das Suchfeld verspricht sie, gefunden wurde nichts (Bericht 06, 25.12.2026).
+const suchStart = source.indexOf('  function normalizeText(s)');
+const suchEnde = source.indexOf('  // ---- Search + sort ----', suchStart);
+assert.ok(suchStart >= 0 && suchEnde > suchStart, 'search block must be present');
+const suche = vm.createContext({});
+vm.runInContext(source.slice(suchStart, suchEnde), suche);
+function trifft(it, eingabe) {
+  const g = suche.groesseAusSuche(suche.normalizeText(eingabe.trim()));
+  const hay = [it.title, it.size, it.size_normalized].map(suche.normalizeText).join(' ');
+  return (!g.wert || suche.passtZurGroesse(it, g.wert)) && (!g.rest || suche.queryMatchesHay(hay, g.rest));
+}
+
+test('size words in the search match the size itself, not single letters', () => {
+  const jackeM = { title: 'Prada Jacke Damen Schwarz', size: 'M / 38 / 10', size_normalized: 'M' };
+  const jackeL = { title: 'Prada Jacke Damen Creme', size: 'IT 46', size_normalized: 'IT 46' };
+  const schuh = { title: 'Dior Stiefel Damen', size: 'EU 41 1/3', size_normalized: 'EU 41' };
+  for (const q of ['Größe 38', 'groesse m', 'jacke größe m', 'size 38', 'taille m', 'gr. 38 jacke', 'Gr 38']) {
+    assert.equal(trifft(jackeM, q), true, q);
+    assert.equal(trifft(jackeL, q), false, q);
+  }
+  assert.equal(trifft(jackeL, 'größe it 46'), true);
+  assert.equal(trifft(jackeL, 'größe eu 46'), false);
+  assert.equal(trifft(schuh, 'stiefel size 41'), true);
+  assert.equal(trifft(jackeM, 'jacke größe'), true, 'noch nicht zu Ende getippt');
+  assert.equal(trifft({ title: 'Tasche', size: 'One Size', size_normalized: 'One Size' }, 'one size'), true);
+  assert.equal(trifft(jackeM, 'prada 38'), true, 'Suche ohne das Wort Größe bleibt wie bisher');
+});

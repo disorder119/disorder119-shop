@@ -1558,7 +1558,11 @@
     padding: 2px;
     cursor: pointer;
     opacity: 0.7;
+    position: relative;
   }
+
+  /* Klickflaeche fuer den Finger, das Zeichen bleibt klein. */
+  .mode-rail-hint__close::after { content: ""; position: absolute; inset: -14px -12px; }
 
   .mode-rail-hint__close:hover { opacity: 1; }
 

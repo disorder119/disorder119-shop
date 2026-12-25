@@ -567,7 +567,6 @@ def markenseite_html(b, marke, lang, alle, shop_config, texte=None):
         "mainEntity": {
             "@type": "ItemList",
             "name": ueberschrift(marke, lang),
-            "numberOfItems": len(marke["teile"]),
             "itemListElement": [
                 {"@type": "ListItem", "position": i + 1, "url": _absolut(b, _artikel_pfad(b, it, lang)),
                  "name": b.display_name(it, lang),
@@ -624,7 +623,6 @@ def uebersicht_html(b, lang, alle, shop_config):
         "mainEntity": {
             "@type": "ItemList",
             "name": t["u_h1"],
-            "numberOfItems": len(alle),
             "itemListElement": [
                 {"@type": "ListItem", "position": i + 1, "url": _absolut(b, home + segment(m)), "name": m["brand"],
                  **({"image": b.SITE_URL + m["teile"][0]["gallery"][0]} if m["teile"][0].get("gallery") else {})}

@@ -90,6 +90,11 @@ def main():
             page = (root / "artikel" / slug / "index.html").read_text(encoding="utf-8")
             title = html.unescape(re.search(r"<title>(.*?)</title>", page)[1])
             product_titles[lang].append(title)
+            beschreibung = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', page)[1])
+            # Regel des Inhabers vom 07.10.2026: keine Zustandsstufe je Artikel.
+            require(not re.search(r"(?:Zustand|Condition|État) (?:Repariert|Mit Defekt|Gut|Sehr gut|Zufriedenstellend|Repaired|With defect|"
+                                  r"Good|Very good|Satisfactory|Réparé|Avec défaut|Bon|Très bon|Satisfaisant)\b", beschreibung),
+                    f"condition grade in description: {lang} {slug}")
             if lang == "fr":
                 name = row.get("title_fr")
                 h1 = html.unescape(re.search(r"<h1>(.*?)</h1>", page, re.S)[1])
