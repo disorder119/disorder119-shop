@@ -408,9 +408,19 @@ test("Admin: Stand lesen und einen Schritt anstossen, nur mit Anmeldung", async 
   }
 });
 
+test("Kasse: bundesweite Feiertage fuer die Oeffnungszeiten der Filialen", () => {
+  const kasse = fs.readFileSync(new URL("../assets/kasse.js", import.meta.url), "utf8");
+  const von = kasse.indexOf("  function istFeiertag(tag)"), bis = kasse.indexOf("  function heuteDatum()");
+  assert.ok(von > 0 && bis > von);
+  const istFeiertag = new Function(`${kasse.slice(von, bis)} return istFeiertag;`)();
+  // 2027: Ostersonntag 28.03., 2028: 16.04.
+  for (const tag of ["2026-12-25", "2026-12-26", "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-01", "2027-05-06", "2027-05-17", "2027-10-03", "2028-04-14", "2028-04-17"]) assert.equal(istFeiertag(tag), true, tag);
+  for (const tag of ["2026-12-24", "2027-01-06", "2027-03-25", "2027-03-30", "2027-05-27", "2027-11-01", ""]) assert.equal(istFeiertag(tag), false, tag);
+});
+
 test("Kasse: Quellenvermerk und Hinweis in allen drei Sprachen, Eingabe von Hand bleibt", () => {
   const kasse = fs.readFileSync(new URL("../assets/kasse.js", import.meta.url), "utf8");
-  for (const schluessel of ["abholOsmVor", "abholOsmLink", "abholOsmHinweis", "abholManuell", "abholDhlFinder", "abholDhlVermerk", "abholRund", "abholHeute", "abholHeuteZu"]) {
+  for (const schluessel of ["abholOsmVor", "abholOsmLink", "abholOsmHinweis", "abholManuell", "abholDhlFinder", "abholDhlVermerk", "abholRund", "abholHeute", "abholHeuteZu", "abholFeiertag"]) {
     assert.equal(kasse.match(new RegExp(`\\b${schluessel}: "`, "g"))?.length, 3, schluessel);
   }
   assert.match(kasse, /abholOsmLink: "© OpenStreetMap-Mitwirkende"/);
