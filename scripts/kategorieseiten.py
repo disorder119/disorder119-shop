@@ -655,7 +655,6 @@ def seite_html(b, seite, lang, alle, shop_config):
         "mainEntity": {
             "@type": "ItemList",
             "name": ueberschrift(seite, lang),
-            "numberOfItems": len(seite["teile"]),
             "itemListElement": [
                 {"@type": "ListItem", "position": i + 1, "url": ms._absolut(b, ms._artikel_pfad(b, it, lang)),
                  "name": b.display_name(it, lang),

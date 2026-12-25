@@ -78,7 +78,8 @@ class KategorieseitenTests(unittest.TestCase):
         self.assertIn("CollectionPage", typen)
         self.assertIn("BreadcrumbList", typen)
         liste = next(b for b in json_ld(seite) if isinstance(b, dict) and b.get("@type") == "CollectionPage")["mainEntity"]
-        self.assertEqual(liste["numberOfItems"], 4)
+        self.assertNotIn("numberOfItems", liste)  # keine Stueckzahlen (Regel vom 14.11.2026)
+        self.assertEqual(len(liste["itemListElement"]), 4)
         # Jedes verfuegbare Teil ist ein echter Link, verkaufte und versteckte nicht.
         # 4 verfuegbare + 1 verkauftes ("Zuletzt verkauft"); das versteckte Teil 8 nie.
         self.assertEqual(len(re.findall(r'href="/artikel/\d+/"', seite)), 5)

@@ -156,7 +156,8 @@ class MarkenseitenTests(unittest.TestCase):
         self.assertEqual(sammlung["url"], "https://disorder119.com/en/marke/jean-paul-gaultier/")
         liste = sammlung["mainEntity"]
         self.assertEqual(liste["@type"], "ItemList")
-        self.assertEqual(liste["numberOfItems"], 4)
+        self.assertNotIn("numberOfItems", liste)  # keine Stueckzahlen (Regel vom 14.11.2026)
+        self.assertEqual(len(liste["itemListElement"]), 4)
         self.assertEqual([e["position"] for e in liste["itemListElement"]], [1, 2, 3, 4])
         self.assertEqual(sorted(e["url"] for e in liste["itemListElement"]),
                          [f"https://disorder119.com/en/artikel/{n}/" for n in (1, 2, 3, 4)])

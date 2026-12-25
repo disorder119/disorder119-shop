@@ -43,13 +43,6 @@ CATEGORY_TR = {
     "Accessories": {"de": "Accessoires", "en": "Accessories", "fr": "Accessoires"},
     "Objects": {"de": "Objekte", "en": "Objects", "fr": "Objets"},
 }
-CONDITION_TR = {
-    "Repariert": {"de": "Repariert", "en": "Repaired", "fr": "Réparé"},
-    "Mit Defekt": {"de": "Mit Defekt", "en": "With defect", "fr": "Avec défaut"},
-    "Gut": {"de": "Gut", "en": "Good", "fr": "Bon"},
-    "Sehr gut": {"de": "Sehr gut", "en": "Very good", "fr": "Très bon"},
-    "Zufriedenstellend": {"de": "Zufriedenstellend", "en": "Satisfactory", "fr": "Satisfaisant"},
-}
 SIZE_TR = {
     "Einheitsgröße": {"de": "Einheitsgröße", "en": "One size", "fr": "Taille unique"},
     "verstellbar": {"de": "verstellbar", "en": "adjustable", "fr": "réglable"},
@@ -60,19 +53,19 @@ SIZE_TR = {
 META = {
     "de": {
         "sold": "{name} – bereits verkauft, Teil des kuratierten Disorder119-Archivs für Designer- und Vintage-Mode.",
-        "size": "Größe", "condition": "Zustand",
+        "size": "Größe",
         "suffix": ". Aus dem kuratierten Second-Hand-Archiv von Disorder119.",
         "brand": "MEHR VON {brand}", "category": "ÄHNLICHE ARCHIVSTÜCKE", "request": "Preis auf Anfrage",
     },
     "en": {
         "sold": "{name} – already sold, part of the curated Disorder119 archive for designer and vintage fashion.",
-        "size": "Size", "condition": "Condition",
+        "size": "Size",
         "suffix": ". From the curated second-hand archive of Disorder119.",
         "brand": "MORE FROM {brand}", "category": "SIMILAR ARCHIVE PIECES", "request": "Price on request",
     },
     "fr": {
         "sold": "{name} – déjà vendu, fait partie de l'archive sélectionnée Disorder119 pour la mode de créateurs et vintage.",
-        "size": "Taille", "condition": "État",
+        "size": "Taille",
         "suffix": ". Issu de l'archive seconde main sélectionnée de Disorder119.",
         "brand": "PLUS DE {brand}", "category": "PIÈCES D’ARCHIVE SIMILAIRES", "request": "Prix sur demande",
     },
@@ -123,8 +116,7 @@ def meta_description(item: dict, lang: str, public_items: list[dict] | None = No
     metadata_size = {"de": "Gr.", "en": "Size", "fr": "Taille"}[lang] + " " + str(item.get("size") or "")
     if item.get("size") and metadata_size.casefold() not in name.casefold():
         parts.append(ph["size"] + " " + tr(SIZE_TR, str(item["size"]), lang))
-    if item.get("condition"):
-        parts.append(ph["condition"] + " " + tr(CONDITION_TR, str(item["condition"]), lang))
+    # Keine Zustandsstufe je Artikel (Regel des Inhabers vom 07.10.2026).
     prefix = name + ((" – " + ", ".join(parts)) if parts else "")
     eigener_text = {"de": item.get("desc_de") or item.get("desc"),
                     "en": item.get("desc_en"), "fr": item.get("desc_fr")}[lang]
