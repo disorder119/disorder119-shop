@@ -579,6 +579,38 @@ test("Aktionscode mit einmal: jede E-Mail-Adresse nur in einer bezahlten Bestell
   }
 });
 
+test("Aktionscode mit einmal: je Adresse nur eine offene Bestellung, Storno und Freigabe geben den Platz zurueck", async () => {
+  const { claimCouponForOrder, releaseCouponClaim } = await import("./game-rewards.js");
+  const DB = sqliteD1(allMigrations());
+  const env = { DB, AKTIONSCODES: "THANKS19:19:einmal, IMMER10:10" };
+  const bestellung = (id, email, status = "PAYMENT_PENDING") => DB.raw.prepare(`INSERT INTO commerce_orders
+    (id,order_number,guest_email,status,currency,subtotal_cents,shipping_cents,total_cents,idempotency_key,created_at)
+    VALUES (?,?,?,?,'EUR',15000,0,15000,?,?)`).run(id, `D119-${id}`, email, status, `idem-${id}`, new Date().toISOString());
+  const status = (id, wert) => DB.raw.prepare("UPDATE commerce_orders SET status=? WHERE id=?").run(wert, id);
+  const claim = (id, code = "THANKS19") => claimCouponForOrder(env, code, id, 15000);
+  bestellung("a", "Kunde@gmail.com"); bestellung("b", "k.unde+flyer@googlemail.com"); bestellung("c", "andere@example.com"); bestellung("d", "kunde@gmail.com");
+
+  // Gleichzeitig: genau eine bekommt den Rabatt, die andere ist nur voruebergehend belegt.
+  const beide = await Promise.allSettled([claim("a"), claim("b")]);
+  assert.equal(beide.filter(x => x.status === "fulfilled").length, 1);
+  assert.equal(beide.find(x => x.status === "rejected").reason.code, "COUPON_RESERVED");
+  const [gewinner, verlierer] = beide[0].status === "fulfilled" ? ["a", "b"] : ["b", "a"];
+  assert.equal((await claim(gewinner)).totalCents, 12150, "dieselbe Bestellung darf wiederholen");
+  assert.equal((await claim("c")).totalCents, 12150, "andere Adresse unberuehrt");
+  // Abgelaufen/storniert: frei. Freigabe nach einem PayPal-Fehler: auch frei.
+  status(gewinner, "CANCELLED");
+  const zweiter = await claim(verlierer);
+  await releaseCouponClaim(env, zweiter.couponId, verlierer);
+  assert.equal((await claim("d")).totalCents, 12150);
+  // Bezahlt: endgueltig.
+  status("d", "PAID");
+  await assert.rejects(claim(verlierer), e => e.code === "COUPON_INVALID_OR_USED" && e.status === 409);
+  // Code ohne "einmal" bleibt beliebig oft einloesbar, keine Klartext-Adresse gespeichert.
+  assert.equal((await claim("a", "IMMER10")).totalCents, 13500);
+  assert.equal((await claim("b", "IMMER10")).totalCents, 13500);
+  assert.equal(JSON.stringify(DB.raw.prepare("SELECT * FROM aktionscode_belegt").all()).includes("@"), false);
+});
+
 test("Aktionscode: Enddatum bis=JJJJ-MM-TT (deutsche Zeit), ohne Enddatum unbegrenzt", async () => {
   const { aktionscode } = await import("./game-rewards.js");
   const env = { AKTIONSCODES: "THANKS19:19:bis=2027-03-31, SOMMER10:10:einmal" };

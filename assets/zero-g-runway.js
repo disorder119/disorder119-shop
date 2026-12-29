@@ -32,6 +32,35 @@
     if (!response.ok) throw new Error(data && data.error ? data.error : "GAME_API_FAILED");
     return data || {};
   }
+  // Bot-Schutz (wie Kasse und Newsletter): schutz.js erst beim Oeffnen des Spiels
+  // laden. Kommt kein Token (Werbeblocker, Funkloch), startet das Spiel nach
+  // hoechstens TOKEN_WARTEN_MS trotzdem - dann ohne Rangliste und Code.
+  var TOKEN_WARTEN_MS = 8000;
+  var schutzLaden = null;
+  function schutz() {
+    if (window.D119Schutz) return Promise.resolve(window.D119Schutz);
+    if (schutzLaden) return schutzLaden;
+    schutzLaden = new Promise(function (ok, nein) {
+      var s = document.createElement("script");
+      s.src = "/assets/schutz.js";
+      s.async = true;
+      s.onload = function () { if (window.D119Schutz) ok(window.D119Schutz); else nein(new Error("schutz_fehlt")); };
+      s.onerror = function () { nein(new Error("schutz_nicht_geladen")); };
+      document.head.appendChild(s);
+    });
+    schutzLaden.catch(function () { schutzLaden = null; });
+    return schutzLaden;
+  }
+  function botSchutzVorbereiten() { if (apiBase()) schutz().then(function (S) { S.waechter(); }).catch(function () {}); }
+  function kopfMitToken() {
+    var token = schutz().then(function (S) { return S.waechter().token(); }).catch(function () { return ""; });
+    var frist = new Promise(function (ok) { setTimeout(function () { ok(""); }, TOKEN_WARTEN_MS); });
+    return Promise.race([token, frist]).then(function (wert) {
+      var kopf = { "Content-Type": "application/json" };
+      if (wert) kopf["X-Turnstile-Token"] = wert;
+      return kopf;
+    });
+  }
   function normalizeUsername(value) { var name = String(value||"").trim().replace(/\s+/g," ").slice(0,16); if (name.length < 3) return "PLAYER119"; return name.replace(/[^A-Za-z0-9À-ž._ -]/g,"").slice(0,16) || "PLAYER119"; }
   function restoreUsername() { try { state.username = normalizeUsername(localStorage.getItem(USER_KEY)||"PLAYER119"); } catch (_) { state.username = "PLAYER119"; } }
   function saveUsername(value) { state.username = normalizeUsername(value); try { localStorage.setItem(USER_KEY,state.username); } catch (_) {} }
@@ -80,8 +109,8 @@
   function setView(name){[state.gate,state.stage,state.result].forEach(function(view){if(view)view.hidden=true;});var target=name==="gate"?state.gate:name==="stage"?state.stage:state.result;if(target)target.hidden=false;}
   function showRoot(){buildRoot();stopNativeGame();removeEncounter();state.root.hidden=false;document.documentElement.classList.add("d119-game-open");document.body.classList.add("d119-game-open");}
   function closeGames(){if(state.stopGame){try{state.stopGame();}catch(_){}}state.stopGame=null;state.active=false;state.run=null;if(state.root){state.root.hidden=true;state.stage.innerHTML="";state.result.innerHTML="";}document.documentElement.classList.remove("d119-game-open");document.body.classList.remove("d119-game-open");state.directStarted=false;scheduleEncounter(32000+Math.random()*56000);}
-  function showGate(){showRoot();setView("gate");loadLeaderboard();}
-  async function createRun(){try{var result=await api("/games/start",{method:"POST",body:JSON.stringify({game:GAME_ID})});return{id:result.runId,token:result.runToken||"",startedAt:Number(result.startedAt||now()),server:true};}catch(_){return{id:randomId(),token:"",startedAt:now(),server:false};}}
+  function showGate(){botSchutzVorbereiten();showRoot();setView("gate");loadLeaderboard();}
+  async function createRun(){try{if(!apiBase())throw new Error("GAME_API_NOT_CONFIGURED");var result=await api("/games/start",{method:"POST",headers:await kopfMitToken(),body:JSON.stringify({game:GAME_ID})});return{id:result.runId,token:result.runToken||"",startedAt:Number(result.startedAt||now()),server:true};}catch(_){return{id:randomId(),token:"",startedAt:now(),server:false};}}
   function requestStart(){showGate();}
   async function launchGame(){showRoot();setView("stage");state.stage.innerHTML='<div class="d119-game-loading"><span></span><p>RUNWAY INITIALISIEREN</p></div>';state.active=true;var pair=await Promise.all([createRun(),loadItems()]);if(!state.active)return;state.run=pair[0];if(!pair[1].length){state.stage.innerHTML='<div class="d119-game-loading"><p>Keine geeigneten Pieces gefunden.</p></div>';return;}startRunway(pair[1]);}
 
@@ -91,7 +120,7 @@
       try{
         var serverDetails=Object.assign({},details||{});
         if(Array.isArray(serverDetails.finalLook))serverDetails.finalLook=serverDetails.finalLook.map(function(item){return item&&item.id?String(item.id):"";});
-        var response=await api("/games/score",{method:"POST",body:JSON.stringify({game:GAME_ID,runId:run.id,runToken:run.token,username:state.username,score:safeScore,durationMs:Math.round(durationMs),detail:Object.assign({version:SUBMISSION_VERSION,mode:PUBLIC_VERSION},serverDetails)})});
+        var response=await api("/games/score",{method:"POST",headers:await kopfMitToken(),body:JSON.stringify({game:GAME_ID,runId:run.id,runToken:run.token,username:state.username,score:safeScore,durationMs:Math.round(durationMs),detail:Object.assign({version:SUBMISSION_VERSION,mode:PUBLIC_VERSION},serverDetails)})});
         qualified=Boolean(response.qualified);couponCode=String(response.couponCode||"");leaderboard=Array.isArray(response.leaderboard)?response.leaderboard:null;server=true;
       }catch(_){}
     }

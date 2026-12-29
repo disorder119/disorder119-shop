@@ -9,7 +9,7 @@ import {
 } from "./admin-passkeys.js";
 import { authorizeAdminRequest } from "./backend-runtime.js";
 import workerEntry from "./worker-entry.js";
-import { sqliteD1 } from "./test-d1.mjs";
+import { sqliteD1, allMigrations } from "./test-d1.mjs";
 
 const ADMIN = "https://admin.disorder119.com";
 const SETUP_TOKEN = "setup-token-3f9c1d7e2b8a4c6d";
@@ -517,6 +517,18 @@ test("the admin app reaches every admin module through its passkey session", asy
   const oldToken = await workerEntry.fetch(request("/admin/ping", { method: "GET", bearer: SETUP_TOKEN }), env, {});
   assert.equal(oldToken.status, 401);
   assert.equal((await oldToken.json()).error, "PASSKEY_REQUIRED");
+});
+
+test("old rental routes accept the passkey session exactly once checked", async () => {
+  const env = freshEnv({ DB: sqliteD1(allMigrations()) });
+  const { cookie } = await setupFirstDevice(env);
+  // Alte Mietrouten: dieselbe Sitzung reicht, ohne Sitzung bleiben sie zu.
+  const mieten = await workerEntry.fetch(request("/rental-requests", { method: "GET", cookie }), env, {});
+  assert.equal(mieten.status, 200);
+  assert.deepEqual((await mieten.json()).requests, []);
+  assert.equal((await workerEntry.fetch(request("/rental-requests", { method: "GET" }), env, {})).status, 401);
+  assert.equal((await workerEntry.fetch(request("/rental-requests", { method: "GET", bearer: SETUP_TOKEN }), env, {})).status, 401);
+  assert.equal((await workerEntry.fetch(request("/rental-request/gibt-es-nicht", { method: "PATCH", body: { status: "CONFIRMED" } }), env, {})).status, 401);
 });
 
 test("previously issued seven-day admin sessions expire at the new 24-hour cap",async()=>{

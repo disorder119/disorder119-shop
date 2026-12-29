@@ -33,7 +33,7 @@ export function publicPath(pathname) {
   if (/[\\\0]/.test(decoded) || decoded.includes('..') || /%[0-9a-f]{2}/i.test(decoded)) return false;
   const parts=decoded.split('/').filter(Boolean);
   if (parts.some(part=>part.startsWith('.')) && !decoded.startsWith('/.well-known/')) return false;
-  if (decoded === '/.well-known/apple-developer-merchantid-domain-association') return true;
+  if (decoded === '/.well-known/apple-developer-merchantid-domain-association' || decoded === '/.well-known/security.txt') return true;
   if (decoded.startsWith('/assets/')) return !/\.(?:test|spec)\./i.test(decoded) && /\.(?:js|css|json|png|jpg|jpeg|webp|gif|svg|ico|woff2?|ttf|otf|mp4|webm|avif)$/i.test(decoded);
   if (decoded === '/data/catalog.json' || decoded === '/data/items.json') return true;
   if (parts[0] === 'en' || parts[0] === 'fr') parts.shift();

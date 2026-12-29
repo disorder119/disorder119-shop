@@ -1,5 +1,5 @@
 import { TAG_MS, kontingentBelegen, kontingentFreigeben } from "./kontingent.js";
-import { privateNetzHash } from "./privacy-security.js";
+import { ipPepper, privateNetzHash } from "./privacy-security.js";
 import { LOKALE_ORIGINS, lokaleEntwicklung } from "./lokale-entwicklung.js";
 
 const ALLOWED_ORIGINS = new Set([
@@ -108,18 +108,20 @@ function postfach(email) {
   return `${name}@${host}`;
 }
 
-// "einmal": Hat dieselbe Adresse den Code schon in einer anderen, bezahlten
-// (auch spaeter erstatteten) Bestellung benutzt? Offene oder abgebrochene
-// Bestellungen zaehlen nicht - sonst sperrte ein geschlossenes PayPal-Fenster.
-async function aktionscodeSchonBenutzt(db, aktion, orderId) {
+// Adresse der Bestellung in der einen Schreibweise ('' ohne Adresse).
+async function bestellPostfach(db, orderId) {
   const eigene = await db.prepare(`SELECT COALESCE(NULLIF(s.email,''),NULLIF(o.guest_email,''),NULLIF(c.email_normalized,'')) AS email
       FROM commerce_orders o
       LEFT JOIN order_contact_snapshots s ON s.order_id=o.id
       LEFT JOIN customers c ON c.id=o.customer_id
       WHERE o.id=? LIMIT 1`).bind(String(orderId)).first();
-  const adresse = postfach(eigene?.email);
-  // Ohne Adresse keine Pruefung moeglich: dann nicht einloesen.
-  if (!adresse) return true;
+  return postfach(eigene?.email);
+}
+
+// "einmal": Hat dieselbe Adresse den Code schon in einer anderen, bezahlten
+// (auch spaeter erstatteten) Bestellung benutzt? Offene Bestellungen regelt
+// aktionscodeBelegen().
+async function aktionscodeSchonBenutzt(db, aktion, orderId, adresse) {
   const frueher = (await db.prepare(`SELECT COALESCE(NULLIF(s.email,''),NULLIF(o.guest_email,''),NULLIF(c.email_normalized,'')) AS email
       FROM audit_events a
       JOIN commerce_orders o ON o.id=a.entity_id
@@ -129,6 +131,29 @@ async function aktionscodeSchonBenutzt(db, aktion, orderId) {
         AND json_extract(a.metadata_json,'$.code')=?
         AND o.status NOT IN ('RESERVED','PAYMENT_PENDING','CANCELLED')`).bind(String(orderId), aktion.code).all()).results || [];
   return frueher.some(zeile => postfach(zeile.email) === adresse);
+}
+
+// Zwei gleichzeitig offene Bestellungen derselben Adresse bekaemen sonst beide
+// den Rabatt. Ein einziges UPSERT je Code und Adresse (Migration 0061): dieselbe
+// Bestellung darf wiederholen, eine stornierte oder abgelaufene gibt den Platz
+// frei (expirePurchaseReservations, nach 15 Minuten). Gespeichert wird nur ein
+// Hash der Adresse mit dem Pepper der IP-Hashes.
+// Ergebnis: "" = belegt, sonst der Ablehnungsgrund. Haelt eine noch offene
+// Bestellung den Code, ist er wie bei den Einmal-Codes nur voruebergehend weg:
+// COUPON_RESERVED laesst die Kasse den Code behalten.
+async function aktionscodeBelegen(env, db, aktion, orderId, adresse) {
+  const schluessel = await sha256Hex(`aktionscode:${adresse}:${ipPepper(env)}`);
+  const id = String(orderId);
+  const ergebnis = await db.prepare(`INSERT INTO aktionscode_belegt (code,adresse_hash,order_id,created_at)
+    VALUES (?,?,?,?)
+    ON CONFLICT(code,adresse_hash) DO UPDATE SET order_id=excluded.order_id,created_at=excluded.created_at
+    WHERE aktionscode_belegt.order_id=excluded.order_id
+      OR NOT EXISTS (SELECT 1 FROM commerce_orders o WHERE o.id=aktionscode_belegt.order_id AND o.status<>'CANCELLED')`)
+    .bind(aktion.code, schluessel, id, new Date().toISOString()).run();
+  if (Number(ergebnis?.meta?.changes || 0) === 1) return "";
+  const halter = await db.prepare(`SELECT o.status FROM aktionscode_belegt b JOIN commerce_orders o ON o.id=b.order_id
+    WHERE b.code=? AND b.adresse_hash=?`).bind(aktion.code, schluessel).first();
+  return ["RESERVED", "PAYMENT_PENDING"].includes(halter?.status) ? "COUPON_RESERVED" : "COUPON_INVALID_OR_USED";
 }
 
 // Alles, was die Kasse einloesen kann: Spiel-/Newsletter-Code oder Artikel-Code.
@@ -279,11 +304,54 @@ async function leaderboard(env, game, limit = 10) {
   return result.results || [];
 }
 
+// Bot-Schutz wie bei Kasse, Konto und Newsletter: ohne ihn liessen sich die
+// 10-%-Codes per Skript holen (der Origin-Kopf ist dort frei waehlbar). Ohne
+// Secret (Tests, lokale Entwicklung) entfaellt die Pruefung; im Livebetrieb
+// verlangt backend-runtime.js das Secret (HUMAN_LIVE_WRITES).
+async function turnstilePruefen(request, env, fetcher = fetch) {
+  if (!env?.TURNSTILE_SECRET) return;
+  const token = request.headers.get("X-Turnstile-Token");
+  if (!token) throw new GameRewardError("TURNSTILE_REQUIRED", 403);
+  const form = new FormData();
+  form.append("secret", env.TURNSTILE_SECRET);
+  form.append("response", String(token).slice(0, 2048));
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) form.append("remoteip", ip);
+  let ergebnis = null;
+  try {
+    ergebnis = await (await fetcher("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form })).json();
+  } catch { /* nicht pruefbar = nicht bestanden */ }
+  if (!ergebnis?.success) throw new GameRewardError("TURNSTILE_FAILED", 403);
+}
+
+// Nur bekannte, kleine Felder speichern - frueher landete ein roher, bei 1200
+// Zeichen abgeschnittener JSON-Ausschnitt des Browsers in detail_json.
+const DETAIL_ZAHLEN = ["looks", "archive", "wrong", "dodged", "hits", "tries", "combo"];
+export function detailBereinigen(detail) {
+  const quelle = detail && typeof detail === "object" && !Array.isArray(detail) ? detail : {};
+  const sauber = { version: GAME_VERSION };
+  const mode = String(typeof quelle.mode === "string" ? quelle.mode : "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40);
+  if (mode) sauber.mode = mode;
+  for (const feld of DETAIL_ZAHLEN) {
+    if (quelle[feld] == null || typeof quelle[feld] === "object") continue;
+    const n = Number(quelle[feld]);
+    if (Number.isFinite(n)) sauber[feld] = Math.max(0, Math.min(1_000_000, Math.round(n)));
+  }
+  if (Array.isArray(quelle.finalLook)) {
+    sauber.finalLook = quelle.finalLook.slice(0, 8)
+      .map(id => (typeof id === "string" || typeof id === "number" ? String(id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24) : ""))
+      .filter(Boolean);
+  }
+  return sauber;
+}
+
 async function startRun(request, env, origin) {
+  if (!allowedOrigin(origin)) throw new GameRewardError("ORIGIN_REQUIRED", 403);
   await rateLimit(request, env, "start");
   const body = await readJson(request);
   const game = normalizeGame(body.game);
   if (!game) throw new GameRewardError("INVALID_GAME", 400);
+  await turnstilePruefen(request, env);
 
   const db = requireDb(env);
   const runId = crypto.randomUUID();
@@ -385,6 +453,7 @@ async function submitScore(request, env, origin, requestId = "") {
   if (!runId || !runToken) throw new GameRewardError("RUN_REQUIRED", 400);
   if (String(detail.version || "") !== GAME_VERSION) throw new GameRewardError("GAME_VERSION_REQUIRED", 409);
   if (!scoreIsPlausible(game, score, durationMs)) throw new GameRewardError("IMPLAUSIBLE_SCORE", 400);
+  await turnstilePruefen(request, env);
 
   const db = requireDb(env);
   const run = await db.prepare("SELECT * FROM game_runs WHERE id=?").bind(runId).first();
@@ -402,7 +471,7 @@ async function submitScore(request, env, origin, requestId = "") {
     throw new GameRewardError("RUN_TIMING_INVALID", 409);
   }
 
-  const detailJson = JSON.stringify(detail).slice(0, 1200);
+  const detailJson = JSON.stringify(detailBereinigen(detail));
   const scoreId = crypto.randomUUID();
   const usernameKey = username.toLocaleLowerCase("de-DE");
   const submittedAt = new Date().toISOString();
@@ -513,11 +582,19 @@ async function validateCoupon(request, env, origin) {
 }
 
 export async function claimCouponForOrder(env, value, orderId, subtotalCents) {
-  // Aktionscode: nichts zu reservieren, er bleibt fuer alle einloesbar.
+  // Aktionscode: bleibt fuer alle einloesbar. Mit "einmal" haelt ihn je
+  // Adresse nur eine Bestellung.
   const aktion = aktionscode(env, value);
   if (aktion) {
-    if (aktion.einmal && await aktionscodeSchonBenutzt(requireDb(env), aktion, orderId)) {
-      throw new GameRewardError("COUPON_INVALID_OR_USED", 409);
+    if (aktion.einmal) {
+      const db = requireDb(env);
+      const adresse = await bestellPostfach(db, orderId);
+      // Ohne Adresse keine Pruefung moeglich: dann nicht einloesen.
+      if (!adresse || await aktionscodeSchonBenutzt(db, aktion, orderId, adresse)) {
+        throw new GameRewardError("COUPON_INVALID_OR_USED", 409);
+      }
+      const grund = await aktionscodeBelegen(env, db, aktion, orderId, adresse);
+      if (grund) throw new GameRewardError(grund, 409);
     }
     return { couponId: aktion.id, orderId: String(orderId), aktion: true, ...discountForSubtotal(subtotalCents, aktion.discount_bps) };
   }
@@ -570,6 +647,11 @@ async function artikelCodeAnwenden(db, row, orderId, subtotalCents) {
 
 export async function releaseCouponClaim(env, couponId, orderId) {
   if (!env?.DB || !couponId || !orderId) return;
+  if (String(couponId).startsWith("aktion:")) {
+    await env.DB.prepare("DELETE FROM aktionscode_belegt WHERE code=? AND order_id=?")
+      .bind(String(couponId).slice("aktion:".length), String(orderId)).run();
+    return;
+  }
   await env.DB.prepare(`UPDATE reward_coupons
     SET status='ACTIVE',reserved_order_id=NULL,reserved_until=NULL
     WHERE id=? AND status='RESERVED' AND reserved_order_id=?`)
@@ -604,7 +686,7 @@ export async function handleGameRewards(
     if (origin && !allowedOrigin(origin)) return new Response(null, { status: 403 });
     const preflight = new Headers(headers(origin));
     preflight.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    preflight.set("Access-Control-Allow-Headers", "Content-Type");
+    preflight.set("Access-Control-Allow-Headers", "Content-Type, X-Turnstile-Token");
     preflight.set("Access-Control-Max-Age", "600");
     preflight.delete("Content-Type");
     return new Response(null, { status: 204, headers: preflight });

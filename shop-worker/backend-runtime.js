@@ -42,6 +42,9 @@ const HUMAN_LIVE_WRITES = new Set([
   "/newsletter/subscribe",
   // Verschickt die Eingangsbestaetigung - ohne Bot-Schutz eine Mail-Schleuder.
   "/widerruf",
+  // Spiel: Punktestand und 10-%-Codes (game-rewards.js turnstilePruefen).
+  "/games/start",
+  "/games/score",
 ]);
 
 const COMMERCE_LIVE_WRITES = new Set([
@@ -61,6 +64,8 @@ const LIVE_DB_WRITES = new Set([
   "/newsletter/confirm",
   "/newsletter/unsubscribe",
   "/widerruf",
+  "/games/start",
+  "/games/score",
 ]);
 
 const ADMIN_READ_METHODS = new Set(["GET", "HEAD"]);
@@ -358,6 +363,11 @@ export async function guardRuntimeRequest(request, env, url = new URL(request.ur
   const large = LARGE_BODY_ROUTES[pathname.replace(/\/+$/, '')];
   await assertRequestBodySize(request, large || MAX_REQUEST_BYTES, large ? 30000 : 10000);
 
+  // worker-entry.js hat diese Routen schon angemeldet und reicht einen
+  // Einmal-Schluessel weiter (ADMIN_AUTH_CONTEXT, scopeAdminEnv). Eine zweite
+  // Pruefung haelt ihn fuer einen blossen Token und lehnt ihn ab, sobald ein
+  // Passkey eingerichtet ist (PASSKEY_REQUIRED). Ohne Kontext wird geprueft.
+  if (env?.ADMIN_AUTH_CONTEXT?.role) return;
   if (pathname === "/rental-requests" && request.method === "GET") {
     await authorizeAdminRequest(request, env, ADMIN_ROLE_READER);
   }

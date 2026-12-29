@@ -5,6 +5,7 @@
 // to obtain eBay's notification verification keys. No order/listing API calls.
 import { privacyDeadline } from './admin-privacy.js';
 import { authorizeAdminRequest } from './backend-runtime.js';
+import { lokalErlaubt } from './lokale-entwicklung.js';
 
 export const EBAY_ENDPOINT = 'https://api.disorder119.com/ebay/account-deletion';
 export const EBAY_RETURN = 'https://api.disorder119.com/ebay/return';
@@ -177,7 +178,7 @@ export async function handleEbayGateway(request,env,url=new URL(request.url),{fe
     if(url.pathname==='/ebay/return')return await returnPage(request);
     if(url.pathname==='/admin/ebay/privacy-requests'){
       const origin=request.headers.get('Origin');
-      if(origin&&!['https://admin.disorder119.com','http://localhost:8765','http://127.0.0.1:8765'].includes(origin))fail('ORIGIN_NOT_ALLOWED',403);
+      if(origin&&origin!=='https://admin.disorder119.com'&&!lokalErlaubt(origin,env))fail('ORIGIN_NOT_ALLOWED',403);
       const reply=value=>{const response=json(value);if(origin)response.headers.set('Access-Control-Allow-Origin',origin);response.headers.set('Vary','Origin');return response;};
       if(!['GET','POST'].includes(request.method))fail('METHOD_NOT_ALLOWED',405);
       await authorizeAdminRequest(request,env,'OWNER');
