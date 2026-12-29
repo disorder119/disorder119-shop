@@ -59,7 +59,7 @@ test("only server reward code format is accepted", () => {
 
 import { createHash } from "node:crypto";
 import workerEntry from "./worker-entry.js";
-import { handleGameRewards, SPIEL_CODES_JE_ANSCHLUSS } from "./game-rewards.js";
+import { detailBereinigen, handleGameRewards, SPIEL_CODES_JE_ANSCHLUSS } from "./game-rewards.js";
 import { allMigrations, sqliteD1 } from "./test-d1.mjs";
 
 const SHOP = "https://disorder119.com";
@@ -169,4 +169,60 @@ test("rabattierterWarenwert: Festpreis-Code nur fuer das eine Stueck, Prozent-Co
   assert.equal(rabattierterWarenwert({ item_id: 9403, fixed_price_cents: 9000 }, stuecke), 18000);
   // Prozent-Code (Spiel): 10 % auf alles.
   assert.equal(rabattierterWarenwert({ discount_bps: 1000 }, stuecke), 16200);
+});
+
+test("Spiel: Start ohne Shop-Herkunft wird abgelehnt, Preflight erlaubt den Turnstile-Kopf", async () => {
+  const DB = sqliteD1(allMigrations());
+  const url = "https://api.disorder119.com/games/start";
+  const ohne = await handleGameRewards(new Request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"game":"warp"}' }), { DB }, new URL(url), "r", null);
+  assert.equal(ohne.status, 403);
+  assert.equal((await ohne.json()).error, "ORIGIN_REQUIRED");
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM game_runs").get().n, 0);
+  const vorab = await handleGameRewards(new Request(url, { method: "OPTIONS", headers: { Origin: SHOP } }), {}, new URL(url), "r", SHOP);
+  assert.equal(vorab.status, 204);
+  assert.match(vorab.headers.get("Access-Control-Allow-Headers"), /X-Turnstile-Token/);
+});
+
+test("Spiel: mit TURNSTILE_SECRET gibt es Lauf und 10-%-Code nur mit gueltigem Token", async () => {
+  const DB = sqliteD1(allMigrations());
+  const env = { DB, TURNSTILE_SECRET: "geheim" };
+  const ruf = (pfad, inhalt, token) => {
+    const url = `https://api.disorder119.com${pfad}`;
+    const headers = { "Content-Type": "application/json", Origin: SHOP, "CF-Connecting-IP": "192.0.2.77" };
+    if (token) headers["X-Turnstile-Token"] = token;
+    return handleGameRewards(new Request(url, { method: "POST", headers, body: JSON.stringify(inhalt) }), env, new URL(url), "r", SHOP);
+  };
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    assert.match(String(url), /challenges\.cloudflare\.com\/turnstile\/v0\/siteverify$/);
+    if (init.body.get("response") === "netzfehler") throw new Error("offline");
+    return Response.json({ success: init.body.get("response") === "echt" && init.body.get("secret") === "geheim" });
+  };
+  try {
+    for (const [token, code] of [[null, "TURNSTILE_REQUIRED"], ["falsch", "TURNSTILE_FAILED"], ["netzfehler", "TURNSTILE_FAILED"]]) {
+      const res = await ruf("/games/start", { game: "warp" }, token);
+      assert.equal(res.status, 403);
+      assert.equal((await res.json()).error, code);
+    }
+    assert.equal((await ruf("/games/start", { game: "warp" }, "echt")).status, 201);
+    const lauf = laufAnlegen(DB);
+    const punktestand = { game: "warp", username: "Probe", runId: lauf.id, runToken: lauf.token, score: 52000, durationMs: 40000,
+      detail: { version: GAME_VERSION, mode: "zero-g-runway-v1", looks: 2, schaden: "<script>alert(1)</script>" } };
+    assert.equal((await ruf("/games/score", punktestand)).status, 403);
+    assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM game_scores").get().n, 0);
+    // Der abgelehnte Versuch verbraucht den Lauf nicht.
+    const gut = await ruf("/games/score", punktestand, "echt");
+    assert.equal(gut.status, 201);
+    assert.match((await gut.json()).couponCode, /^D119-10-/);
+    assert.deepEqual(JSON.parse(DB.raw.prepare("SELECT detail_json FROM game_scores").get().detail_json), { version: GAME_VERSION, mode: "zero-g-runway-v1", looks: 2 });
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("detailBereinigen: nur bekannte, kleine Felder", () => {
+  assert.deepEqual(detailBereinigen({ mode: "a<b>", looks: "3", archive: -5, wrong: 2.6, dodged: "viele", hits: null, finalLook: ["9401", "<img>", 9410, {}], text: "x".repeat(5000) }),
+    { version: GAME_VERSION, mode: "ab", looks: 3, archive: 0, wrong: 3, finalLook: ["9401", "img", "9410"] });
+  assert.deepEqual(detailBereinigen(null), { version: GAME_VERSION });
+  assert.deepEqual(detailBereinigen([1]), { version: GAME_VERSION });
 });

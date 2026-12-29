@@ -172,7 +172,7 @@ test("Abholmail: nur fuer versendete Bestellungen", async () => {
 test("Abholmail-Test: echte Referenz bleibt sichtbar als unbestätigte Simulation markiert", async () => {
   const catalogFetch = async () => Response.json([{ id: 6216, article: "213", title: "Y-3 Grafik-Beanie", gallery: ["assets/img/b2-216/0.webp"], public_status: "SOLD" }]);
   const env = { KATALOG_FETCH: catalogFetch };
-  const result = await sendPickupPreview(env, "joelb119@gmail.com", {
+  const result = await sendPickupPreview(env, "test@example.com", {
     itemId: 6216, orderNumber: "D119-20261104-E1BBBE11", trackingNumber: "358088742443", nurBauen: true,
   });
   assert.equal(result.sent, false);
@@ -181,7 +181,7 @@ test("Abholmail-Test: echte Referenz bleibt sichtbar als unbestätigte Simulatio
   assert.match(result.text, /358088742443/);
   assert.doesNotMatch(result.html + result.text, /Packstation 119|in Aschaffenburg und wartet/);
   assert.match(result.subject, /D119-20261104-E1BBBE11/);
-  const invalid = await sendPickupPreview(env, "joelb119@gmail.com", { itemId: 6216, trackingNumber: "abc", nurBauen: true });
+  const invalid = await sendPickupPreview(env, "test@example.com", { itemId: 6216, trackingNumber: "abc", nurBauen: true });
   assert.equal(invalid.reason, "INVALID_PREVIEW_REFERENCE");
 });
 

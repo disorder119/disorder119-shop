@@ -6,12 +6,14 @@
 // or into an Admin bearer. Only hashes of bearer tokens/codes persist. Only the
 // katalog_verkauft route touches checkout state (a short inventory hold).
 import {resolveAdminSession} from './admin-passkeys.js';
+import {lokalErlaubt} from './lokale-entwicklung.js';
 import {prepareDataset} from './tax-dataset-stream.js';
 import {prepareTaxDatasetV3} from './tax-ready-dataset-v3.js';
 import {handleManagerKatalog} from './manager-katalog.js';
 import {handleManagerVerkauft} from './manager-verkauft.js';
 
-const ORIGINS=new Set(['https://admin.disorder119.com','http://localhost:8765','http://127.0.0.1:8765']);
+// localhost nur mit LOKALE_ENTWICKLUNG=1 (lokale-entwicklung.js), nie im Livebetrieb.
+const erlaubteHerkunft=(origin,env)=>origin==='https://admin.disorder119.com'||lokalErlaubt(origin,env);
 const SCOPE='shop_dataset_read';
 export const KATALOG_SCOPE='katalog_entwurf';
 export const VERKAUFT_SCOPE='katalog_verkauft';
@@ -56,7 +58,7 @@ async function rate(request,env,key){
  for(const bucket of ['manager:'+key+':'+ip,'manager:'+key+':global'])if(!(await env.RATE_LIMITER.limit({key:bucket}))?.success)fail('MANAGER_RATE_LIMITED',429);
 }
 async function owner(request,env){
- if(!ORIGINS.has(request.headers.get('Origin')))fail('MANAGER_ADMIN_ORIGIN_FORBIDDEN',403);
+ if(!erlaubteHerkunft(request.headers.get('Origin'),env))fail('MANAGER_ADMIN_ORIGIN_FORBIDDEN',403);
  const session=await resolveAdminSession(request,env);if(!session?.passkeyId)fail('MANAGER_PASSKEY_REQUIRED',401);
  return session;
 }
@@ -83,7 +85,7 @@ async function grant(request,env,now,scope){
 export async function handleManagerConnection(request,env,url){
  const response=await antworten(request,env,url);
  const origin=request.headers.get('Origin');
- if(!url.pathname.startsWith('/admin/manager/')||!ORIGINS.has(origin))return response;
+ if(!url.pathname.startsWith('/admin/manager/')||!erlaubteHerkunft(origin,env))return response;
  const headers=new Headers(response.headers);
  headers.set('Access-Control-Allow-Origin',origin);headers.set('Access-Control-Allow-Credentials','true');headers.append('Vary','Origin');
  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
@@ -94,7 +96,7 @@ async function antworten(request,env,url){
   const path=url.pathname,now=new Date(),stamp=now.toISOString();
   if(path.startsWith('/admin/manager/')){
    // Independent auth, before central admin routing replaces the bearer.
-   if(!ORIGINS.has(request.headers.get('Origin')))fail('MANAGER_ADMIN_ORIGIN_FORBIDDEN',403);
+   if(!erlaubteHerkunft(request.headers.get('Origin'),env))fail('MANAGER_ADMIN_ORIGIN_FORBIDDEN',403);
    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});
    const session=await owner(request,env);
    if(path==='/admin/manager/grants'&&request.method==='GET'){

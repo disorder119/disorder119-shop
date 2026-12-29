@@ -409,6 +409,16 @@ test("live human writes fail closed without abuse controls", async () => {
   }));
 });
 
+test("live game start and score fail closed without bot protection", async () => {
+  for (const pfad of ["/games/start", "/games/score"]) {
+    const ruf = extra => guardRuntimeRequest(new Request(`https://worker.example${pfad}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }),
+      { PAYPAL_ENVIRONMENT: "live", DB: {}, RATE_LIMITER: { limit() { return { success: true }; } }, TURNSTILE_SECRET: "configured", ...extra });
+    await assert.doesNotReject(() => ruf({}));
+    await assert.rejects(() => ruf({ TURNSTILE_SECRET: "" }), err => err.code === "LIVE_BACKEND_NOT_READY");
+    await assert.rejects(() => ruf({ RATE_LIMITER: null }), err => err.code === "LIVE_BACKEND_NOT_READY");
+  }
+});
+
 test("live account login fails closed without bot protection, also with a trailing slash", async () => {
   // Jede Anmeldung verschickt eine Mail aus dem Tageskontingent des Shops.
   // Ohne Turnstile und Ratenbegrenzer liesse sich das Kontingent leeren.

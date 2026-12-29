@@ -1,4 +1,5 @@
 import { authorizeAdminRequest, timingSafeEqualText, RuntimeGuardError } from "./backend-runtime.js";
+import { lokalErlaubt } from "./lokale-entwicklung.js";
 
 // One calendar month, clamped at month end (not a fixed 30-day interval).
 export function privacyDeadline(iso) {
@@ -69,7 +70,7 @@ export async function handleAdminPrivacy(request, env, url) {
     'Access-Control-Allow-Credentials':'true'};
   const reply = (data,status=200) => new Response(JSON.stringify(data),{status,headers});
   try {
-    if (!['https://admin.disorder119.com','http://localhost:8765','http://127.0.0.1:8765'].includes(origin)) throw new PrivacyError('ORIGIN_NOT_ALLOWED',403);
+    if (origin !== 'https://admin.disorder119.com' && !lokalErlaubt(origin, env)) throw new PrivacyError('ORIGIN_NOT_ALLOWED',403);
     if (origin) headers['Access-Control-Allow-Origin']=origin;
     if (request.method === 'OPTIONS') return new Response(null,{status:204,headers});
     // worker-entry has already verified the passkey/role and scoped ADMIN_TOKEN;

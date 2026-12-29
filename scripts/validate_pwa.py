@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
-TEMP_LOCK_MARKER = "d119_temp_private_until"
+RUNTIME_MARKER = "/assets/pwa-runtime.js"
 
 
 def require(condition: bool, message: str) -> None:
@@ -69,12 +69,11 @@ def validate_admin_pwa() -> None:
 
 def public_pwa_runtime(pwa_js_path: Path) -> str:
     wrapper = pwa_js_path.read_text(encoding="utf-8")
-    if TEMP_LOCK_MARKER not in wrapper:
+    if RUNTIME_MARKER not in wrapper:
         return wrapper
 
     runtime_path = BASE / "assets" / "pwa-runtime.js"
-    require(runtime_path.is_file(), "temporärer Site-Lock aktiv, aber assets/pwa-runtime.js fehlt")
-    require('/assets/pwa-runtime.js' in wrapper, "temporärer Site-Lock lädt die erhaltene PWA-Runtime nicht")
+    require(runtime_path.is_file(), "assets/pwa.js lädt die PWA-Runtime, aber assets/pwa-runtime.js fehlt")
     return runtime_path.read_text(encoding="utf-8")
 
 
