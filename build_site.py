@@ -1091,7 +1091,6 @@ def build_page(it, shop_config, lang):
         "brand": it.get("brand"),
         "size": it.get("size"),
         "color": it.get("color"),
-        "condition": it.get("condition"),
         "category": it.get("category"),
         # Ohne Platzhalter-Angaben ("Material: Nicht eindeutig lesbar", Inhaber
         # 06.11.2026) - article.js zeigt unstrukturierte Beschreibungen roh an.
@@ -2801,7 +2800,7 @@ CATALOG_PATH = BASE / "data" / "catalog.json"
 # JSON-Datei), nicht fuer alle 237 Artikel im Grid-Payload.
 CATALOG_FIELDS = [
     "id", "article", "url_slug", "title", "brand", "price", "price_estimated",
-    "public_status", "status", "category", "size", "color", "condition",
+    "public_status", "status", "category", "size", "color",
     "brightness", "gallery", "look",
     "department", "product_type", "taxonomy_category", "size_normalized",
     # Optionaler, fester Mietpreis (siehe /mieten/) - branchenueblich zeigt
